@@ -37,15 +37,6 @@ def builtin_pop(eval_fn, env, args):
   idx = eval_to_int_or_throw(args[1], eval_fn, env, "pop arg 2")
   return l.pop(clamp(idx, 0, len(l)-1))
 
-def builtin_getindexof(eval_fn, env, args):
-  mutate_exact_num_args(args, 2, "getindexof")
-  l = eval_to_list_or_throw(args[0], eval_fn, env, "getindexof arg 1")
-  v = eval_fn(args[1], env)
-  for index, item in enumerate(l):
-    if luna_equals(item, v):
-      return index
-  return False
-
 def builtin_find(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "find")
   l = eval_to_list_or_throw(args[0], eval_fn, env, "find arg 1")
@@ -117,7 +108,6 @@ builtins_list = {
   "filter": BuiltinFunction(builtin_filter),
   "insert": BuiltinFunction(builtin_insert),
   "pop": BuiltinFunction(builtin_pop),
-  "getindexof": BuiltinFunction(builtin_getindexof),
   "find": BuiltinFunction(builtin_find),
   "findindexof": BuiltinFunction(builtin_findindexof),
   "sum": BuiltinFunction(builtin_sum),

@@ -351,6 +351,7 @@ A list of all built-in functions:
 
   # List built-ins
   get(list, idx) -> item            get item at idx
+  getindexof(list, item) -> number  get item index from list by value
   contains(list, item) -> boolean   whether item exists in list by value
   slice(list, idx1, idx2) -> list   slice list by range [idx1, idx2)
   replace(list, i1, i2) -> list     replace all occurrences of i1 with i2
@@ -361,7 +362,6 @@ A list of all built-in functions:
                                     idx not provided
   pop(list, idx) -> item            removes and returns item at idx
                                     returns last item if idx not provided
-  getindexof(list, item) -> number  get item index from list by value
   find(list, fn) -> ite             get item from list by callback
   findindexof(list, fn) -> number   get item index from list by callback
   sum(list) -> value                sum of all items in a list
@@ -389,6 +389,7 @@ A list of all built-in functions:
 
   # String built-ins:
   get(str, idx) -> str             get the character at idx
+  getindexof(str, item) -> number  get item index from string by substring match 1st index
   contains(str, substr) -> boolean whether substring exists in string
   slice(str, idx1, idx2) -> str    slice string by range [idx1, idx2)
   replace(list, i1, i2) -> str     replace all occurrences of i1 with i2

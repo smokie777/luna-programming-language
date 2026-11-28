@@ -24,6 +24,12 @@ def test_eval_get():
   assert_builtin_fn_call("get", ["abc", -9], "a")
   assert_builtin_fn_call("get", ["abc", 100], "c")
 
+def test_eval_getindexof():
+  assert_builtin_fn_call("getindexof", ["abc", "a"], 0)
+  assert_builtin_fn_call("getindexof", ["abc", "d"], False)
+  with pytest.raises(Exception):  
+    assert_builtin_fn_call("getindexof", ["abc1", 1], False)
+
 def test_eval_contains():
   assert_builtin_fn_call("contains", ["abc", "a"], True)
   assert_builtin_fn_call("contains", ["abc", "d"], False)

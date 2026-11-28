@@ -65,6 +65,24 @@ def builtin_get(eval_fn, env, args):
       return False
   luna_throw(f'builtin "get" is only supported for list/str/map. Got: {collection}')
 
+def builtin_getindexof(eval_fn, env, args):
+  mutate_exact_num_args(args, 2, "getindexof")
+  collection = eval_fn(args[0], env)
+  match collection:
+    case list():
+      v = eval_fn(args[1], env)
+      for idx, item in enumerate(collection):
+        if luna_equals(item, v):
+          return idx
+      return False
+    case str():
+      v = eval_to_string_or_throw(args[1], eval_fn, env, "getindexof arg 2")
+      try:
+        return collection.index(v)
+      except:
+        return False
+  luna_throw(f'builtin "getindexof" is only supported for list/str. Got: {collection}')
+
 def builtin_contains(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "contains")
   collection = eval_fn(args[0], env)
@@ -119,6 +137,7 @@ builtins_generic = {
   "size": BuiltinFunction(builtin_size),
   "test": BuiltinFunction(builtin_test),
   "get": BuiltinFunction(builtin_get),
+  "getindexof": BuiltinFunction(builtin_getindexof),
   "contains": BuiltinFunction(builtin_contains),
   "slice": BuiltinFunction(builtin_slice),
   "replace": BuiltinFunction(builtin_replace),
