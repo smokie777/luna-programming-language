@@ -10,10 +10,10 @@ def test_builtin_print(capsys):
   assert capsys.readouterr().out == "hello\n"
 
 def test_builtin_type_conversions():
-  assert_builtin_fn_call("toboolean", [3], True)
-  assert_builtin_fn_call("tonumber", ["3"], 3)
-  assert_builtin_fn_call("tostring", [3], "3")
-  assert_builtin_fn_call("tolist", [3], [3])
+  assert_builtin_fn_call("boolean", [3], True)
+  assert_builtin_fn_call("number", ["3"], 3)
+  assert_builtin_fn_call("string", [3], "3")
+  assert_builtin_fn_call("list", [3], [3])
 
 def test_builtin_size():
   assert_builtin_fn_call("size", [[1,2]], 2)

@@ -5,9 +5,10 @@ from .luna_types import Lv, LvMap
 from .utils import luna_throw
 
 # Rules for Luna inequality:
-# Returns false if different types are encountered.
 # List/string inequality is based on length.
 # boolean inequality is: True > False.
+# Throws if different types are encountered, to preserve
+# statements like "gt(a,b) = not lt(a,b) and not equal(a,b)"
 
 # Returns whether a is less than b
 def luna_lt(a:Lv, b:Lv) -> bool:
@@ -17,33 +18,33 @@ def luna_lt(a:Lv, b:Lv) -> bool:
         case str():
           return len(a) < len(b)
         case _:
-          return False
+          luna_throw(f'can\'t perform inequality check between: {b},{a}')
     case bool():
       match b:
         case bool():
           return b and not a
         case _:
-          return False
+          luna_throw(f'can\'t perform inequality check between: {b},{a}')
     case int() | float():
       match b:
         case bool():
-          return False
+          luna_throw(f'can\'t perform inequality check between: {b},{a}')
         case int() | float():
           return a < b
         case _:
-          return False
+          luna_throw(f'can\'t perform inequality check between: {b},{a}')
     case list():
       match b:
         case list():
           return len(a) < len(b)
         case _:
-          return False
+          luna_throw(f'can\'t perform inequality check between: {b},{a}')
     case LvMap():
       match b:
         case LvMap():
           return len(a.aa) < len(b.aa)
         case _:
-          return False
+          luna_throw(f'can\'t perform inequality check between: {b},{a}')
     case _:
       luna_throw(f'can\'t perform inequality check between: {b},{a}')
 

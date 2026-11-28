@@ -7,7 +7,7 @@
   loop(list, item, idx){
     -> complement target - item
     if(contains(seen, complement)){
-      return([idx, getindex(seen, complement)])
+      return([idx, getindexof(seen, complement)])
     }
     insert(seen, item)
   }

@@ -78,16 +78,16 @@ def test_eval_get():
     assert luna_eval(create_program(i)) == expected
   assert_builtin_not_mutate("get", [VarGet("a"), 0])
 
-def test_eval_getindex():
-  def create_program(getindex_expr):
-    return Program([VarSet("a", [1, 2, 3]), getindex_expr])
+def test_eval_getindexof():
+  def create_program(getindexof_expr):
+    return Program([VarSet("a", [1, 2, 3]), getindexof_expr])
   cases = [
-    (Invoke(VarGet("getindex"), [VarGet("a"), 3]), 2),
-    (Invoke(VarGet("getindex"), [VarGet("a"), 4]), False),
+    (Invoke(VarGet("getindexof"), [VarGet("a"), 3]), 2),
+    (Invoke(VarGet("getindexof"), [VarGet("a"), 4]), False),
   ]
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected
-  assert_builtin_not_mutate("getindex", [VarGet("a"), 3])
+  assert_builtin_not_mutate("getindexof", [VarGet("a"), 3])
 
 def test_eval_contains():
   def create_program(contains_expr):
@@ -128,12 +128,12 @@ def test_eval_find():
     [VarGet("a"), Function(["j"], Program([Equals([VarGet("j"), 2])]))]
   )
   
-def test_eval_findindex():
-  def create_program(findindex_expr):
-    return Program([VarSet("a", [1, 2, 3]), findindex_expr])
+def test_eval_findindexof():
+  def create_program(findindexof_expr):
+    return Program([VarSet("a", [1, 2, 3]), findindexof_expr])
   cases = [
-    (Invoke(VarGet("findindex"), [VarGet("a"), Function(["i"], Program([Equals([VarGet("i"), 2])]))]), 1),
-    (Invoke(VarGet("findindex"), [VarGet("a"), Function(["i"], Program([Equals([VarGet("i"), 4])]))]), False),
+    (Invoke(VarGet("findindexof"), [VarGet("a"), Function(["i"], Program([Equals([VarGet("i"), 2])]))]), 1),
+    (Invoke(VarGet("findindexof"), [VarGet("a"), Function(["i"], Program([Equals([VarGet("i"), 4])]))]), False),
   ]
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected

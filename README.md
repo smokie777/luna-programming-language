@@ -60,32 +60,28 @@ Commonly used syntax:
 
 # HIERARCHICAL TYPES
 
-Value types:
-
 1. List
 2. String
 3. Number
 4. Boolean
 
-Types are hierarchical, with List at the top and Boolean at the bottom. In operations between incompatible types, lower types will generally be coerced into higher types.
+Types are hierarchical, with List at the top and Boolean at the bottom. In operations between incompatible types, lower types will generally be coerced into higher types. Implicit type coercion into lower types is avoided. String, Number, and Boolean are immutable; List is mutable. Other data structure types such as `map` exist outside of the type hierarchy.
 
-Higher types may be converted to lower types, but this should be used sparingly, as it goes against the idea of hierarchical types.
-
-These value types can be defined as follows:
+Variables of these types can be created as follows:
 
 ```
--> my_boolean true
--> my_boolean false
--> my_number 123
--> my_string 'abc'
--> my_list [1,2,3]
+true     # boolean true
+false    # boolean false
+123      # a number
+'abc'    # a string
+[1,2,3]  # a list of numbers
 ```
 
 There is no `null` type; instead `false` is used, as that is the falsey value of the lowest type in the hierarchy. There is one falsey value for each type: `[]`, `""`, `0`, `false`.
 
 # MAPS
 
-A Map, or a mapping of keys to values, is implemented as an associative array where each element is a list of size 2. The first element is the key, and the second element is the value. While duplicate keys are not allowed, the associative array implementation allows all expressions to be keys - not just hashable ones! However, the downside to this flexible design is that many classical dictionary operations become O(n) instead of O(1). A Map can be written as follows:
+A Map, or a mapping of keys to values, is implemented as an associative array where each element is a list of size 2. The first item in each element is the key, and the second is the value. While duplicate keys are not allowed, the associative array implementation allows keys and values to be any expression - not just hashable ones! However, the downside to this flexible design is that many classical dictionary operations become O(n) instead of O(1). A Map can be written as follows:
 
 ```
 map`
@@ -96,13 +92,13 @@ map`
 
 # POLYMORPHISM
 
-Cross-type operations across Values are generally allowed, and will respect the type hierarchy. Each operation decides which cross-type interactions are allowed, and when type coercion is appropriate.
+Cross-type operations are allowed whenever it is intuitive and clear to do so, and will respect the type hierarchy. Each operation is responsible for determining which cross-type interactions are allowed, and when type coercion is appropriate.
 
-Operations evaluate from left-to-right, are left-associative, and short-circuit when possible.
+Operations evaluate from left-to-right, are left-associative, and short-circuit whenever possible.
 
 Operations are designed with reversability in mind. For example, Plus can be reversed with Minus, and Times can be reversed with Divide.
 
-While interesting cross-type operations is not the main focus of the language, some unconventional ones are allowed:
+While exotic cross-type operations are not the main focus of the language, some unconventional ones are allowed:
 
 Addition/Subtraction of strings and lists is concatenation and inverse concatenation (removing a matching sequence from the end):
 `true + 1 + 1 + 'ue' = '3ue'`  
@@ -347,27 +343,27 @@ A list of all built-in functions:
   # Generic built-ins:
   print(expr) -> False              print to console
   test(expr1, expr2, flag) -> bool  test if expr1 = expr2. prints result if flag=true
-  toboolean(expr) -> boolean        convert to boolean
-  tostring(expr) -> string          convert to string
-  tonumber(expr) -> number          convert to number
-  tolist(expr) -> list              convert to list
+  boolean(expr) -> boolean          convert to boolean
+  string(expr) -> string            convert to string
+  number(expr) -> number            convert to number
+  list(expr) -> list                convert to list
+  size(expr) -> number              size of an item
 
   # List built-ins
-  size(list) -> number              get number of items in list
+  get(list, idx) -> item            get item at idx
+  contains(list, item) -> boolean   whether item exists in list by value
+  slice(list, idx1, idx2) -> list   slice list by range [idx1, idx2)
+  replace(list, i1, i2) -> list     replace all occurrences of i1 with i2
   lmap(list, function) -> list      list map
   filter(list, function) -> list    list filter
   insert(list, item, idx) -> item   inserts item into list at idx.
                                     inserts at end of list if
                                     idx not provided
-  get(list, idx) -> item            get item at idx
   pop(list, idx) -> item            removes and returns item at idx
                                     returns last item if idx not provided
-  get(list, idx) -> number          get item from list by index
-  getindex(list, item) -> number    get item index from list by value
-  contains(list, item) -> boolean   whether item exists in list by value
+  getindexof(list, item) -> number  get item index from list by value
   find(list, fn) -> ite             get item from list by callback
-  findindex(list) -> number         get item index from list by callback
-  slice(list, idx1, idx2) -> list   slice list by range [idx1, idx2)
+  findindexof(list, fn) -> number   get item index from list by callback
   sum(list) -> value                sum of all items in a list
   difference(list) -> value         difference of all items in a list
   product(list) -> value            product of all items in a list
@@ -382,17 +378,25 @@ A list of all built-in functions:
   some(list) -> boolean             whether at least one item in a list is truthy
 
   # Map built-ins:
-  size(map) -> number               get number of key-value pairs in map
+  get(map, k) -> v                  get value at key
+  containskey(map, k) -> boolean    whether key exists in the map
+  containsvalue(map, v) -> boolean  whether value exists in the map
   keys(map) -> list                 a list of all the keys
   values(map) -> list               a list of all the values
   pairs(map) -> list[list]          a list of all key-value pairs [k, v]
-  containskey(map, k) -> boolean    whether key exists in the map
-  containsvalue(map, v) -> boolean  whether value exists in the map
   set(map, k, v) -> v               set a key-value pair
-  delete(map, key) -> boolean       delete a key, returning whether a deletion occurred
+  delete(map, k) -> boolean         delete a key, returning whether a deletion occurred
 
   # String built-ins:
-  trim(string) -> string            trim leading/trailing whitespace
+  get(str, idx) -> str             get the character at idx
+  contains(str, substr) -> boolean whether substring exists in string
+  slice(str, idx1, idx2) -> str    slice string by range [idx1, idx2)
+  replace(list, i1, i2) -> str     replace all occurrences of i1 with i2
+  trim(str) -> str                 trim leading/trailing whitespace
+  trimleft(str) -> str             trim leading whitespace
+  trimright(str) -> str            trim trailing whitespace
+  uppercase(str) -> str            make every char uppercase
+  lowercase(str) -> str            make every char lowercase
 ```
 
 # INTERPRETER

@@ -18,7 +18,7 @@
 # Output: 6
 # Explanation: The last word is "joyboy" with length 6.
 
-->x f(s){getindex(-([]+trim(s))+' ',' ')}
+->x f(s){getindexof(-([]+trim(s))+' ',' ')}
 
 test(x('Hello World'), 5, true)
 test(x('   fly me   to   the moon  '), 4, true)

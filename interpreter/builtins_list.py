@@ -25,7 +25,7 @@ def builtin_insert(eval_fn, env, args):
   if args[2] is None:
     l.append(v)
   else:
-    idx = eval_to_int_or_throw(args[2], eval_fn, env, "insert arg 3 (index), if provided,")
+    idx = eval_to_int_or_throw(args[2], eval_fn, env, "insert arg 3")
     l.insert(clamp(idx, 0, len(l)), v)
   return v
 
@@ -34,21 +34,17 @@ def builtin_pop(eval_fn, env, args):
   l = eval_to_list_or_throw(args[0], eval_fn, env, "pop arg 1")
   if args[1] is None:
     return l.pop()
-  idx = eval_to_int_or_throw(args[1], eval_fn, env, "pop arg 2 (index), if provided,")
+  idx = eval_to_int_or_throw(args[1], eval_fn, env, "pop arg 2")
   return l.pop(clamp(idx, 0, len(l)-1))
 
-def builtin_getindex(eval_fn, env, args):
-  mutate_exact_num_args(args, 2, "getindex")
-  l = eval_to_list_or_throw(args[0], eval_fn, env, "getindex arg 1")
+def builtin_getindexof(eval_fn, env, args):
+  mutate_exact_num_args(args, 2, "getindexof")
+  l = eval_to_list_or_throw(args[0], eval_fn, env, "getindexof arg 1")
   v = eval_fn(args[1], env)
   for index, item in enumerate(l):
     if luna_equals(item, v):
       return index
   return False
-
-def builtin_contains(eval_fn, env, args):
-  idx = builtin_getindex(eval_fn, env, args)
-  return idx is not False
 
 def builtin_find(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "find")
@@ -59,28 +55,14 @@ def builtin_find(eval_fn, env, args):
       return i
   return False
 
-def builtin_findindex(eval_fn, env, args):
-  mutate_exact_num_args(args, 2, "findindex")
-  l = eval_to_list_or_throw(args[0], eval_fn, env, "findindex arg 1")
-  fn = eval_to_function_or_throw(args[1], eval_fn, env, "findindex arg 2")
+def builtin_findindexof(eval_fn, env, args):
+  mutate_exact_num_args(args, 2, "findindexof")
+  l = eval_to_list_or_throw(args[0], eval_fn, env, "findindexof arg 1")
+  fn = eval_to_function_or_throw(args[1], eval_fn, env, "findindexof arg 2")
   for index, item in enumerate(l):
     if luna_to_boolean(eval_fn(Invoke(fn, [item]), env)):
       return index
   return False
-
-def builtin_slice(eval_fn, env, args):
-  # apparently, end_idx being exclusive results in interesting mathematical elegances.
-  mutate_exact_num_args(args, 3, "slice")
-  l = eval_to_list_or_throw(args[0], eval_fn, env, "slice arg 1")
-  start_idx = clamp(eval_to_int_or_throw(args[1], eval_fn, env, "slice arg 2"), 0, len(l) - 1)
-  end_idx = len(l) if args[2] is None else (
-    clamp(eval_to_int_or_throw(args[2], eval_fn, env, "slice arg 3"), 0, len(l))
-  )
-  ret = []
-  while start_idx < end_idx:
-    ret.append(l[start_idx])
-    start_idx += 1
-  return ret
 
 def builtin_sum(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "sum")
@@ -135,11 +117,9 @@ builtins_list = {
   "filter": BuiltinFunction(builtin_filter),
   "insert": BuiltinFunction(builtin_insert),
   "pop": BuiltinFunction(builtin_pop),
-  "getindex": BuiltinFunction(builtin_getindex),
-  "contains": BuiltinFunction(builtin_contains),
+  "getindexof": BuiltinFunction(builtin_getindexof),
   "find": BuiltinFunction(builtin_find),
-  "findindex": BuiltinFunction(builtin_findindex),
-  "slice": BuiltinFunction(builtin_slice),
+  "findindexof": BuiltinFunction(builtin_findindexof),
   "sum": BuiltinFunction(builtin_sum),
   "difference": BuiltinFunction(builtin_difference),
   "product": BuiltinFunction(builtin_product),

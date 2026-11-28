@@ -22,19 +22,19 @@ class ReservedKeywords(StrEnum):
 class BuiltinKeywords(StrEnum):
   # GENERIC
   PRINT = "print"
-  BOOLEAN = "toboolean"
-  STRING = "tostring"
-  NUMBER = "tonumber"
-  LIST = "tolist"
+  BOOLEAN = "boolean"
+  STRING = "string"
+  NUMBER = "number"
+  LIST = "list"
   # LIST
   LMAP = "lmap"
   FILTER = "filter"
   INSERT = "insert"
   POP = "pop"
   GET = "get"
-  GETINDEX = "getindex"
+  getindexof = "getindexof"
   FIND = "find"
-  FINDINDEX = "findindex"
+  findindexof = "findindexof"
   SLICE = "slice"
 
 RESERVED_KEYWORDS_SET = { e.value for e in ReservedKeywords }
