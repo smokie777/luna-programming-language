@@ -79,6 +79,22 @@ def test_eval_get():
     assert luna_eval(create_program(i)) == expected
   assert_builtin_not_mutate("get", [VarGet("a"), 0])
 
+def test_eval_set():
+  assert_builtin_fn_call("set", [[], 0, "new"], False)
+  assert_builtin_fn_call("set", [[1], 0, "new"], "new")
+  def create_program(set_expr):
+    return Program([VarSet("a", [1, 2, 3]), set_expr, VarGet("a")])
+  cases = [
+    (Invoke(VarGet("set"), [VarGet("a"), -2, "new"]), ["new", 2, 3]),
+    (Invoke(VarGet("set"), [VarGet("a"), -1, "new"]), ["new", 2, 3]),
+    (Invoke(VarGet("set"), [VarGet("a"), 0, "new"]), ["new", 2, 3]),
+    (Invoke(VarGet("set"), [VarGet("a"), 1, "new"]), [1, "new", 3]),
+    (Invoke(VarGet("set"), [VarGet("a"), 2, "new"]), [1, 2, "new"]),
+    (Invoke(VarGet("set"), [VarGet("a"), 3, "new"]), [1, 2, "new"]),
+  ]
+  for i, expected in cases:
+    assert luna_eval(create_program(i)) == expected
+
 def test_eval_getindexof():
   def create_program(getindexof_expr):
     return Program([VarSet("a", [1, 2, 3]), getindexof_expr])

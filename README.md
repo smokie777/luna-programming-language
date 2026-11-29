@@ -352,6 +352,7 @@ A list of all built-in functions:
   # List built-ins
   get(list, idx) -> item            get item at idx
   getindexof(list, item) -> number  get item index from list by value
+  set(map, idx, item) -> item       set idx to item
   contains(list, item) -> boolean   whether item exists in list by value
   slice(list, idx1, idx2) -> list   slice list by range [idx1, idx2)
   replace(list, i1, i2) -> list     replace all occurrences of i1 with i2
@@ -379,17 +380,18 @@ A list of all built-in functions:
 
   # Map built-ins:
   get(map, k) -> v                  get value at key
+  set(map, k, v) -> v               set a key-value pair
   containskey(map, k) -> boolean    whether key exists in the map
   containsvalue(map, v) -> boolean  whether value exists in the map
   keys(map) -> list                 a list of all the keys
   values(map) -> list               a list of all the values
   pairs(map) -> list[list]          a list of all key-value pairs [k, v]
-  set(map, k, v) -> v               set a key-value pair
   delete(map, k) -> boolean         delete a key, returning whether a deletion occurred
 
   # String built-ins:
   get(str, idx) -> str             get the character at idx
   getindexof(str, item) -> number  get item index from string by substring match 1st index
+  set(map, idx, item) -> item      set idx to item
   contains(str, substr) -> boolean whether substring exists in string
   slice(str, idx1, idx2) -> str    slice string by range [idx1, idx2)
   replace(list, i1, i2) -> str     replace all occurrences of i1 with i2

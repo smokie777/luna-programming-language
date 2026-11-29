@@ -38,18 +38,6 @@ def builtin_containsvalue(eval_fn, env, args):
       return True
   return False
 
-def builtin_set(eval_fn, env, args):
-  mutate_exact_num_args(args, 3, "set")
-  m = eval_to_map_or_throw(args[0], eval_fn, env, "set arg 1").aa
-  key = eval_fn(args[1], env)
-  value = eval_fn(args[2], env)
-  for i in range(len(m)):
-    if luna_equals(m[i][0], key):
-      m[i][1] = value
-      return value
-  m.append([key, value])
-  return value
-
 def builtin_delete(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "delete")
   m = eval_to_map_or_throw(args[0], eval_fn, env, "delete arg 1").aa
@@ -66,6 +54,5 @@ builtins_map = {
   "pairs": BuiltinFunction(builtin_pairs),
   "containskey": BuiltinFunction(builtin_containskey),
   "containsvalue": BuiltinFunction(builtin_containsvalue),
-  "set": BuiltinFunction(builtin_set),
   "delete": BuiltinFunction(builtin_delete),
 }

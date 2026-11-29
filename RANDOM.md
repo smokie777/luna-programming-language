@@ -6,8 +6,7 @@ TODO:
 
 - combining programs
 - multiplying programs
-- string builtins
-- function highlights
+- function doc highlights
 - help method?
-- better parser error reporting (raise and catch in main())
+- better parser error reporting (raise and catch in main()?)
 - handle parse comma after last item in comma-separated seq

@@ -13,16 +13,13 @@ def builtin_print(eval_fn, env, args):
   return True
 
 def builtin_test(eval_fn, env, args):
-  mutate_exact_num_args(args, 3, "test")
+  mutate_exact_num_args(args, 2, "test")
   expected = eval_fn(args[0], env)
-  actual = True if args[1] is None else eval_fn(args[1], env)
-  should_print_success_result = False if args[2] is None else luna_to_boolean(eval_fn(args[2], env))
+  actual = eval_fn(args[1], env)
   if not luna_equals(expected, actual):
     print(f'[LUNA TEST FAILED] {expected} != {actual}')
     return False
-  elif should_print_success_result:
-    print(actual)
-  return True  
+  return True
 
 def builtin_to_boolean(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "boolean")
@@ -133,6 +130,28 @@ def builtin_replace(eval_fn, env, args):
       return collection.replace(v1, v2)
   luna_throw(f'builtin "replace" is only supported for list/str. Got: {collection}')
 
+def builtin_set(eval_fn, env, args):
+  mutate_exact_num_args(args, 3, "set")
+  collection = eval_fn(args[0], env)
+  match collection:
+    case LvMap():
+      key = eval_fn(args[1], env)
+      value = eval_fn(args[2], env)
+      for i in range(len(collection.aa)):
+        if luna_equals(collection.aa[i][0], key):
+          collection.aa[i][1] = value
+          return value
+      collection.aa.append([key, value])
+      return value
+    case list():
+      if len(collection) == 0:
+        return False
+      idx = eval_to_int_or_throw(args[1], eval_fn, env, "set arg 2")
+      value = eval_fn(args[2], env)
+      collection[clamp(idx, 0, len(collection) - 1)] = value
+      return value
+  luna_throw(f'builtin "set" is only supported for map/list. Got: {collection}')
+      
 builtins_generic = {
   "print": BuiltinFunction(builtin_print),
   "boolean": BuiltinFunction(builtin_to_boolean),
@@ -140,6 +159,7 @@ builtins_generic = {
   "number": BuiltinFunction(builtin_to_number),
   "list": BuiltinFunction(builtin_to_list),
   "get": BuiltinFunction(builtin_get),
+  "set": BuiltinFunction(builtin_set),
   "size": BuiltinFunction(builtin_size),
   "test": BuiltinFunction(builtin_test),
   "get": BuiltinFunction(builtin_get),
