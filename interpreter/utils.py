@@ -45,6 +45,10 @@ def luna_void(v:Lv) -> Lv:
 
 # Clamp a number between a min_val and a max_val
 def clamp(n:LvNum, min_val:LvNum, max_val:LvNum) -> LvNum:
+  if max_val < min_val:
+    temp = max_val
+    max_val = min_val
+    min_val = temp
   return max(min_val, min(n, max_val))
 
 # modify a list of args to have an exact number of args,

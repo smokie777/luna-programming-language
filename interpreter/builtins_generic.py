@@ -15,8 +15,8 @@ def builtin_print(eval_fn, env, args):
 def builtin_test(eval_fn, env, args):
   mutate_exact_num_args(args, 3, "test")
   expected = eval_fn(args[0], env)
-  actual = eval_fn(args[1], env)
-  should_print_success_result = luna_to_boolean(eval_fn(args[2], env))
+  actual = True if args[1] is None else eval_fn(args[1], env)
+  should_print_success_result = False if args[2] is None else luna_to_boolean(eval_fn(args[2], env))
   if not luna_equals(expected, actual):
     print(f'[LUNA TEST FAILED] {expected} != {actual}')
     return False
@@ -55,8 +55,10 @@ def builtin_get(eval_fn, env, args):
   collection = eval_fn(args[0], env)
   match collection:
     case list() | str():
+      if len(collection) == 0:
+        return False
       idx = eval_to_int_or_throw(args[1], eval_fn, env, "get arg 2")
-      return collection[clamp(idx, 0, len(collection)-1)]
+      return collection[clamp(idx, 0, len(collection) - 1)]
     case LvMap():
       key = eval_fn(args[1], env)
       for k, v in collection.aa:
@@ -104,7 +106,11 @@ def builtin_slice(eval_fn, env, args):
   collection = eval_fn(args[0], env)
   if not isinstance(collection, list | str):
     luna_throw(f'builtin "slice" is only supported for list/str. Got: {collection}')
-  start_idx = clamp(eval_to_int_or_throw(args[1], eval_fn, env, "slice arg 2"), 0, len(collection) - 1)
+  start_idx = clamp(
+    eval_to_int_or_throw(args[1], eval_fn, env, "slice arg 2"),
+    0,
+    max(0, len(collection) - 1)
+  )
   end_idx = len(collection) if args[2] is None else (
     clamp(eval_to_int_or_throw(args[2], eval_fn, env, "slice arg 3"), 0, len(collection))
   )

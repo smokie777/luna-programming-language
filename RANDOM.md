@@ -10,3 +10,4 @@ TODO:
 - function highlights
 - help method?
 - better parser error reporting (raise and catch in main())
+- handle parse comma after last item in comma-separated seq

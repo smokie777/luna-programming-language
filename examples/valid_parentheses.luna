@@ -1,0 +1,53 @@
+# Given a string s containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid.
+
+# An input string is valid if:
+
+# Open brackets must be closed by the same type of brackets.
+# Open brackets must be closed in the correct order.
+# Every close bracket has a corresponding open bracket of the same type.
+
+# Example 1:
+# Input: s = "()"
+# Output: true
+# Example 2:
+# Input: s = "()[]{}"
+# Output: true
+# Example 3:
+# Input: s = "(]"
+# Output: false
+# Example 4:
+# Input: s = "([])"
+# Output: true
+# Example 5:
+# Input: s = "([)]"
+# Output: false
+
+# Constraints:
+# 1 <= s.length <= 104
+# s consists of parentheses only '()[]{}'.
+
+-> solve f(s) {
+  -> stack []
+  -> pairs map`
+    ']':'[',
+    ')':'(',
+    '}':'{'
+  `
+  loop(s, item){
+    -> stack_top_item get(stack, size(stack) - 1)
+    -> is_incoming_close item = ']' | item = ')' | item = '}'
+    if(is_incoming_close){
+      size(stack) = 0 & return(false)
+      get(pairs, item) = stack_top_item & pop(stack)
+    } else {
+      insert(stack, item)
+    } 
+  }
+  size(stack) = 0
+}
+
+test(solve('()'), true, true)
+test(solve('()[]{}'), true, true)
+test(solve('(]'), false, true)
+test(solve('([])'), true, true)
+test(solve('([)]'), false, true)

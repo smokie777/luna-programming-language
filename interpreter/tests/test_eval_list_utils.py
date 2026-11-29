@@ -64,6 +64,7 @@ def test_eval_pop():
   assert_builtin_fn_call("pop", [[1, 2, 3], 1], 2)
 
 def test_eval_get():
+  assert_builtin_fn_call("get", [[], 2], False)
   def create_program(get_expr):
     return Program([VarSet("a", [1, 2, 3]), get_expr])
   cases = [
@@ -143,6 +144,7 @@ def test_eval_findindexof():
   )
   
 def test_eval_slice():
+  assert_builtin_fn_call("slice", [[], 0, 2], [])
   def create_program(slice_expr):
     return Program([VarSet("a", [1, 2, 3]), slice_expr])
   cases = [

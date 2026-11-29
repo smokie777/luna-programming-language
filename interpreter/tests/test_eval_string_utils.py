@@ -23,6 +23,7 @@ def test_eval_get():
   assert_builtin_fn_call("get", ["abc", 1], "b")
   assert_builtin_fn_call("get", ["abc", -9], "a")
   assert_builtin_fn_call("get", ["abc", 100], "c")
+  assert_builtin_fn_call("get", ["", 2], False)
 
 def test_eval_getindexof():
   assert_builtin_fn_call("getindexof", ["abc", "a"], 0)
@@ -41,3 +42,4 @@ def test_eval_slice():
   assert_builtin_fn_call("slice", ["abc", 1, 2], "b")
   assert_builtin_fn_call("slice", ["abc", 2, 5], "c")
   assert_builtin_fn_call("slice", ["abc", 5, 2], "")
+  assert_builtin_fn_call("slice", ["", 0, 2], "")
