@@ -244,7 +244,9 @@ print(x) # "equal"
 ```
 
 ```
--> x 3 = 4 >> "equal" !> "not equal"
+-> x 3 = 4 >>
+  "equal" !>
+  "not equal"
 print(x) # "not equal"
 ```
 
@@ -409,6 +411,11 @@ A list of all built-in functions:
   trimright(str) -> str            trim trailing whitespace
   uppercase(str) -> str            make every char uppercase
   lowercase(str) -> str            make every char lowercase
+
+  # Number built-ins:
+  max(list) -> number              maximum of a list of numbers
+  min(list) -> number              minimum of a list of numbers
+  round(number, digits) -> number  round a number to digits decimals
 ```
 
 # INTERPRETER

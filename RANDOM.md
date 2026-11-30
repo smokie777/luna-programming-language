@@ -8,5 +8,6 @@ TODO:
 - multiplying programs
 - function doc highlights
 - help method?
-- better parser error reporting (raise and catch in main()?)
+- better error handling
 - handle parse comma after last item in comma-separated seq
+- allow string definition using both quote types

@@ -1,0 +1,59 @@
+# Given the root of a binary tree, return its maximum depth.
+
+# A binary tree's maximum depth is the number of nodes along the longest path from the root node down to the farthest leaf node.
+
+# Input: root = [3,9,20,null,null,15,7]
+# Output: 3
+
+# Input: root = [1,null,2]
+# Output: 2
+ 
+
+# Constraints:
+# The number of nodes in the tree is in the range [1, 104].
+# -100 <= Node.val <= 100
+
+-> TreeNode f(val, left, right){
+  map`
+    'val':val,
+    'left':left,
+    'right':right
+  `
+}
+-> seven TreeNode(7, false, false)
+-> fifteen TreeNode(15, false, false)
+-> twenty TreeNode(20, fifteen, seven)
+-> nine TreeNode(9, false, false)
+-> three TreeNode(3, nine, twenty)
+
+-> one TreeNode(1, false, TreeNode(2, false, false))
+
+-> solve1 f(root){
+  -> max_depth 1
+  -> dfs f(node, depth){
+    if(node = false){
+      if(depth > max_depth){
+        => max_depth depth
+      }
+      return
+    }
+    dfs(get(node, 'left'), depth + 1)
+    dfs(get(node, 'right'), depth + 1)
+  }
+  dfs(root, 0)
+  max_depth
+}
+
+-> solve2 f(node, depth){
+  node = false >>
+    depth !>
+    max([solve2(get(node, 'left'), depth + 1), solve2(get(node, 'right'), depth + 1)])
+}
+
+test(solve1(three), 3)
+test(solve1(one), 2)
+test(solve1(nine), 1)
+
+test(solve2(three, 0), 3)
+test(solve2(one, 0), 2)
+test(solve2(nine, 0), 1)
