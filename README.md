@@ -90,6 +90,15 @@ map`
 `
 ```
 
+Example of non-hashable key usage:
+```
+-> key_1 map`'a':1,'b':2,'c':3`
+-> key_2 map`'a':1,'c':3,'b':2`
+-> my_map map`key_1:'foo'`
+print(containskey(my_map, key_2)) # true
+# explanation: key lookup is based on value equality, and map equality is key-value pair matching equality.
+```
+
 # POLYMORPHISM
 
 Cross-type operations are allowed whenever it is intuitive and clear to do so, and will respect the type hierarchy. Each operation is responsible for determining which cross-type interactions are allowed, and when type coercion is appropriate.

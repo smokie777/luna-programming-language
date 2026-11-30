@@ -9,6 +9,9 @@ from common.constants import ReservedKeywords, RESERVED_KEYWORDS_SET, BUILTIN_KE
 # A recursive descent parser which takes a 1-D list of tokens and returns an AST of Expressions.
 # invariants:
 # 1. a parse_ method should only be called if the token at idx could be the expected token. 
+# 2. a parse_ method should only consume tokens that belong to it.
+# 3. multi-line exprs are only allowed if the non-terminal lines are incomplete expressions.
+#    in other words, \n following a valid expr on the same line should not change the expr's meaning.
 def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expression:
   idx = 0
 
