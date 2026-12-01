@@ -38,6 +38,22 @@ class Invoke(Expression):
   args: list[EvalExpr] = Field(default_factory=list)
 
 @dataclass
+class AccessorGet(Expression):
+  path: list[EvalExpr]
+  def __post_init__(self):
+    if not len(self.path):
+      luna_throw(f'Accessor path must contain minimum 1 step. Got: 0')
+
+@dataclass
+class AccessorSet(Expression):
+  path: list[EvalExpr]
+  e: EvalExpr
+  is_global: bool = False
+  def __post_init__(self):
+    if not len(self.path):
+      luna_throw(f'Accessor path must contain minimum 1 step. Got: 0')
+
+@dataclass
 class VarGet(Expression):
   varname: str
   
@@ -158,7 +174,7 @@ class BreakSignal(Exception):
   pass
 
 # helpers to generate chain AST nodes,
-# in cases where only 1 operator is used
+# in cases where only 1 operator type is used
 
 def Sum(l: list[EvalExpr]):
   return AdditionChain(l, [AdditionOp.PLUS for _ in range(len(l) - 1)])

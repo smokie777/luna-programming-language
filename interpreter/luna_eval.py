@@ -8,6 +8,7 @@ from .create_default_env import create_default_env
 from .luna_types import EvalExpr
 from .equals import luna_equals
 from common.mappings import equality_op_to_eval_fn, addition_op_to_eval_fn, multiplication_op_to_eval_fn
+from .accessors import luna_accessor_get, luna_accessor_set
 
 # Evaluates an expression recursively.
 # Each function call creates a new scope.
@@ -114,9 +115,17 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
         idx += 1
       if iterator_var_original is not None:
         env.set(iterator_varname, iterator_var_original)
+      else:
+        env.delete(iterator_varname)
       if index_var_original is not None:
         env.set(index_varname, index_var_original)
+      else:
+        env.delete(index_varname)
       return False
+    case AccessorGet():
+      return luna_accessor_get(luna_eval, env, expr)
+    case AccessorSet():
+      return luna_accessor_set(luna_eval, env, expr)
     case VarGet(varname):
       # Important: VarGet does NOT evaluate the variable it got.
       return env.get(varname)

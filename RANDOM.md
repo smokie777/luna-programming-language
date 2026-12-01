@@ -8,6 +8,6 @@ TODO:
 - multiplying programs
 - function doc highlights
 - help method?
-- better error handling
+- better error handling - implement stack trace, etc.
 - handle parse comma after last item in comma-separated seq
 - allow string definition using both quote types
