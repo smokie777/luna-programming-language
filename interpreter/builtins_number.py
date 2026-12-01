@@ -39,8 +39,8 @@ def builtin_round(eval_fn, env, args):
     return int(num)
   return round(num, round_digits)
 
-builtins_number = {
-  "max": BuiltinFunction(builtin_max),
-  "min": BuiltinFunction(builtin_min),
-  "round": BuiltinFunction(builtin_round),
-}
+builtins_number = [
+  ["max", BuiltinFunction(builtin_max)],
+  ["min", BuiltinFunction(builtin_min)],
+  ["round", BuiltinFunction(builtin_round)],
+]

@@ -2,24 +2,12 @@
 
 from pydantic.dataclasses import dataclass
 from pydantic import Field
-from .luna_types import Expression, EvalExpr, LvMap
+from .luna_types import Expression, EvalExpr
 from .operators import EqualityOp, AdditionOp, MultiplicationOp
 from collections.abc import Callable
 from .utils import luna_throw
-
+from .Map import Map
 # Note: pydantic dataclasses automatically handles type checking.
-
-@dataclass
-class Map(LvMap):
-  aa: list[list[EvalExpr]] = Field(default_factory=list)
-  def __post_init__(self):
-    from .equals import luna_equals
-    if any([len(l) != 2 for l in self.aa]):
-      luna_throw(f'Every entry in a Map must be a key-value pair. Got: {self.aa}')
-    for i in range(len(self.aa)):
-      for j in range(i + 1, len(self.aa)):
-        if luna_equals(self.aa[i][0], self.aa[j][0]):
-          luna_throw(f'Every key in a Map must be unique. Got duplicate key: {self.aa[i][0]}')
 
 @dataclass
 class Program(Expression):
@@ -39,33 +27,19 @@ class Invoke(Expression):
 
 @dataclass
 class AccessorGet(Expression):
-  path: list[EvalExpr]
+  path: list[EvalExpr] | str
   def __post_init__(self):
     if not len(self.path):
       luna_throw(f'Accessor path must contain minimum 1 step. Got: 0')
 
 @dataclass
 class AccessorSet(Expression):
-  path: list[EvalExpr]
+  path: list[EvalExpr] | str
   e: EvalExpr
   is_global: bool = False
   def __post_init__(self):
     if not len(self.path):
       luna_throw(f'Accessor path must contain minimum 1 step. Got: 0')
-
-@dataclass
-class VarGet(Expression):
-  varname: str
-  
-@dataclass
-class VarSet(Expression):
-  varname: str
-  value: EvalExpr
-
-@dataclass
-class VarSetGlobal(Expression):
-  varname: str
-  value: EvalExpr
 
 @dataclass
 class Function(Expression):

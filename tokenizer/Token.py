@@ -26,8 +26,8 @@ class TokenType(StrEnum):
   GTE = "GTE"
   LTE = "LTE"
   CARET = "CARET"
-  VARSET = "VARSET"
-  VARSET_GLOBAL = "VARSET_GLOBAL" 
+  AccessorSet = "AccessorSet"
+  AccessorSet_GLOBAL = "AccessorSet_GLOBAL" 
   IF = "IF"
   ELSE = "ELSE"
   TERNARY_IF = "TERNARY_IF"
@@ -41,6 +41,7 @@ class TokenType(StrEnum):
   MAP = "MAP"
   BACKTICK = "BACKTICK"
   COLON = "COLON"
+  ACCESS = "ACCESS"
 
 KEYWORD_TO_TOKEN_TYPE_MAP = {
   # single character
@@ -65,9 +66,10 @@ KEYWORD_TO_TOKEN_TYPE_MAP = {
   ",": TokenType.COMMA,
   "`": TokenType.BACKTICK,
   ":": TokenType.COLON,
+  ".": TokenType.ACCESS,
   # multi character
-  "->": TokenType.VARSET,
-  "=>": TokenType.VARSET_GLOBAL,
+  "->": TokenType.AccessorSet,
+  "=>": TokenType.AccessorSet_GLOBAL,
   ">>": TokenType.TERNARY_IF,
   "!>": TokenType.TERNARY_ELSE,
   ">=": TokenType.GTE,

@@ -8,10 +8,8 @@ from .builtins_string import builtins_string
 from .builtins_number import builtins_number
 
 def create_default_env():
-  return Env(
-    builtins_generic
-    | builtins_list
-    | builtins_map
-    | builtins_string
-    | builtins_number
-  )
+  env = Env()
+  for l in [builtins_generic, builtins_list, builtins_string, builtins_map, builtins_number]:
+    for kvp in l:
+      env.state.items().append(kvp)
+  return env

@@ -144,10 +144,10 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
         return t.value
       case TokenType.NAME:
         return parse_name()
-      case TokenType.VARSET:
-        return parse_varset()
-      case TokenType.VARSET_GLOBAL:
-        return parse_varset(True)
+      case TokenType.AccessorSet:
+        return parse_accessor_set()
+      case TokenType.AccessorSet_GLOBAL:
+        return parse_accessor_set(True)
       case TokenType.FREEZE:
         consume()
         return Frozen(parse_expr())
@@ -210,11 +210,11 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
         return Loop(
           args[0],
           # the loop iterator is an argument, but the loop item and idx are params.
-          # args[x].varname is a hack to extract a string from VarGet without needing to write another parse_.
+          # args[x].varname is a hack to extract a string from AccessorGet without needing to write another parse_.
           # a custom parse_ should probably eventually be written to prevent the user
           # from passing in expressions that evaluate to strings.
-          args[1].varname if len(args) >= 2 else None,
-          args[2].varname if len(args) == 3 else None,
+          args[1].path if len(args) >= 2 else None,
+          args[2].path if len(args) == 3 else None,
           body
         )
       case ReservedKeywords.SWITCH:
@@ -223,8 +223,8 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
         cases, branches = parse_switch_body()
         return Switch(condition, cases, branches)
       case _:
-        # there is no consume() here because VarGet has no token or syntax
-        return VarGet(parse_identifier())
+        # there is no consume() here because AccessorGet has no token or syntax
+        return AccessorGet(parse_identifier())
 
   def parse_identifier():
     if not check(TokenType.NAME):
@@ -316,7 +316,7 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
     branches = []
     while True:
       case = parse_expr()
-      if isinstance(case, VarGet) and case.varname == "_":
+      if isinstance(case, AccessorGet) and case.path == "_":
         # this is a good workaround to prevent "_" from being tokenized as a standalone token,
         # rather than as a valid start-of-name token
         case = SwitchCatchAllCase()
@@ -335,7 +335,7 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
         luna_throw(f'Expected comma or backtick after switch branch. Got: {current()}')
       luna_throw(f'Expected colon after switch case. Got: {current()}')
 
-  def parse_varset(is_varset_global = False):
+  def parse_accessor_set(is_global=False):
     nonlocal idx
     consume()
     varname = parse_identifier()
@@ -344,10 +344,7 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
       luna_throw(f'Variable name cannot be a reserved keyword: {varname}')
     if varname in BUILTIN_KEYWORDS_SET and not should_suppress_warnings:
       print(f'[WARNING]: {varname} was used as a variable name, shadowing a built-in function.')
-    if is_varset_global:
-      return VarSetGlobal(varname, varvalue)
-    else: 
-      return VarSet(varname, varvalue)
+    return AccessorSet(varname, varvalue, is_global)
       
   def parse_program():
     nonlocal idx

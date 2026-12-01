@@ -18,10 +18,13 @@ def assert_get_accessor(path, expected):
 
 def test_get_accessor():
   assert_get_accessor(["my_bool"], True)
+  assert_get_accessor("my_num", 3)
   assert_get_accessor(["my_num"], 3)
   assert_get_accessor(["my_str"], "foo")
+  assert_get_accessor(["my_str", -9], "f")
   assert_get_accessor(["my_str", 0], "f")
   assert_get_accessor(["my_str", 1], "o")
+  assert_get_accessor(["my_str", 9], "o")
   assert_get_accessor(["my_list"], [1, ["nested"]])
   assert_get_accessor(["my_list", -9], 1)
   assert_get_accessor(["my_list", 0], 1)
@@ -30,6 +33,11 @@ def test_get_accessor():
   assert_get_accessor(["my_map"], Map([["k1", "v1"], [["k2"], ["v2"]]]))
   assert_get_accessor(["my_map", "k1"], "v1")
   assert_get_accessor(["my_map", ["k2"]], ["v2"])
+  with pytest.raises(Exception):
+    luna_eval(Program([
+      AccessorSet(["l"], ""),
+      AccessorGet(["l", 0])
+    ]))
   with pytest.raises(Exception):
     luna_eval(Program([
       AccessorSet(["l"], []),
@@ -49,13 +57,14 @@ def assert_set_accessor(path, new_value, expected):
     AccessorSet(["my_list"], [1, ["nested"]]),
     AccessorSet(["my_map"], Map([["k1", "v1"], [["k2"], ["v2"]]])),
     AccessorSet(path, new_value),
-    AccessorGet(path[:1])
+    AccessorGet(path if isinstance(path, str) else path[:1])
   ]))
   assert result == expected
 
 def test_set_accessor():
   assert_set_accessor(["my_bool"], False, False)
   assert_set_accessor(["new_bool"], False, False)
+  assert_set_accessor("my_num", 4, 4)
   assert_set_accessor(["my_num"], 4, 4)
   assert_set_accessor(["new_num"], 4, 4)
   assert_set_accessor(["my_str"], "bar", "bar")
@@ -119,3 +128,10 @@ def test_accessor_set_between_scopes():
     Invoke(AccessorGet(["my_func"]), []),
   ]))
   assert luna_equals(result, 4)
+
+def test_accessor_set_return_value():
+  result = luna_eval(Program([
+    AccessorSet(["my_num"], 3),
+  ]))
+  assert result == 3
+  

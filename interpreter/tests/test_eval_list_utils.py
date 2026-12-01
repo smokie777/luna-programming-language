@@ -8,9 +8,9 @@ import pytest
 
 def assert_builtin_not_mutate(builtin_name:str, builtin_args:list):
   assert luna_eval(Program([
-    VarSet("a", [1, 2, 3]),
-    Invoke(VarGet(builtin_name), builtin_args),
-    VarGet("a")
+    AccessorSet("a", [1, 2, 3]),
+    Invoke(AccessorGet(builtin_name), builtin_args),
+    AccessorGet("a")
   ])) == [1,2,3]
 
 def test_list_equality():
@@ -20,29 +20,29 @@ def test_list_equality():
   assert luna_equals([1,2],[2,1]) == False
 
 def test_eval_lmap():
-  fn = Function(["i"], Program([Product([VarGet("i"), 2])]))
+  fn = Function(["i"], Program([Product([AccessorGet("i"), 2])]))
   assert_builtin_fn_call("lmap", [[], fn], [])
   assert_builtin_fn_call("lmap", [[1, 2, 3], fn], [2, 4, 6])
-  assert_builtin_not_mutate("lmap", [VarGet("a"), fn])
+  assert_builtin_not_mutate("lmap", [AccessorGet("a"), fn])
 
 def test_eval_filter():
-  fn = Function(["i"], Program([Equals([VarGet("i"), 2])]))
+  fn = Function(["i"], Program([Equals([AccessorGet("i"), 2])]))
   assert_builtin_fn_call("filter", [[], fn], [])
   assert_builtin_fn_call("filter", [[1, 2, 3], fn], [2])
-  assert_builtin_not_mutate("filter", [VarGet("a"), fn])
+  assert_builtin_not_mutate("filter", [AccessorGet("a"), fn])
 
 def test_eval_insert():
   def create_program(insert_expr):
-    return Program([VarSet("a", [1, 2, 3]), insert_expr, VarGet("a")])
+    return Program([AccessorSet("a", [1, 2, 3]), insert_expr, AccessorGet("a")])
   cases = [
-    (Invoke(VarGet("insert"), [VarGet("a"), ["new"]]), [1, 2, 3, ["new"]]),
-    (Invoke(VarGet("insert"), [VarGet("a"), 4, 0]), [4, 1, 2, 3]),
-    (Invoke(VarGet("insert"), [VarGet("a"), 4, -1]), [4, 1, 2, 3]),
-    (Invoke(VarGet("insert"), [VarGet("a"), 4, -2]), [4, 1, 2, 3]),
-    (Invoke(VarGet("insert"), [VarGet("a"), 4, 1]), [1, 4, 2, 3]),
-    (Invoke(VarGet("insert"), [VarGet("a"), 4, 2]), [1, 2, 4, 3]),
-    (Invoke(VarGet("insert"), [VarGet("a"), 4, 3]), [1, 2, 3, 4]),
-    (Invoke(VarGet("insert"), [VarGet("a"), 4, 4]), [1, 2, 3, 4]),
+    (Invoke(AccessorGet("insert"), [AccessorGet("a"), ["new"]]), [1, 2, 3, ["new"]]),
+    (Invoke(AccessorGet("insert"), [AccessorGet("a"), 4, 0]), [4, 1, 2, 3]),
+    (Invoke(AccessorGet("insert"), [AccessorGet("a"), 4, -1]), [4, 1, 2, 3]),
+    (Invoke(AccessorGet("insert"), [AccessorGet("a"), 4, -2]), [4, 1, 2, 3]),
+    (Invoke(AccessorGet("insert"), [AccessorGet("a"), 4, 1]), [1, 4, 2, 3]),
+    (Invoke(AccessorGet("insert"), [AccessorGet("a"), 4, 2]), [1, 2, 4, 3]),
+    (Invoke(AccessorGet("insert"), [AccessorGet("a"), 4, 3]), [1, 2, 3, 4]),
+    (Invoke(AccessorGet("insert"), [AccessorGet("a"), 4, 4]), [1, 2, 3, 4]),
   ]
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected
@@ -50,91 +50,59 @@ def test_eval_insert():
 
 def test_eval_pop():
   def create_program(pop_expr):
-    return Program([VarSet("a", [1, 2, 3]), pop_expr, VarGet("a")])
+    return Program([AccessorSet("a", [1, 2, 3]), pop_expr, AccessorGet("a")])
   cases = [
-    (Invoke(VarGet("pop"), [VarGet("a"), -2]), [2, 3]),
-    (Invoke(VarGet("pop"), [VarGet("a"), -1]), [2, 3]),
-    (Invoke(VarGet("pop"), [VarGet("a"), 0]), [2, 3]),
-    (Invoke(VarGet("pop"), [VarGet("a"), 1]), [1, 3]),
-    (Invoke(VarGet("pop"), [VarGet("a"), 2]), [1, 2]),
-    (Invoke(VarGet("pop"), [VarGet("a"), 3]), [1, 2]),
+    (Invoke(AccessorGet("pop"), [AccessorGet("a"), -2]), [2, 3]),
+    (Invoke(AccessorGet("pop"), [AccessorGet("a"), -1]), [2, 3]),
+    (Invoke(AccessorGet("pop"), [AccessorGet("a"), 0]), [2, 3]),
+    (Invoke(AccessorGet("pop"), [AccessorGet("a"), 1]), [1, 3]),
+    (Invoke(AccessorGet("pop"), [AccessorGet("a"), 2]), [1, 2]),
+    (Invoke(AccessorGet("pop"), [AccessorGet("a"), 3]), [1, 2]),
   ]
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected
   assert_builtin_fn_call("pop", [[1, 2, 3], 1], 2)
 
-def test_eval_get():
-  assert_builtin_fn_call("get", [[], 2], False)
-  def create_program(get_expr):
-    return Program([VarSet("a", [1, 2, 3]), get_expr])
-  cases = [
-    (Invoke(VarGet("get"), [VarGet("a"), -2]), 1),
-    (Invoke(VarGet("get"), [VarGet("a"), -1]), 1),
-    (Invoke(VarGet("get"), [VarGet("a"), 0]), 1),
-    (Invoke(VarGet("get"), [VarGet("a"), 1]), 2),
-    (Invoke(VarGet("get"), [VarGet("a"), 2]), 3),
-    (Invoke(VarGet("get"), [VarGet("a"), 3]), 3),
-  ]
-  for i, expected in cases:
-    assert luna_eval(create_program(i)) == expected
-  assert_builtin_not_mutate("get", [VarGet("a"), 0])
-
-def test_eval_set():
-  assert_builtin_fn_call("set", [[], 0, "new"], False)
-  assert_builtin_fn_call("set", [[1], 0, "new"], "new")
-  def create_program(set_expr):
-    return Program([VarSet("a", [1, 2, 3]), set_expr, VarGet("a")])
-  cases = [
-    (Invoke(VarGet("set"), [VarGet("a"), -2, "new"]), ["new", 2, 3]),
-    (Invoke(VarGet("set"), [VarGet("a"), -1, "new"]), ["new", 2, 3]),
-    (Invoke(VarGet("set"), [VarGet("a"), 0, "new"]), ["new", 2, 3]),
-    (Invoke(VarGet("set"), [VarGet("a"), 1, "new"]), [1, "new", 3]),
-    (Invoke(VarGet("set"), [VarGet("a"), 2, "new"]), [1, 2, "new"]),
-    (Invoke(VarGet("set"), [VarGet("a"), 3, "new"]), [1, 2, "new"]),
-  ]
-  for i, expected in cases:
-    assert luna_eval(create_program(i)) == expected
-
 def test_eval_getindexof():
   def create_program(getindexof_expr):
-    return Program([VarSet("a", [1, 2, 3]), getindexof_expr])
+    return Program([AccessorSet("a", [1, 2, 3]), getindexof_expr])
   cases = [
-    (Invoke(VarGet("getindexof"), [VarGet("a"), 3]), 2),
-    (Invoke(VarGet("getindexof"), [VarGet("a"), 4]), False),
+    (Invoke(AccessorGet("getindexof"), [AccessorGet("a"), 3]), 2),
+    (Invoke(AccessorGet("getindexof"), [AccessorGet("a"), 4]), False),
   ]
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected
-  assert_builtin_not_mutate("getindexof", [VarGet("a"), 3])
+  assert_builtin_not_mutate("getindexof", [AccessorGet("a"), 3])
 
 def test_eval_contains():
   def create_program(contains_expr):
-    return Program([VarSet("a", [1, 2, 3]), contains_expr])
+    return Program([AccessorSet("a", [1, 2, 3]), contains_expr])
   cases = [
-    (Invoke(VarGet("contains"), [VarGet("a"), 3]), True),
-    (Invoke(VarGet("contains"), [VarGet("a"), 4]), False),
+    (Invoke(AccessorGet("contains"), [AccessorGet("a"), 3]), True),
+    (Invoke(AccessorGet("contains"), [AccessorGet("a"), 4]), False),
   ]
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected
-  assert_builtin_not_mutate("contains", [VarGet("a"), 3])
+  assert_builtin_not_mutate("contains", [AccessorGet("a"), 3])
 
 def test_eval_find():
   def create_program(find_expr):
-    return Program([VarSet("a", [1, 2, 3]), find_expr])
+    return Program([AccessorSet("a", [1, 2, 3]), find_expr])
   cases = [
-    (Invoke(VarGet("find"), [VarGet("a"), Function(["i"], Program([Equals([VarGet("i"), 2])]))]), 2),
-    (Invoke(VarGet("find"), [VarGet("a"), Function(["i"], Program([Equals([VarGet("i"), 4])]))]), False),
+    (Invoke(AccessorGet("find"), [AccessorGet("a"), Function(["i"], Program([Equals([AccessorGet("i"), 2])]))]), 2),
+    (Invoke(AccessorGet("find"), [AccessorGet("a"), Function(["i"], Program([Equals([AccessorGet("i"), 4])]))]), False),
   ]
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected
   assert luna_eval(
     Program([
-      VarSet("a", [[1], [2], [3]]), 
-      Invoke(VarGet("find"), [
-        VarGet("a"), 
+      AccessorSet("a", [[1], [2], [3]]), 
+      Invoke(AccessorGet("find"), [
+        AccessorGet("a"), 
         Function(["i"], Program([
-          Invoke(VarGet("find"), [
-            VarGet("i"), 
-            Function(["j"], Program([Equals([VarGet("j"), 2])]))
+          Invoke(AccessorGet("find"), [
+            AccessorGet("i"), 
+            Function(["j"], Program([Equals([AccessorGet("j"), 2])]))
           ])
         ]))
       ])
@@ -142,39 +110,39 @@ def test_eval_find():
   ) == [2]
   assert_builtin_not_mutate(
     "find",
-    [VarGet("a"), Function(["j"], Program([Equals([VarGet("j"), 2])]))]
+    [AccessorGet("a"), Function(["j"], Program([Equals([AccessorGet("j"), 2])]))]
   )
   
 def test_eval_findindexof():
   def create_program(findindexof_expr):
-    return Program([VarSet("a", [1, 2, 3]), findindexof_expr])
+    return Program([AccessorSet("a", [1, 2, 3]), findindexof_expr])
   cases = [
-    (Invoke(VarGet("findindexof"), [VarGet("a"), Function(["i"], Program([Equals([VarGet("i"), 2])]))]), 1),
-    (Invoke(VarGet("findindexof"), [VarGet("a"), Function(["i"], Program([Equals([VarGet("i"), 4])]))]), False),
+    (Invoke(AccessorGet("findindexof"), [AccessorGet("a"), Function(["i"], Program([Equals([AccessorGet("i"), 2])]))]), 1),
+    (Invoke(AccessorGet("findindexof"), [AccessorGet("a"), Function(["i"], Program([Equals([AccessorGet("i"), 4])]))]), False),
   ]
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected
   assert_builtin_not_mutate(
     "find",
-    [VarGet("a"), Function(["i"], Program([Equals([VarGet("i"), 2])]))]
+    [AccessorGet("a"), Function(["i"], Program([Equals([AccessorGet("i"), 2])]))]
   )
   
 def test_eval_slice():
   assert_builtin_fn_call("slice", [[], 0, 2], [])
   def create_program(slice_expr):
-    return Program([VarSet("a", [1, 2, 3]), slice_expr])
+    return Program([AccessorSet("a", [1, 2, 3]), slice_expr])
   cases = [
-    (Invoke(VarGet("slice"), [VarGet("a"), 1, 1]), []),
-    (Invoke(VarGet("slice"), [VarGet("a"), 0, 3]), [1, 2, 3]),
-    (Invoke(VarGet("slice"), [VarGet("a"), -10, 10]), [1, 2, 3]),
-    (Invoke(VarGet("slice"), [VarGet("a"), 1, 10]), [2, 3]),
-    (Invoke(VarGet("slice"), [VarGet("a"), -10, 2]), [1, 2]),
-    (Invoke(VarGet("slice"), [VarGet("a"), 1, 2]), [2]),
-    (Invoke(VarGet("slice"), [VarGet("a"), 2, 1]), [])
+    (Invoke(AccessorGet("slice"), [AccessorGet("a"), 1, 1]), []),
+    (Invoke(AccessorGet("slice"), [AccessorGet("a"), 0, 3]), [1, 2, 3]),
+    (Invoke(AccessorGet("slice"), [AccessorGet("a"), -10, 10]), [1, 2, 3]),
+    (Invoke(AccessorGet("slice"), [AccessorGet("a"), 1, 10]), [2, 3]),
+    (Invoke(AccessorGet("slice"), [AccessorGet("a"), -10, 2]), [1, 2]),
+    (Invoke(AccessorGet("slice"), [AccessorGet("a"), 1, 2]), [2]),
+    (Invoke(AccessorGet("slice"), [AccessorGet("a"), 2, 1]), [])
   ]
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected
-  assert_builtin_not_mutate("slice", [VarGet("a"), 1, 2])
+  assert_builtin_not_mutate("slice", [AccessorGet("a"), 1, 2])
 
 def test_eval_builtin_chains():
   assert_builtin_fn_call("sum", [[1,2,3]], 6)

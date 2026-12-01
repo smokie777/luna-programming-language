@@ -433,18 +433,18 @@ fact = Function(
   ["n"],
   Program([
     IfThenElse(
-      Lte([VarGet("n"), 2]),
-      VarGet("n"),
+      Lte([AccessorGet("n"), 2]),
+      AccessorGet("n"),
       Product([
-        VarGet("n"),
-        Invoke(VarGet("fact"), [Difference([VarGet("n"), 1])])
+        AccessorGet("n"),
+        Invoke(AccessorGet("fact"), [Difference([AccessorGet("n"), 1])])
       ])
     )
   ])
 )
 p = Program([
-  VarSet("fact", fact),
-  Invoke(VarGet("fact"), [4])
+  AccessorSet("fact", fact),
+  Invoke(AccessorGet("fact"), [4])
 ])
 luna_eval(p) == 24 # True
 

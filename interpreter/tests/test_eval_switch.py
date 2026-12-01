@@ -42,33 +42,33 @@ def test_switch_multi_case_match_first_wins():
 
 def test_switch_non_visited_cases_no_eval():
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Switch(
       4,
-      [3,4,VarSet("a", Sum([VarGet("a"), 100]))],
+      [3,4,AccessorSet("a", Sum([AccessorGet("a"), 100]))],
       [
         "three",
         "four",
-        "varset"
+        "AccessorSet"
       ]
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 0
 
 def test_switch_non_visited_branches_no_eval():
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Switch(
       4,
       [3,4,5],
       [
-        VarSet("a", Sum([VarGet("a"), 1])),
-        VarSet("a", Sum([VarGet("a"), 10])),
-        VarSet("a", Sum([VarGet("a"), 100]))
+        AccessorSet("a", Sum([AccessorGet("a"), 1])),
+        AccessorSet("a", Sum([AccessorGet("a"), 10])),
+        AccessorSet("a", Sum([AccessorGet("a"), 100]))
       ]
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 10
 
@@ -87,24 +87,24 @@ def test_switch_nesting():
 
 def test_switch_composition():
   assert luna_eval(Program([
-    VarSet("my_switch", Frozen(Switch(
+    AccessorSet("my_switch", Frozen(Switch(
       2,
       [1,2,3],
       ["one","two","three"]
     ))),
-    VarSet("two_variable", VarGet("my_switch")),
-    Invoke(VarGet("two_variable"))
+    AccessorSet("two_variable", AccessorGet("my_switch")),
+    Invoke(AccessorGet("two_variable"))
   ])) == "two"
 
 def test_switch_variable_lookup_context():
   assert luna_eval(Program([
-    VarSet("a", 1),
-    VarSet("my_switch", Frozen(Switch(
-      VarGet("a"),
+    AccessorSet("a", 1),
+    AccessorSet("my_switch", Frozen(Switch(
+      AccessorGet("a"),
       [1,2,3,99],
       ["one","two","three","ninetynine"]
     ))),
-    VarSet("a", 99),
-    VarSet("result", VarGet("my_switch")),
-    Invoke(VarGet("result"))
+    AccessorSet("a", 99),
+    AccessorSet("result", AccessorGet("my_switch")),
+    Invoke(AccessorGet("result"))
   ])) == "ninetynine"

@@ -29,10 +29,10 @@ def builtin_lowercase(eval_fn, env, args):
   s = eval_to_string_or_throw(args[0], eval_fn, env, "lowercase arg 1")
   return s.lower()
 
-builtins_string = {
-  "trim": BuiltinFunction(builtin_trim),
-  "trimleft": BuiltinFunction(builtin_trimleft),
-  "trimright": BuiltinFunction(builtin_trimright),
-  "uppercase": BuiltinFunction(builtin_uppercase),
-  "lowercase": BuiltinFunction(builtin_lowercase),
-}
+builtins_string = [
+  ["trim", BuiltinFunction(builtin_trim)],
+  ["trimleft", BuiltinFunction(builtin_trimleft)],
+  ["trimright", BuiltinFunction(builtin_trimright)],
+  ["uppercase", BuiltinFunction(builtin_uppercase)],
+  ["lowercase", BuiltinFunction(builtin_lowercase)],
+]

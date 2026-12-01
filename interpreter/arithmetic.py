@@ -116,17 +116,12 @@ def luna_plus(a:Lv, b:Lv) -> Lv:
     case LvMap():
       match b:
         case LvMap():
-          result_aa = []
-          for kvp_a in a.aa:
-            result_aa.append(kvp_a)
-          for idx_a, kvp_a in enumerate(result_aa):
-            for idx_b, kvp_b in enumerate(b.aa):
-              if luna_equals(kvp_a[0], kvp_b[0]):
-                result_aa[idx_a][1] = kvp_b[1]
-                break
-              if idx_b == len(b.aa) - 1:
-                result_aa.append(kvp_b)
-          return Map(result_aa)
+          ret = Map()
+          for k, v in a.items():
+            ret.set(k, v)
+          for k, v in b.items():
+            ret.set(k, v)
+          return ret
         case _:
           luna_throw(f'can\'t add {b} to {a}.')
     case _:
@@ -161,14 +156,13 @@ def luna_minus(a:Lv, b:Lv) -> Lv:
     case LvMap():
       match b:
         case LvMap():
-          result_aa = []
-          for kvp_a in a.aa:
-            for idx, kvp_b in enumerate(b.aa):
-              if luna_equals(kvp_a, kvp_b):
-                break
-              if idx == len(b.aa) - 1:
-                result_aa.append(kvp_a)
-          return Map(result_aa)
+          ret = Map()
+          for k, v in a.items():
+            ret.set(k, v)
+          for k, v in b.items():
+            if ret.containskvp(k, v):
+              ret.delete(k)
+          return ret
         case _:
           luna_throw(f'can\'t subtract {b} to {a}.')
     case _:

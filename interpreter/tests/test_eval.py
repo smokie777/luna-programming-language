@@ -14,19 +14,19 @@ def test_eval_non_env():
     assert luna_eval(3, "nonenv")
 
 def test_eval_env_isolation():
-  luna_eval(VarSet('my_var', 3))
+  luna_eval(AccessorSet('my_var', 3))
   with pytest.raises(Exception):
-    assert luna_eval(VarGet('my_var'))
+    assert luna_eval(AccessorGet('my_var'))
 
 def test_get_and_set_variables():
   luna_eval(Program([
-    VarSet("a", 1),
-    VarGet("a")
+    AccessorSet("a", 1),
+    AccessorGet("a")
   ])) == 1
   with pytest.raises(Exception):
     luna_eval(Program([
-      VarSet("a", 1),
-      VarGet("b")
+      AccessorSet("a", 1),
+      AccessorGet("b")
     ]))
 
 def test_eval_values():
@@ -77,31 +77,31 @@ def test_block_return_outside_fn_throws():
 
 def test_eval_frozen_block():
   assert luna_eval(Program([
-    VarSet("a", 1),
-    VarSet("foo", Frozen([VarSet("a", 2)])),
-    VarGet("a")
+    AccessorSet("a", 1),
+    AccessorSet("foo", Frozen([AccessorSet("a", 2)])),
+    AccessorGet("a")
   ])) == 1
   assert luna_eval(Program([
-    VarSet("a", 1),
-    VarSet("foo", Frozen([VarSet("a", 2)])),
-    Invoke(VarGet("foo")),
-    VarGet("a")
+    AccessorSet("a", 1),
+    AccessorSet("foo", Frozen([AccessorSet("a", 2)])),
+    Invoke(AccessorGet("foo")),
+    AccessorGet("a")
   ])) == 2
 
 def test_eval_variables():
   assert luna_eval(Program([
-    VarSet('my_var', 3),
+    AccessorSet('my_var', 3),
   ])) == 3
   assert luna_eval(Program([
-    VarSet('my_var', 3),
-    VarGet('my_var')
+    AccessorSet('my_var', 3),
+    AccessorGet('my_var')
   ])) == 3
   with pytest.raises(Exception):
-    luna_eval(VarGet("not_set"))
+    luna_eval(AccessorGet("not_set"))
   with pytest.raises(Exception):
-    luna_eval(VarSet(3, 3))
+    luna_eval(AccessorSet(3, 3))
   with pytest.raises(Exception):
-    luna_eval(VarGet(3,))
+    luna_eval(AccessorGet(3,))
   
 def test_eval_inverse():
   assert luna_eval(Inverse(3)) == -3

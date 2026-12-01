@@ -19,12 +19,6 @@ def test_eval_uppercase():
 def test_eval_lowercase():
   assert_builtin_fn_call("lowercase", ["aBc"], "abc")
 
-def test_eval_get():
-  assert_builtin_fn_call("get", ["abc", 1], "b")
-  assert_builtin_fn_call("get", ["abc", -9], "a")
-  assert_builtin_fn_call("get", ["abc", 100], "c")
-  assert_builtin_fn_call("get", ["", 2], False)
-
 def test_eval_getindexof():
   assert_builtin_fn_call("getindexof", ["abc", "a"], 0)
   assert_builtin_fn_call("getindexof", ["abc", "d"], False)

@@ -42,7 +42,7 @@ def luna_lt(a:Lv, b:Lv) -> bool:
     case LvMap():
       match b:
         case LvMap():
-          return len(a.aa) < len(b.aa)
+          return a.size() < b.size()
         case _:
           luna_throw(f'can\'t perform inequality check between: {b},{a}')
     case _:

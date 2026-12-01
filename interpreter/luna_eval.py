@@ -35,10 +35,10 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
         case Function(params, body):
           if len(params) != len(args):
             luna_throw(f'Function expected {len(params)} args. Got: {len(args)}')
-          scope = Env({}, env)
+          scope = Env(env)
           scope.depth = env.depth + 1
           for i in range(len(args)):
-            scope.set(params[i], luna_eval(args[i], env))
+            scope.state.items().append([params[i], luna_eval(args[i], env)])
           try:
             return luna_eval(body, scope)
           except ReturnSignal as signal:
@@ -76,10 +76,11 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
       max_idx = 0
       iterator_var_original = None
       index_var_original = None
-      if iterator_varname is not None and env.has(iterator_varname):
-        iterator_var_original = env.get(iterator_varname)
-      if index_varname is not None and env.has(index_varname):
-        index_var_original = env.get(index_varname)
+      # cache overwritten loop variables
+      if iterator_varname is not None and env.state.containskey(iterator_varname):
+        iterator_var_original = env.state.get(iterator_varname)
+      if index_varname is not None and env.state.containskey(iterator_varname):
+        index_var_original = env.state.get(index_varname)
       match iterable:
         case str() | list():
           max_idx = len(iterable)
@@ -102,10 +103,11 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
             item = True
           case int() | float():
             item = idx
+        # set overwritten loop variables
         if iterator_varname is not None:
-          env.set(iterator_varname, item)
+          env.state.set(iterator_varname, item)
         if index_varname is not None:
-          env.set(index_varname, idx)
+          env.state.set(index_varname, idx)
         try:
           luna_eval(body, env)
         except BreakSignal:
@@ -113,28 +115,20 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
         except ContinueSignal:
           pass
         idx += 1
+      # reset overwritten loop variables
       if iterator_var_original is not None:
-        env.set(iterator_varname, iterator_var_original)
+        env.state.set(iterator_varname, iterator_var_original)
       else:
-        env.delete(iterator_varname)
+        env.state.delete(iterator_varname)
       if index_var_original is not None:
-        env.set(index_varname, index_var_original)
+        env.state.set(index_varname, index_var_original)
       else:
-        env.delete(index_varname)
+        env.state.delete(index_varname)
       return False
     case AccessorGet():
       return luna_accessor_get(luna_eval, env, expr)
     case AccessorSet():
       return luna_accessor_set(luna_eval, env, expr)
-    case VarGet(varname):
-      # Important: VarGet does NOT evaluate the variable it got.
-      return env.get(varname)
-    case VarSet(varname, e):
-      env.set(varname, luna_eval(e, env))
-      return env.get(varname)
-    case VarSetGlobal(varname, e):
-      env.setGlobal(varname, luna_eval(e, env))
-      return env.get(varname)
     case Return(e):
       raise ReturnSignal(luna_eval(e, env))
     case Continue():

@@ -103,23 +103,23 @@ def builtin_some(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "some")
   return eval_fn(Some(args[0]), env)
 
-builtins_list = {
-  "lmap": BuiltinFunction(builtin_lmap),
-  "filter": BuiltinFunction(builtin_filter),
-  "insert": BuiltinFunction(builtin_insert),
-  "pop": BuiltinFunction(builtin_pop),
-  "find": BuiltinFunction(builtin_find),
-  "findindexof": BuiltinFunction(builtin_findindexof),
-  "sum": BuiltinFunction(builtin_sum),
-  "difference": BuiltinFunction(builtin_difference),
-  "product": BuiltinFunction(builtin_product),
-  "quotient": BuiltinFunction(builtin_quotient),
-  "remainder": BuiltinFunction(builtin_remainderall),
-  "lt": BuiltinFunction(builtin_lt),
-  "lte": BuiltinFunction(builtin_lte),
-  "gt": BuiltinFunction(builtin_gt),
-  "gte": BuiltinFunction(builtin_gte),
-  "equals": BuiltinFunction(builtin_equals),
-  "all": BuiltinFunction(builtin_all),
-  "some": BuiltinFunction(builtin_some),
-}
+builtins_list = [
+  ["lmap", BuiltinFunction(builtin_lmap)],
+  ["filter", BuiltinFunction(builtin_filter)],
+  ["insert", BuiltinFunction(builtin_insert)],
+  ["pop", BuiltinFunction(builtin_pop)],
+  ["find", BuiltinFunction(builtin_find)],
+  ["findindexof", BuiltinFunction(builtin_findindexof)],
+  ["sum", BuiltinFunction(builtin_sum)],
+  ["difference", BuiltinFunction(builtin_difference)],
+  ["product", BuiltinFunction(builtin_product)],
+  ["quotient", BuiltinFunction(builtin_quotient)],
+  ["remainder", BuiltinFunction(builtin_remainderall)],
+  ["lt", BuiltinFunction(builtin_lt)],
+  ["lte", BuiltinFunction(builtin_lte)],
+  ["gt", BuiltinFunction(builtin_gt)],
+  ["gte", BuiltinFunction(builtin_gte)],
+  ["equals", BuiltinFunction(builtin_equals)],
+  ["all", BuiltinFunction(builtin_all)],
+  ["some", BuiltinFunction(builtin_some)],
+]

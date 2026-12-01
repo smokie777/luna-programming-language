@@ -125,10 +125,10 @@ def test_parse_args():
   with pytest.raises(Exception):
     luna_parse(luna_tokenize("print3+4)"))
 
-def test_parse_varset():
-  assert_parse_expr_tokens("-> x 4", VarSet("x", 4))
-  assert_parse_expr_tokens("-> x 3 + 4", VarSet("x", Sum([3, 4])))
-  assert_parse_expr_tokens("=> x 4", VarSetGlobal("x", 4))
+def test_parse_AccessorSet():
+  assert_parse_expr_tokens("-> x 4", AccessorSet("x", 4))
+  assert_parse_expr_tokens("-> x 3 + 4", AccessorSet("x", Sum([3, 4])))
+  assert_parse_expr_tokens("=> x 4", AccessorSet("x", 4, True))
 
 def test_parse_freeze():
   assert_parse_expr_tokens("<>loop(3){4}", Frozen(Loop(3, None, None, Program([4]))))
@@ -195,8 +195,8 @@ def test_parse_map():
   )
 
 def test_parse_invocation():
-  assert_parse_expr_tokens("x()", Invoke(VarGet("x"), []))
-  assert_parse_expr_tokens("x(1, 2, 3)", Invoke(VarGet("x"), [1, 2, 3]))
-  assert_parse_expr_tokens("x(\n1,\n2,\n3\n)", Invoke(VarGet("x"), [1, 2, 3]))
+  assert_parse_expr_tokens("x()", Invoke(AccessorGet("x"), []))
+  assert_parse_expr_tokens("x(1, 2, 3)", Invoke(AccessorGet("x"), [1, 2, 3]))
+  assert_parse_expr_tokens("x(\n1,\n2,\n3\n)", Invoke(AccessorGet("x"), [1, 2, 3]))
   assert_parse_expr_tokens("function(arg){4}()", Invoke(Function(["arg"], Program([4]))))
-  assert_parse_expr_tokens("x()()()", Invoke(Invoke(Invoke(VarGet("x"), []), []), []))
+  assert_parse_expr_tokens("x()()()", Invoke(Invoke(Invoke(AccessorGet("x"), []), []), []))

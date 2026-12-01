@@ -38,18 +38,18 @@ def luna_equals(a:Lv, b:Lv) -> bool:
     case LvMap():
       match b:
         case LvMap():
-          if len(a.aa) != len(b.aa):
+          if a.size() != b.size():
             return False
           matched_indices = []
-          for k1, v1 in a.aa:
-            for idx in range(len(b.aa)):
-              k2, v2 = b.aa[idx]
+          for k1, v1 in a.items():
+            for idx in range(b.size()):
+              k2, v2 = b.items()[idx]
               if (
                 idx not in matched_indices
                 and luna_equals(k1, k2) and luna_equals(v1, v2)
               ):
                 matched_indices.append(idx)
-          return len(matched_indices) == len(a.aa)
+          return len(matched_indices) == a.size()
         case _:
           return False
     case _:

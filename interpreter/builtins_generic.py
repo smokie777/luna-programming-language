@@ -44,25 +44,8 @@ def builtin_size(eval_fn, env, args):
     case list():
       return len(collection)
     case LvMap():
-      return len(collection.aa)
+      return collection.size()
   return 1
-
-def builtin_get(eval_fn, env, args):
-  mutate_exact_num_args(args, 2, "get")
-  collection = eval_fn(args[0], env)
-  match collection:
-    case list() | str():
-      if len(collection) == 0:
-        return False
-      idx = eval_to_int_or_throw(args[1], eval_fn, env, "get arg 2")
-      return collection[clamp(idx, 0, len(collection) - 1)]
-    case LvMap():
-      key = eval_fn(args[1], env)
-      for k, v in collection.aa:
-        if luna_equals(k, key):
-          return v
-      return False
-  luna_throw(f'builtin "get" is only supported for list/str/map. Got: {collection}')
 
 def builtin_getindexof(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "getindexof")
@@ -129,42 +112,17 @@ def builtin_replace(eval_fn, env, args):
       v2 = eval_to_string_or_throw(args[2], eval_fn, env, "replace arg 3")
       return collection.replace(v1, v2)
   luna_throw(f'builtin "replace" is only supported for list/str. Got: {collection}')
-
-def builtin_set(eval_fn, env, args):
-  mutate_exact_num_args(args, 3, "set")
-  collection = eval_fn(args[0], env)
-  match collection:
-    case LvMap():
-      key = eval_fn(args[1], env)
-      value = eval_fn(args[2], env)
-      for i in range(len(collection.aa)):
-        if luna_equals(collection.aa[i][0], key):
-          collection.aa[i][1] = value
-          return value
-      collection.aa.append([key, value])
-      return value
-    case list():
-      if len(collection) == 0:
-        return False
-      idx = eval_to_int_or_throw(args[1], eval_fn, env, "set arg 2")
-      value = eval_fn(args[2], env)
-      collection[clamp(idx, 0, len(collection) - 1)] = value
-      return value
-  luna_throw(f'builtin "set" is only supported for map/list. Got: {collection}')
       
-builtins_generic = {
-  "print": BuiltinFunction(builtin_print),
-  "boolean": BuiltinFunction(builtin_to_boolean),
-  "string": BuiltinFunction(builtin_to_string),
-  "number": BuiltinFunction(builtin_to_number),
-  "list": BuiltinFunction(builtin_to_list),
-  "get": BuiltinFunction(builtin_get),
-  "set": BuiltinFunction(builtin_set),
-  "size": BuiltinFunction(builtin_size),
-  "test": BuiltinFunction(builtin_test),
-  "get": BuiltinFunction(builtin_get),
-  "getindexof": BuiltinFunction(builtin_getindexof),
-  "contains": BuiltinFunction(builtin_contains),
-  "slice": BuiltinFunction(builtin_slice),
-  "replace": BuiltinFunction(builtin_replace),
-}
+builtins_generic = [
+  ["print", BuiltinFunction(builtin_print)],
+  ["boolean", BuiltinFunction(builtin_to_boolean)],
+  ["string", BuiltinFunction(builtin_to_string)],
+  ["number", BuiltinFunction(builtin_to_number)],
+  ["list", BuiltinFunction(builtin_to_list)],
+  ["size", BuiltinFunction(builtin_size)],
+  ["test", BuiltinFunction(builtin_test)],
+  ["getindexof", BuiltinFunction(builtin_getindexof)],
+  ["contains", BuiltinFunction(builtin_contains)],
+  ["slice", BuiltinFunction(builtin_slice)],
+  ["replace", BuiltinFunction(builtin_replace)],
+]

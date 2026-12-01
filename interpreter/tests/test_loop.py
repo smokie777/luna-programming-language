@@ -6,154 +6,154 @@ import pytest
 
 def test_loop_number_iterable():
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       3,
       None,
       None,
-      Program([VarSet("a", Sum([VarGet("a"), 2]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), 2]))]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 6
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       3,
       "item",
       "index",
-      Program([VarSet("a", Sum([VarGet("a"), VarGet("index")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("index")]))]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 3
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       3,
       "item",
       "index",
-      Program([VarSet("a", Sum([VarGet("a"), VarGet("item")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("item")]))]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 3
 
 def test_loop_string_iterable():
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       "abc",
       None,
       None,
-      Program([VarSet("a", Sum([VarGet("a"), 2]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), 2]))]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 6
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       "abc",
       "item",
       "index",
-      Program([VarSet("a", Sum([VarGet("a"), VarGet("index")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("index")]))]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 3
   p = Program([
-    VarSet("a", ""),
+    AccessorSet("a", ""),
     Loop(
       "abc",
       "item",
       "index",
-      Program([VarSet("a", Sum([VarGet("a"), VarGet("item")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("item")]))]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == "abc"
 
 def test_loop_list_iterable():
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       ["a", "b", "c"],
       None,
       None,
-      Program([VarSet("a", Sum([VarGet("a"), 2]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), 2]))]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 6
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       ["a", "b", "c"],
       "item",
       "index",
-      Program([VarSet("a", Sum([VarGet("a"), VarGet("index")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("index")]))]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 3
   p = Program([
-    VarSet("a", ""),
+    AccessorSet("a", ""),
     Loop(
       ["a", "b", "c"],
       "item",
       "index",
-      Program([VarSet("a", Sum([VarGet("a"), VarGet("item")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("item")]))]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == "abc"
 
 def test_list_iterable():
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       ["a", "b", "c"],
       None,
       None,
-      Program([VarSet("a", Sum([VarGet("a"), 2]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), 2]))]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 6
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       ["a", "b", "c"],
       "item",
       "index",
-      Program([VarSet("a", Sum([VarGet("a"), VarGet("index")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("index")]))]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 3
   p = Program([
-    VarSet("a", ""),
+    AccessorSet("a", ""),
     Loop(
       ["a", "b", "c"],
       "item",
       "index",
-      Program([VarSet("a", Sum([VarGet("a"), VarGet("item")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("item")]))]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == "abc"
 
 def test_cant_continue_break_outside_loop():
   p1 = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Break(),
-    VarGet("a")
+    AccessorGet("a")
   ])
   p2 = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Continue(),
-    VarGet("a")
+    AccessorGet("a")
   ])
   with pytest.raises(Exception):
     assert luna_eval(p1) == 0
@@ -166,35 +166,35 @@ def test_cant_continue_break_outside_loop():
 
 def test_loop_break():
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       ["a", "b", "c"],
       None,
       None,
       Program([
-        VarSet("a", Sum([VarGet("a"), 2])),
+        AccessorSet("a", Sum([AccessorGet("a"), 2])),
         Break(),
-        VarSet("a", Sum([VarGet("a"), 100]))
+        AccessorSet("a", Sum([AccessorGet("a"), 100]))
       ]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 2
 
 def test_loop_continue():
   p = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       ["a", "b", "c"],
       None,
       None,
       Program([
-        VarSet("a", Sum([VarGet("a"), 2])),
+        AccessorSet("a", Sum([AccessorGet("a"), 2])),
         Continue(),
-        VarSet("a", Sum([VarGet("a"), 100]))
+        AccessorSet("a", Sum([AccessorGet("a"), 100]))
       ]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 6
 
@@ -207,18 +207,18 @@ def test_loop_return_can_return_outer_function():
         None,
         None,
         Program([
-          VarSet("a", Sum([VarGet("a"), 1])),
-          Return(VarGet("a")),
-          VarSet("a", Sum([VarGet("a"), 100]))
+          AccessorSet("a", Sum([AccessorGet("a"), 1])),
+          Return(AccessorGet("a")),
+          AccessorSet("a", Sum([AccessorGet("a"), 100]))
         ]),
       )
     ])
   )
   p = Program([
-    VarSet("fn", fn),
-    VarSet("a", 0),
-    VarSet("a", Invoke(VarGet("fn"), [])),
-    VarGet("a")
+    AccessorSet("fn", fn),
+    AccessorSet("a", 0),
+    AccessorSet("a", Invoke(AccessorGet("fn"), [])),
+    AccessorGet("a")
   ])
   assert luna_eval(p) == 1
 
@@ -232,32 +232,32 @@ def test_cant_break_continue_inside_fn_outside_loop():
     Program([Break()])
   )
   p_break = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       ["a", "b", "c"],
       None,
       None,
       Program([
-        VarSet("a", Sum([VarGet("a"), 1])),
+        AccessorSet("a", Sum([AccessorGet("a"), 1])),
         Invoke(break_fn, []),
-        VarSet("a", Sum([VarGet("a"), 1]))
+        AccessorSet("a", Sum([AccessorGet("a"), 1]))
       ]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   p_continue = Program([
-    VarSet("a", 0),
+    AccessorSet("a", 0),
     Loop(
       ["a", "b", "c"],
       None,
       None,
       Program([
-        VarSet("a", Sum([VarGet("a"), 1])),
+        AccessorSet("a", Sum([AccessorGet("a"), 1])),
         Invoke(continue_fn, []),
-        VarSet("a", Sum([VarGet("a"), 1]))
+        AccessorSet("a", Sum([AccessorGet("a"), 1]))
       ]),
     ),
-    VarGet("a")
+    AccessorGet("a")
   ])
   with pytest.raises(Exception):
     assert luna_eval(p_continue)

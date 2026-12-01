@@ -9,21 +9,21 @@ def test_recursion_factorial_switch():
     ["n"],
     Program([
       Switch(
-        Lte([VarGet("n"), 2]),
+        Lte([AccessorGet("n"), 2]),
         [True, False],
         [
-          Return(VarGet("n")),
+          Return(AccessorGet("n")),
           Return(Product([
-            VarGet("n"),
-            Invoke(VarGet("fact"), [Difference([VarGet("n"), 1])])
+            AccessorGet("n"),
+            Invoke(AccessorGet("fact"), [Difference([AccessorGet("n"), 1])])
           ]))
         ],
       )
     ])
   )
   p = Program([
-    VarSet("fact", fact),
-    Invoke(VarGet("fact"), [4])
+    AccessorSet("fact", fact),
+    Invoke(AccessorGet("fact"), [4])
   ])
   assert luna_eval(p) == 24
 
@@ -32,17 +32,17 @@ def test_recursion_factorial_if():
     ["n"],
     Program([
       IfThenElse(
-        Lte([VarGet("n"), 2]),
-        VarGet("n"),
+        Lte([AccessorGet("n"), 2]),
+        AccessorGet("n"),
         Product([
-          VarGet("n"),
-          Invoke(VarGet("fact"), [Difference([VarGet("n"), 1])])
+          AccessorGet("n"),
+          Invoke(AccessorGet("fact"), [Difference([AccessorGet("n"), 1])])
         ])
       )
     ])
   )
   p = Program([
-    VarSet("fact", fact),
-    Invoke(VarGet("fact"), [4])
+    AccessorSet("fact", fact),
+    Invoke(AccessorGet("fact"), [4])
   ])
   assert luna_eval(p) == 24

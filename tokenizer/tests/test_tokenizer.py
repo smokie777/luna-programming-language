@@ -21,11 +21,7 @@ def test_tokenize_number():
   with pytest.raises(Exception):
     luna_tokenize("3.")
   with pytest.raises(Exception):
-    luna_tokenize(".3")
-  with pytest.raises(Exception):
     luna_tokenize("3.3.3")
-  with pytest.raises(Exception):
-    luna_tokenize(".")
   with pytest.raises(Exception):
     luna_tokenize("33abc")
 
@@ -72,7 +68,7 @@ def test_tokenize_keyword_vs_name():
   assert luna_tokenize("CaPs") == [Token(TokenType.NAME, "CaPs", 1), nl(2)]
 s = "-> x -2 * (3 - 4.5)"
 expected = [
-  Token(TokenType.VARSET, None, 1),
+  Token(TokenType.AccessorSet, None, 1),
   Token(TokenType.NAME, "x", 1),
   Token(TokenType.MINUS, None, 1),
   Token(TokenType.NUMBER, 2, 1),
