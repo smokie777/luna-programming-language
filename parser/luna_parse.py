@@ -130,10 +130,17 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
 
   def parse_invocation():
     nonlocal idx
-    term = parse_value()
+    term = parse_accessor()
     while check(TokenType.PAREN_OPEN):
       term = Invoke(term, parse_arguments("invoke"))
     return term
+
+  def parse_accessor():
+    ret = _parse_single_op_chain(parse_value, TokenType.ACCESS, AccessorGet)
+    if isinstance(ret, AccessorGet):
+      if not isinstance(ret.path, str):
+        ret.path = [(i.path if isinstance(i, AccessorGet) else i) for i in ret.path]
+    return ret
   
   def parse_value():
     nonlocal idx
@@ -338,13 +345,16 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
   def parse_accessor_set(is_global=False):
     nonlocal idx
     consume()
-    varname = parse_identifier()
+    get_accessor = parse_accessor()
     varvalue = parse_expr()
-    if varname in RESERVED_KEYWORDS_SET:
-      luna_throw(f'Variable name cannot be a reserved keyword: {varname}')
-    if varname in BUILTIN_KEYWORDS_SET and not should_suppress_warnings:
-      print(f'[WARNING]: {varname} was used as a variable name, shadowing a built-in function.')
-    return AccessorSet(varname, varvalue, is_global)
+    accessor_path = get_accessor.path
+    top_lvl_varname = accessor_path if isinstance(accessor_path, str) else accessor_path[0]
+    if isinstance(top_lvl_varname, str):
+      if top_lvl_varname in RESERVED_KEYWORDS_SET:
+        luna_throw(f'Top-level variable name in a scope cannot be a reserved keyword: {top_lvl_varname}')
+      if top_lvl_varname in BUILTIN_KEYWORDS_SET and not should_suppress_warnings:
+        print(f'[WARNING] Top-level variable name in a scope shadows a built-in function of the same name: {top_lvl_varname}')
+    return AccessorSet(get_accessor.path, varvalue, is_global)
       
   def parse_program():
     nonlocal idx

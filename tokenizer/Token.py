@@ -66,7 +66,7 @@ KEYWORD_TO_TOKEN_TYPE_MAP = {
   ",": TokenType.COMMA,
   "`": TokenType.BACKTICK,
   ":": TokenType.COLON,
-  ".": TokenType.ACCESS,
+  "\\": TokenType.ACCESS,
   # multi character
   "->": TokenType.AccessorSet,
   "=>": TokenType.AccessorSet_GLOBAL,
@@ -81,7 +81,7 @@ lowercase_letters = "abcdefghijklmnopqrstuvwxyz"
 VALID_ALPHA_CHARS = set(lowercase_letters + lowercase_letters.upper())
 VALID_NUMBER_CHARS = set("1234567890")
 VALID_NUMBER_CHARS_WITH_PERIOD = VALID_NUMBER_CHARS | {"."}
-VALID_SYMBOL_CHARS = set(r"`~!@#$%^&*()_+-=[]{}|;:'\",<.>/?")
+VALID_SYMBOL_CHARS = set(r"`~!@#$%^&*()_+-=[]{}|;:'\",<.>/?\\")
 VALID_WHITESPACE_CHARS = set(" \n")
 VALID_CHARS = VALID_ALPHA_CHARS | VALID_NUMBER_CHARS | VALID_SYMBOL_CHARS | VALID_WHITESPACE_CHARS
 VALID_NAME_CHARS = set("_") | VALID_ALPHA_CHARS | VALID_NUMBER_CHARS

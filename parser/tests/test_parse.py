@@ -200,3 +200,28 @@ def test_parse_invocation():
   assert_parse_expr_tokens("x(\n1,\n2,\n3\n)", Invoke(AccessorGet("x"), [1, 2, 3]))
   assert_parse_expr_tokens("function(arg){4}()", Invoke(Function(["arg"], Program([4]))))
   assert_parse_expr_tokens("x()()()", Invoke(Invoke(Invoke(AccessorGet("x"), []), []), []))
+
+def test_parse_accessor_get():
+  assert_parse_expr_tokens("a", AccessorGet("a"))
+  assert_parse_expr_tokens("a\\'b'", AccessorGet(["a", "b"]))
+  assert_parse_expr_tokens("a\\b", AccessorGet(["a", "b"]))
+  assert_parse_expr_tokens("a\\b\\c", AccessorGet(["a", "b", "c"]))
+  assert_parse_expr_tokens("a\\3", AccessorGet(["a", 3]))
+  assert_parse_expr_tokens("a\\3\\c", AccessorGet(["a", 3, "c"]))
+  assert_parse_expr_tokens("a\\(3+4)\\c", AccessorGet(["a", Sum([3, 4]), "c"]))
+
+def test_parse_accessor_set():
+  assert_parse_expr_tokens("-> a 3", AccessorSet("a", 3))
+  assert_parse_expr_tokens("-> a\\'b' 3", AccessorSet(["a", "b"], 3))
+  assert_parse_expr_tokens("-> a\\b 3", AccessorSet(["a", "b"], 3))
+  assert_parse_expr_tokens("-> a\\b\\c 3", AccessorSet(["a", "b", "c"], 3))
+  assert_parse_expr_tokens("-> a\\3 3", AccessorSet(["a", 3], 3))
+  assert_parse_expr_tokens("-> a\\3\\c 3", AccessorSet(["a", 3, "c"], 3))
+  assert_parse_expr_tokens("-> a\\(3+4)\\c 3", AccessorSet(["a", Sum([3, 4]), "c"], 3))
+  with pytest.raises(Exception):
+    luna_parse(luna_tokenize("-> loop 3"))
+  with pytest.raises(Exception):
+    luna_parse(luna_tokenize("-> 'loop' 3"))
+  with pytest.raises(Exception):
+    assert_parse_expr_tokens("-> a\\loop 3", AccessorSet(["a", 'loop'], 3))
+  assert_parse_expr_tokens("-> a\\'loop' 3", AccessorSet(["a", 'loop'], 3))

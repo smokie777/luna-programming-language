@@ -19,23 +19,62 @@ class ReservedKeywords(StrEnum):
 
 # these keywords describe built-in function names, and can be used as variable names,
 # but a warning will be printed in the console if they are.
+from enum import StrEnum
+
+
 class BuiltinKeywords(StrEnum):
   # GENERIC
   PRINT = "print"
+  TEST = "test"
   BOOLEAN = "boolean"
   STRING = "string"
   NUMBER = "number"
   LIST = "list"
+  SIZE = "size"
+  GETINDEXOF = "getindexof"
+  CONTAINS = "contains"
+  SLICE = "slice"
+  REPLACE = "replace"
+
   # LIST
   LMAP = "lmap"
   FILTER = "filter"
   INSERT = "insert"
   POP = "pop"
-  GET = "get"
-  getindexof = "getindexof"
   FIND = "find"
-  findindexof = "findindexof"
-  SLICE = "slice"
+  FINDINDEXOF = "findindexof"
+  SUM = "sum"
+  DIFFERENCE = "difference"
+  PRODUCT = "product"
+  QUOTIENT = "quotient"
+  REMAINDER = "remainder"
+  LT = "lt"
+  LTE = "lte"
+  GT = "gt"
+  GTE = "gte"
+  EQUALS = "equals"
+  ALL = "all"
+  SOME = "some"
 
+  # MAP
+  CONTAINSKEY = "containskey"
+  CONTAINSVALUE = "containsvalue"
+  KEYS = "keys"
+  VALUES = "values"
+  PAIRS = "pairs"
+  DELETE = "delete"
+
+  # STRING
+  TRIM = "trim"
+  TRIMLEFT = "trimleft"
+  TRIMRIGHT = "trimright"
+  UPPERCASE = "uppercase"
+  LOWERCASE = "lowercase"
+
+  # NUMBER
+  MAX = "max"
+  MIN = "min"
+  ROUND = "round"
+  
 RESERVED_KEYWORDS_SET = { e.value for e in ReservedKeywords }
 BUILTIN_KEYWORDS_SET = { e.value for e in BuiltinKeywords }

@@ -37,8 +37,8 @@
       }
       return
     }
-    dfs(get(node, 'left'), depth + 1)
-    dfs(get(node, 'right'), depth + 1)
+    dfs(node\left, depth + 1)
+    dfs(node\right, depth + 1)
   }
   dfs(root, 0)
   max_depth
@@ -47,7 +47,7 @@
 -> solve2 f(node, depth){
   node = false >>
     depth !>
-    max([solve2(get(node, 'left'), depth + 1), solve2(get(node, 'right'), depth + 1)])
+    max([solve2(node\left, depth + 1), solve2(node\right, depth + 1)])
 }
 
 test(solve1(three), 3)

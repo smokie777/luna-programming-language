@@ -1,6 +1,7 @@
--> m map`'k1':1,'k2':2`
-print(m)
-print(-m)
-print(--m)
-print(---m)
-print(----m)
+-> fact f(n){
+  n = 2 >>
+  2 !>
+  fact(n - 1)
+}
+
+print(fact(3))

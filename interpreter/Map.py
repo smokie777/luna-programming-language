@@ -6,8 +6,6 @@ from .luna_types import EvalExpr, LvMap
 from .utils import luna_throw
 from .equals import luna_equals
 
-# Note: pydantic dataclasses automatically handles type checking.
-
 @dataclass
 class Map(LvMap):
   aa: list[list[EvalExpr]] = Field(default_factory=list)

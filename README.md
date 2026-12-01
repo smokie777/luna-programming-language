@@ -18,6 +18,7 @@ Operator Precedence (all operators have left-to-right associativity):
 ```
 HIGHEST PRECEDENCE
 ()                 grouping
+\                  accessor
 ()                 invocation
 -                  inverse
 ^                  exponent
@@ -190,18 +191,13 @@ b()
 
 Invoking a non-invokable, non-frozen expression is allowed - the expression will simply be evaluated normally.
 
-# FUNCTIONS, SCOPES, AND VARIABLES
+# FUNCTIONS, SCOPES
 
 Functions are defined using the `function` keyword, a comma-separated sequence of params, and a Program.
 
 `function(params)Program`
 
-Each Function invocation creates a new Scope, which holds local variable definitions and other scope-related information. Variable scoping rules include:
-
-- Variable getting will search in the current scope first, then in parent scopes.
-- Variable setting using `->` will only set the variable inside the current scope.
-- Variable setting using `=>` will search the current scope and all parent scopes for the variable, and set the variable in all scopes in which it was defined! If no definitions were found, it will behave the same as `->`.
-- A variable name must start with a letter or underscore, and only contain letters, numbers, and underscores.
+Each Function invocation creates a new Scope, which holds local variable definitions and other scope-related information. 
 
 ```
 -> my_func function(a, b){
@@ -211,6 +207,45 @@ print(my_func(1, 2)) # prints 3
 ```
 
 The `return` keyword is used to return from a function invocation, with or without a return expression. If `return` is not provided, the evaluation of the last expression in the function body will be returned.
+
+# VARIABLES, ACCESSORS
+
+A variable can be set using `->` or `=>`.
+
+- Variable setting using `->` will only set the variable inside the current scope.
+- Variable setting using `=>` will search the current scope and all parent scopes for the variable, and set the first matching variable it finds. If no matching variables were found, it will set the variable at the top-most scope.
+- Variable getting will search in the current scope first, then in parent scopes.
+- A variable name must start with a letter or underscore, and only contain letters, numbers, and underscores.
+
+```
+-> var_1 1
+-> var_2 2
+-> update_vars function(){
+  -> var_1 99
+  => var_2 99
+}
+update_vars()
+print(var_1) # 1
+print(var_2) # 99
+```
+
+- Backslash `\`, the accessor operator, can be used to access and update nested variables in lists, maps, or other data structures.
+
+```
+-> my_list [1,2,3]
+-> my_map`'key':'value'`
+-> my_nested_list [1,[2,[3]]]
+print(my_list\1) # 2
+print(my_map\'key') # 'value'
+print(my_nested_list\1\1\0) # 3
+
+-> my_list\1 (99)
+-> my_map\'key' (99)
+-> my_nested_list\1\1\0 (99)
+print(my_list) # [1,99,3]
+print(my_map) # 'key':99
+print(my_nested_list) # [1,[2,[99]]]
+```
 
 # CONDITIONALS: IF-THEN-ELSE, TERNARY
 
@@ -361,9 +396,7 @@ A list of all built-in functions:
   size(expr) -> number              size of an item
 
   # List built-ins
-  get(list, idx) -> item            get item at idx
   getindexof(list, item) -> number  get item index from list by value
-  set(map, idx, item) -> item       set idx to item
   contains(list, item) -> boolean   whether item exists in list by value
   slice(list, idx1, idx2) -> list   slice list by range [idx1, idx2)
   replace(list, i1, i2) -> list     replace all occurrences of i1 with i2
@@ -390,8 +423,6 @@ A list of all built-in functions:
   some(list) -> boolean             whether at least one item in a list is truthy
 
   # Map built-ins:
-  get(map, k) -> v                  get value at key
-  set(map, k, v) -> v               set a key-value pair
   containskey(map, k) -> boolean    whether key exists in the map
   containsvalue(map, v) -> boolean  whether value exists in the map
   keys(map) -> list                 a list of all the keys
@@ -400,9 +431,7 @@ A list of all built-in functions:
   delete(map, k) -> boolean         delete a key, returning whether a deletion occurred
 
   # String built-ins:
-  get(str, idx) -> str             get the character at idx
   getindexof(str, item) -> number  get item index from string by substring match 1st index
-  set(map, idx, item) -> item      set idx to item
   contains(str, substr) -> boolean whether substring exists in string
   slice(str, idx1, idx2) -> str    slice string by range [idx1, idx2)
   replace(list, i1, i2) -> str     replace all occurrences of i1 with i2

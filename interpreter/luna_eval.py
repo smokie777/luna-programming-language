@@ -38,7 +38,7 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
           scope = Env(env)
           scope.depth = env.depth + 1
           for i in range(len(args)):
-            scope.state.items().append([params[i], luna_eval(args[i], env)])
+            scope.state.set(params[i], luna_eval(args[i], env))
           try:
             return luna_eval(body, scope)
           except ReturnSignal as signal:
