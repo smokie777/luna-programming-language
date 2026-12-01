@@ -13,14 +13,13 @@ def test_parse_ternary():
   assert_parse_expr_tokens("3 >> 'three' !> 'not three'", IfThenElse( 
     3, "three", "not three"
   ))
-  assert_parse_expr_tokens("true >> true >> 'yay' !> 'nay' !> 'nay 2'", IfThenElse(
-    True, IfThenElse(True, 'yay', 'nay'), 'nay 2'
-  ))
   assert_parse_expr_tokens("true >> (true >> 'yay' !> 'nay') !> 'nay 2'", IfThenElse(
     True, IfThenElse(True, 'yay', 'nay'), 'nay 2'
   ))
   with pytest.raises(Exception):
     luna_parse(luna_tokenize("3 >> 'three'"))
+  with pytest.raises(Exception):
+    luna_parse(luna_tokenize("true >> true >> 'yay' !> 'nay' !> 'nay 2'"))
   with pytest.raises(Exception):
     luna_parse(luna_tokenize("3 !> 'three'"))
 

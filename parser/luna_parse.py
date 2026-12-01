@@ -74,11 +74,11 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
     right = None
     if check(TokenType.TERNARY_IF):
       consume_current_and_newlines()
-      mid = parse_expr()
+      mid = parse_or()
       consume_newlines()
       if check(TokenType.TERNARY_ELSE):
         consume_current_and_newlines()
-        right = parse_expr()
+        right = parse_or()
     if mid is not None and right is not None:
       return IfThenElse(left, mid, right)
     if mid is None and right is None:
