@@ -34,7 +34,9 @@ def test_tokenize_string():
     nl(3)
   ]
   assert luna_tokenize("''") == [Token(TokenType.STRING, "", 1), nl(2)]
-  assert luna_tokenize("'a'") == [Token(TokenType.STRING, "a", 1), nl(2)]
+  assert luna_tokenize('""') == [Token(TokenType.STRING, "", 1), nl(2)]
+  assert luna_tokenize('"double quote string"') == [Token(TokenType.STRING, "double quote string", 1), nl(2)]
+  assert luna_tokenize("'single quote string'") == [Token(TokenType.STRING, "single quote string", 1), nl(2)]
   assert luna_tokenize("'='") == [Token(TokenType.STRING, "=", 1), nl(2)]
   assert luna_tokenize("'CaPs'") == [Token(TokenType.STRING, "CaPs", 1), nl(2)]
   assert luna_tokenize("'three\nline\nstring'") == [Token(TokenType.STRING, "three\nline\nstring", 3), nl(4)]

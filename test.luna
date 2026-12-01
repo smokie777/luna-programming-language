@@ -1,2 +1,1 @@
-print(true >> true >> 'yay' !> 'nay' !> 'nay 2')
-print(true >> (true >> 'yay' !> 'nay') !> 'nay 2')
+print(map`'foo':"bar"`)

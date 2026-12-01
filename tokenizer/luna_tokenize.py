@@ -8,7 +8,8 @@ from .utils import luna_throw
 # Luna's tokenizer is a small state machine with these valid states
 class State(Enum):
   IN_NUMBER = "IN_NUMBER"
-  IN_STRING = "IN_STRING"
+  IN_SINGLE_QUOTE_STRING = "IN_SINGLE_QUOTE_STRING"
+  IN_DOUBLE_QUOTE_STRING = "IN_DOUBLE_QUOTE_STRING"
   IN_COMMENT = "IN_COMMENT"
   IN_NUMBER_AND_IS_FLOAT = "IN_NUMBER_AND_IS_FLOAT"
   IN_KEYWORD = "IN_KEYWORD"
@@ -38,9 +39,14 @@ def luna_tokenize(s: str) -> list[Token]:
     if c not in VALID_CHARS:
       raise SyntaxError(f'Invalid character: {c}')
 
-    # single-quote ends the string
-    if state == State.IN_STRING:
+    if state == State.IN_SINGLE_QUOTE_STRING:
       if c == "'":
+        tokens.append(Token(TokenType.STRING, seq, line_number))
+        reset_state()
+      else:
+        seq += c
+    elif state == State.IN_DOUBLE_QUOTE_STRING:
+      if c == '"':
         tokens.append(Token(TokenType.STRING, seq, line_number))
         reset_state()
       else:
@@ -96,7 +102,9 @@ def luna_tokenize(s: str) -> list[Token]:
       elif c == "#":
         state = State.IN_COMMENT
       elif c == "'":
-        state = State.IN_STRING
+        state = State.IN_SINGLE_QUOTE_STRING
+      elif c == '"':
+        state = State.IN_DOUBLE_QUOTE_STRING
       elif c in VALID_NUMBER_CHARS:
         state = State.IN_NUMBER
         seq += c
@@ -108,7 +116,7 @@ def luna_tokenize(s: str) -> list[Token]:
 
     # "\n" increments line number
     if c == "\n":
-      if state != State.IN_STRING:
+      if state != State.IN_SINGLE_QUOTE_STRING and state != State.IN_DOUBLE_QUOTE_STRING:
         tokens.append(Token(TokenType.NEWLINE, None, line_number))
       line_number += 1
 

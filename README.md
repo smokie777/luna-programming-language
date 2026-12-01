@@ -4,12 +4,13 @@ Luna is an experiment into building a small programming language!
 
 It is a tokenizer + parser + interpreter system implemented in Python.
 
-The purpose for Luna's existence is to be a fun, lightweight programming language with cool behaviors that can be used to write real scripts!
+The purpose for Luna's existence is to be a fun, lightweight programming language with cool behaviors that can be used to write real programs!
 
 # THE LUNA MANIFESTO (WIP)
 
 1. Intuitive is good.
 2. Clarity is good.
+3. Imperative programming paradigm and state mutations are great!
 
 # OPERATOR PRECEDENCE, KEYWORDS, AND SYNTAX
 
@@ -75,6 +76,7 @@ true     # boolean true
 false    # boolean false
 123      # a number
 'abc'    # a string
+"abc"    # a string
 [1,2,3]  # a list of numbers
 ```
 

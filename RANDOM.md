@@ -10,5 +10,4 @@ TODO:
 - help method?
 - better error handling - implement stack trace, etc.
 - handle parse comma after last item in comma-separated seq
-- allow string definition using both quote types
 - separate Map string keys from unhashable keys to support O(1) string key lookup
