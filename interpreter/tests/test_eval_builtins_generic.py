@@ -3,6 +3,7 @@
 from ..expressions import *
 from ..luna_eval import luna_eval
 from .test_utils import assert_builtin_fn_call
+from ..LunaMap import LunaMap
 import pytest
 
 def test_builtin_print(capsys):
@@ -19,7 +20,7 @@ def test_builtin_size():
   assert_builtin_fn_call("size", [[1,2]], 2)
   assert_builtin_fn_call(
     "size",
-    [Map([["k1", "v1"], ["k2", "v2"]])],
+    [LunaMap([["k1", "v1"], ["k2", "v2"]])],
     2
   )
   assert_builtin_fn_call("size", [3], 1)

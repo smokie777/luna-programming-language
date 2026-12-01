@@ -3,7 +3,6 @@
 from .luna_types import Lv, LvNum
 from .utils import luna_throw
 import re
-from .expressions import Map
 
 # In Luna, all values can be freely converted across types.
 # Additionally, all falsey values can be freely converted between one another.

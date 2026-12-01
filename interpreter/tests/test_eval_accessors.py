@@ -3,6 +3,7 @@
 from ..expressions import *
 from ..luna_eval import luna_eval
 from ..equals import luna_equals
+from ..LunaMap import LunaMap
 import pytest
 
 def assert_get_accessor(path, expected):
@@ -11,7 +12,7 @@ def assert_get_accessor(path, expected):
     AccessorSet(["my_num"], 3),
     AccessorSet(["my_str"], "foo"),
     AccessorSet(["my_list"], [1, ["nested"]]),
-    AccessorSet(["my_map"], Map([["k1", "v1"], [["k2"], ["v2"]]])),
+    AccessorSet(["my_map"], LunaMap([["k1", "v1"], [["k2"], ["v2"]]])),
     AccessorGet(path)
   ]))
   assert luna_equals(result, expected)
@@ -30,7 +31,7 @@ def test_get_accessor():
   assert_get_accessor(["my_list", 0], 1)
   assert_get_accessor(["my_list", 1], ["nested"])
   assert_get_accessor(["my_list", 9], ["nested"])
-  assert_get_accessor(["my_map"], Map([["k1", "v1"], [["k2"], ["v2"]]]))
+  assert_get_accessor(["my_map"], LunaMap([["k1", "v1"], [["k2"], ["v2"]]]))
   assert_get_accessor(["my_map", "k1"], "v1")
   assert_get_accessor(["my_map", ["k2"]], ["v2"])
   with pytest.raises(Exception):
@@ -55,7 +56,7 @@ def assert_set_accessor(path, new_value, expected):
     AccessorSet(["my_num"], 3),
     AccessorSet(["my_str"], "foo"),
     AccessorSet(["my_list"], [1, ["nested"]]),
-    AccessorSet(["my_map"], Map([["k1", "v1"], [["k2"], ["v2"]]])),
+    AccessorSet(["my_map"], LunaMap([["k1", "v1"], [["k2"], ["v2"]]])),
     AccessorSet(path, new_value),
     AccessorGet(path if isinstance(path, str) else path[:1])
   ]))
@@ -75,11 +76,11 @@ def test_set_accessor():
   assert_set_accessor(["my_list", 0], 99, [99, ["nested"]])
   assert_set_accessor(["my_list", 1], 99, [1, 99])
   assert_set_accessor(["my_list", 9], 99, [1, 99])
-  assert_set_accessor(["my_map"], Map(), Map())
-  assert_set_accessor(["new_map"], Map([["a", "b"]]), Map([["a", "b"]]))
-  assert_set_accessor(["my_map", "k1"], "x1", Map([["k1", "x1"], [["k2"], ["v2"]]]))
-  assert_set_accessor(["my_map", ["k2"]], ["xxx"], Map([["k1", "v1"], [["k2"], ["xxx"]]]))
-  assert_set_accessor(["my_map", "new_key"], "new_value", Map([["k1", "v1"], [["k2"], ["v2"]], ["new_key", "new_value"]]))
+  assert_set_accessor(["my_map"], LunaMap(), LunaMap())
+  assert_set_accessor(["new_map"], LunaMap([["a", "b"]]), LunaMap([["a", "b"]]))
+  assert_set_accessor(["my_map", "k1"], "x1", LunaMap([["k1", "x1"], [["k2"], ["v2"]]]))
+  assert_set_accessor(["my_map", ["k2"]], ["xxx"], LunaMap([["k1", "v1"], [["k2"], ["xxx"]]]))
+  assert_set_accessor(["my_map", "new_key"], "new_value", LunaMap([["k1", "v1"], [["k2"], ["v2"]], ["new_key", "new_value"]]))
   with pytest.raises(Exception):
     luna_eval(Program([
       AccessorSet(["l"], []),

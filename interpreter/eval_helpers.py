@@ -2,7 +2,7 @@
 
 from .utils import luna_throw
 from .expressions import Function, Expression
-from .luna_types import LvMap, LvNum
+from .luna_types import LvNum, LvMap
 from collections.abc import Callable
 
 def eval_to_list_or_throw(e:Expression, eval_fn:Callable, env, description:str) -> list:

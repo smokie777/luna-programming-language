@@ -6,8 +6,20 @@ from .luna_types import Expression, EvalExpr
 from .operators import EqualityOp, AdditionOp, MultiplicationOp
 from collections.abc import Callable
 from .utils import luna_throw
-from .Map import Map
+
 # Note: pydantic dataclasses automatically handles type checking.
+
+@dataclass
+class MapExpr(Expression):
+  aa: list[list[EvalExpr]]
+  def __post_init__(self):
+    for l in self.aa:
+      if len(l) != 2:
+        luna_throw("All inner lists for MapExpr must have length=2")
+
+@dataclass
+class ListExpr(Expression):
+  l: list[EvalExpr]
 
 @dataclass
 class Program(Expression):

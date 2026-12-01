@@ -1,10 +1,10 @@
 # Env.py
 
 from .utils import luna_throw
-from .expressions import Map
+from .LunaMap import LunaMap
 
 class Env:
   def __init__(self, parent=None):
-    self.state = Map()
+    self.state = LunaMap()
     self.parent = parent
     self.depth = 0

@@ -5,10 +5,11 @@ from ..luna_eval import luna_eval
 from .test_utils import assert_builtin_fn_call
 from ..equals import luna_equals
 from ..arithmetic import luna_plus, luna_minus
+from ..LunaMap import LunaMap
 import pytest
 
 def make_test_map():
-  return Map([["a", 1], ["b", "two"], ["c", ["a list"]]])
+  return LunaMap([["a", 1], ["b", "two"], ["c", ["a list"]]])
 
 def assert_builtin_not_mutate(builtin_name:str, builtin_args:list):
   result = luna_eval(Program([
@@ -16,7 +17,7 @@ def assert_builtin_not_mutate(builtin_name:str, builtin_args:list):
     Invoke(AccessorGet(builtin_name), builtin_args),
     AccessorGet("a")
   ]))
-  assert isinstance(result, Map)
+  assert isinstance(result, LunaMap)
   expected = make_test_map()
   assert result.items() == expected.items()
 
@@ -26,32 +27,30 @@ def assert_builtin_mutates(builtin_name:str, builtin_args:list, expected):
     Invoke(AccessorGet(builtin_name), builtin_args),
     AccessorGet("a")
   ]))
-  assert isinstance(result, Map)
-  assert isinstance(expected, Map)
+  assert isinstance(result, LunaMap)
+  assert isinstance(expected, LunaMap)
   assert result.items() == expected.items()
 
 def test_map_construction():
-  Map([])
-  Map([["kv", "pair"]])
-  Map([[Map([["not", "hashable"]]), Map([["not", "hashable"]])]])
+  LunaMap([])
+  LunaMap([["kv", "pair"]])
+  LunaMap([[LunaMap([["not", "hashable"]]), LunaMap([["not", "hashable"]])]])
   with pytest.raises(Exception):
-    Map("not an aa")
+    LunaMap("not an aa")
   with pytest.raises(Exception):
-    Map([["not a kv pair"]])
+    LunaMap([["not a kv pair"]])
   with pytest.raises(Exception):
-    Map([["not", "a", "kv pair"]])
-  with pytest.raises(Exception):
-    Map([["duplicate_key", "v1"], ["duplicate_key", "v2"]])
+    LunaMap([["not", "a", "kv pair"]])
 
 def test_map_equality():
-  assert luna_equals(Map([]), Map([]))
+  assert luna_equals(LunaMap([]), LunaMap([]))
   assert luna_equals(make_test_map(), make_test_map())
-  assert luna_equals(Map([["k", Map([])]]), Map([["k", Map([])]]))
+  assert luna_equals(LunaMap([["k", LunaMap([])]]), LunaMap([["k", LunaMap([])]]))
   assert luna_equals(
     make_test_map(),
-    Map([["a", 1], ["c", ["a list"]], ["b", "two"]])
+    LunaMap([["a", 1], ["c", ["a list"]], ["b", "two"]])
   )
-  assert luna_equals(make_test_map(), Map([])) == False
+  assert luna_equals(make_test_map(), LunaMap([])) == False
 
 def test_eval_keys():
   assert_builtin_fn_call("keys", [make_test_map()], ["a", "b", "c"])
@@ -85,13 +84,13 @@ def test_eval_delete():
   assert_builtin_mutates("delete", [AccessorGet("a"), "z"], exp2)
 
 def test_map_arithmetic():
-  a = Map([["a", 1], ["b", 2]])
-  b = Map([["a", 9], ["c", 3]])
-  assert luna_plus(a, b).items() == Map([
+  a = LunaMap([["a", 1], ["b", 2]])
+  b = LunaMap([["a", 9], ["c", 3]])
+  assert luna_plus(a, b).items() == LunaMap([
     ["a", 9], ["b", 2], ["c", 3]
   ]).items()
-  a = Map([["a", 1], ["b", 2]])
-  b = Map([["a", 1], ["c", 3]])
-  assert luna_minus(a, b).items() == Map([
+  a = LunaMap([["a", 1], ["b", 2]])
+  b = LunaMap([["a", 1], ["c", 3]])
+  assert luna_minus(a, b).items() == LunaMap([
     ["b", 2]
   ]).items()

@@ -4,6 +4,7 @@ import pytest
 from ..luna_parse import luna_parse
 from interpreter.expressions import *
 from interpreter.operators import *
+from interpreter.LunaMap import LunaMap
 from tokenizer.luna_tokenize import luna_tokenize
 
 def assert_parse_expr_tokens(source, expected):
@@ -165,9 +166,9 @@ def test_parse_invalid_chars_after_expr():
     luna_parse(luna_tokenize("3 3"))
 
 def test_parse_list():
-  assert_parse_expr_tokens("[]", [])
-  assert_parse_expr_tokens("[1,2,3]", [1,2,3])
-  assert_parse_expr_tokens("[1,2,3+4]", [1,2,Sum([3,4])])
+  assert_parse_expr_tokens("[]", ListExpr([]))
+  assert_parse_expr_tokens("[1,2,3]", ListExpr([1,2,3]))
+  assert_parse_expr_tokens("[1,2,3+4]", ListExpr([1,2,Sum([3,4])]))
 
 def test_parse_switch():
   assert_parse_expr_tokens(
@@ -192,11 +193,11 @@ def test_parse_switch():
 def test_parse_map():
   assert_parse_expr_tokens(
     "map`6:'six',7:'seven'`",
-    Map([[6, "six"], [7, "seven"]])
+    MapExpr([[6, "six"], [7, "seven"]])
   )
   assert_parse_expr_tokens(
     "map``",
-    Map([])
+    MapExpr([])
   )
 
 def test_parse_invocation():

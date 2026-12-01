@@ -7,7 +7,7 @@ class Expression:
   pass
 
 @dataclass
-class LvMap(Expression):
+class LvMap:
   pass
 
 type LvNum = int | float

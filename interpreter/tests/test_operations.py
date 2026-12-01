@@ -4,12 +4,12 @@ from ..typeutils import *
 from ..arithmetic import *
 from ..equals import luna_equals
 from ..utils import *
-from ..expressions import Map
+from ..LunaMap import LunaMap
 
 import pytest
 
 def make_test_map():
-  return Map([["a", 1], ["b", 2]])
+  return LunaMap([["a", 1], ["b", 2]])
 
 def test_coerce():
   matrix_axis = ["a", True, 3, [4]]
@@ -85,11 +85,11 @@ def test_inverse():
   assert luna_inverse(34) == -34
   assert luna_inverse(3.5) == -3.5
   assert luna_inverse([1,2]) == [2,1]
-  assert luna_equals(luna_inverse(make_test_map()), Map([[2, "b"], [1, "a"]]))
+  assert luna_equals(luna_inverse(make_test_map()), LunaMap([[2, "b"], [1, "a"]]))
   with pytest.raises(Exception):
     luna_inverse({})
   with pytest.raises(Exception):
-    luna_inverse(Map([[1, "would_be_duplicate_key"], [2, "would_be_duplicate_key"]]))
+    luna_inverse(LunaMap([[1, "would_be_duplicate_key"], [2, "would_be_duplicate_key"]]))
 
 def test_equals():
   matrix_axis = ["1", True, 1, 1.0, [1]]

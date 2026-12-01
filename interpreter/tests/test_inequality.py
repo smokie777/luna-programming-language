@@ -2,10 +2,10 @@
 
 import pytest
 from ..inequality import *
-from ..expressions import Map
+from ..LunaMap import LunaMap
 
-map1 = Map([["a", 1]])
-map2 = Map([["a", 1], ["b", 2]])
+map1 = LunaMap([["a", 1]])
+map2 = LunaMap([["a", 1], ["b", 2]])
 
 def test_lt():
   assert luna_lt("a", "aa") == True

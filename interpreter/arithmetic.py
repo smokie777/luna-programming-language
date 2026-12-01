@@ -5,7 +5,7 @@ from .typeutils import *
 from .equals import luna_equals
 from .utils import luna_throw, luna_inverse, luna_void
 from math import trunc
-from .expressions import Map
+from .LunaMap import LunaMap
 
 # Returns a new list or string which is the result of
 # removing the sequence b from the end of a.
@@ -116,7 +116,7 @@ def luna_plus(a:Lv, b:Lv) -> Lv:
     case LvMap():
       match b:
         case LvMap():
-          ret = Map()
+          ret = LunaMap()
           for k, v in a.items():
             ret.set(k, v)
           for k, v in b.items():
@@ -156,7 +156,7 @@ def luna_minus(a:Lv, b:Lv) -> Lv:
     case LvMap():
       match b:
         case LvMap():
-          ret = Map()
+          ret = LunaMap()
           for k, v in a.items():
             ret.set(k, v)
           for k, v in b.items():

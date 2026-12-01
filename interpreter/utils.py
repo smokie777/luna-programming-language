@@ -7,6 +7,7 @@ def luna_throw(message: str):
 
 # Returns the inverse of a value.
 def luna_inverse(v:Lv) -> Lv:
+  from .LunaMap import LunaMap
   match v:
     case str():
       return v[::-1]
@@ -17,8 +18,7 @@ def luna_inverse(v:Lv) -> Lv:
     case list():
       return v[::-1]
     case LvMap():
-      from .Map import Map
-      ret = Map()
+      ret = LunaMap()
       for key, value in v.items():
         if ret.containskey(value):
           luna_throw(f'map can\'t have a duplicate key: {value}')

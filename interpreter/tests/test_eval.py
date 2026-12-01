@@ -3,6 +3,8 @@
 from ..expressions import *
 from ..luna_eval import luna_eval
 from .test_utils import assert_builtin_fn_call
+from ..LunaMap import LunaMap
+from ..equals import luna_equals
 import pytest
 
 def test_eval_non_expression():
@@ -36,30 +38,32 @@ def test_eval_values():
   assert luna_eval("") == ""
   assert luna_eval(True) == True
   assert luna_eval(False) == False
+  assert luna_eval([1,2]) == [1,2]
+  assert luna_eval(LunaMap([])).items() == []
 
 def test_eval_lists():
-  assert luna_eval([1,2]) == [1,2]
-  assert luna_eval([]) == []
-  assert luna_eval([1+1,2+2]) == [2,4]
-  assert luna_eval([
+  assert luna_eval(ListExpr([1,2])) == [1,2]
+  assert luna_eval(ListExpr([])) == []
+  assert luna_eval(ListExpr([1+1,2+2])) == [2,4]
+  assert luna_eval(ListExpr([
     Product([2,3]),
     Product([3,3]),
     Product([4,3]),
-  ]) == [6,9,12]
+  ])) == [6,9,12]
 
 def test_eval_maps():
-  assert luna_eval(Map([["k", "v"]])) == Map([["k", "v"]])
-  assert luna_eval(Map()) == Map([])
-  assert luna_eval(Map([[1+1,2+2]])) == Map([[2,4]])
-  assert luna_eval(Map([
+  assert luna_equals(luna_eval(MapExpr([["k", "v"]])), LunaMap([["k", "v"]]))
+  assert luna_equals(luna_eval(MapExpr([])), LunaMap([]))
+  assert luna_equals(luna_eval(MapExpr([[1+1,2+2]])), LunaMap([[2,4]]))
+  assert luna_equals(luna_eval(MapExpr([
     [Product([2,3]),Product([3,4])],
     [Sum([2,3]),Sum([3,4])],
-  ])) == Map([
+  ])), LunaMap([
     [6,12],
     [5,7]
-  ])
+  ]))
   with pytest.raises(Exception):
-    luna_eval(Map([[1,2,3]]))
+    luna_eval(MapExpr([[1,2,3]]))
 
 def test_eval_program_returns_last_expr_only():
   assert luna_eval(Program([
@@ -78,12 +82,12 @@ def test_block_return_outside_fn_throws():
 def test_eval_frozen_block():
   assert luna_eval(Program([
     AccessorSet("a", 1),
-    AccessorSet("foo", Frozen([AccessorSet("a", 2)])),
+    AccessorSet("foo", Frozen(AccessorSet("a", 2))),
     AccessorGet("a")
   ])) == 1
   assert luna_eval(Program([
     AccessorSet("a", 1),
-    AccessorSet("foo", Frozen([AccessorSet("a", 2)])),
+    AccessorSet("foo", Frozen(AccessorSet("a", 2))),
     Invoke(AccessorGet("foo")),
     AccessorGet("a")
   ])) == 2

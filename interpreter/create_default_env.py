@@ -10,6 +10,6 @@ from .builtins_number import builtins_number
 def create_default_env():
   env = Env()
   for l in [builtins_generic, builtins_list, builtins_string, builtins_map, builtins_number]:
-    for kvp in l:
-      env.state.items().append(kvp)
+    for k, v in l:
+      env.state.set(k, v)
   return env

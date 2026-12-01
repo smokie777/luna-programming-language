@@ -1,0 +1,79 @@
+# LunaMap.py
+
+from .utils import luna_throw
+from .luna_types import LvMap
+
+# Map is a data structure that stores key-value pairs.
+# - string, int, and float keys will be stored in a dict.
+# - boolean and unhashable keys will be stored in an associative array.
+#   - this avoids a python quirk where true and 1 hash to the same thing
+class LunaMap(LvMap):
+  def __init__(self, initial_items_aa=None):
+    from .equals import luna_equals
+    if initial_items_aa is None:
+      initial_items_aa = []
+    self.aa = []
+    self.d = {}
+    self.equals_fn = luna_equals
+    for k, v in initial_items_aa:
+      self.set(k, v)
+
+  def is_hashable(self, key):
+    return type(key) in (str, int, float)
+
+  def size(self):
+    return len(self.aa) + len(self.d)
+
+  def items(self):
+    ret = [kvp for kvp in self.aa]
+    for k, v in self.d.items():
+      ret.append([k, v])
+    return ret
+  
+  def containskey(self, target_key):
+    if self.is_hashable(target_key):
+      return target_key in self.d
+    for k, _ in self.aa:
+      if self.equals_fn(k, target_key):
+        return True
+    return False
+
+  def containskvp(self, target_key, target_value):
+    if self.is_hashable(target_key):
+      return target_key in self.d and self.d[target_key] == target_value
+    for k, v in self.aa:
+      if self.equals_fn(k, target_key) and self.equals_fn(v, target_value):
+        return True
+    return False
+
+  def get(self, target_key):
+    if self.is_hashable(target_key):
+      if target_key in self.d:
+        return self.d[target_key]
+    else:
+      for k, v in self.aa:
+        if self.equals_fn(k, target_key):
+          return v
+    luna_throw(f'Could not access non-existent Map key: {target_key}')
+
+  def set(self, k, v):
+    if self.is_hashable(k):
+      self.d[k] = v
+      return v
+    for idx, kvp in enumerate(self.aa):
+      if self.equals_fn(kvp[0], k):
+        self.aa[idx][1] = v
+        return v
+    self.aa.append([k, v])
+    return v
+
+  def delete(self, target_key):
+    if self.is_hashable(target_key):
+      if target_key in self.d:
+        del self.d[target_key]
+        return True
+    for idx, kvp in enumerate(self.aa):
+      if self.equals_fn(kvp[0], target_key):
+        self.aa.pop(idx)
+        return True
+    return False

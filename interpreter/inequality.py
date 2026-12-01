@@ -1,7 +1,7 @@
 # inequality.py
 
 from .equals import luna_equals
-from .luna_types import Lv, LvMap
+from .luna_types import LvMap
 from .utils import luna_throw
 
 # Rules for Luna inequality:
