@@ -46,27 +46,27 @@
     insert(
       l,
       idx = 0 >> 1 !> (
-        idx = 1 >> 2 !> get(l, size(l) - 1) + get(l, size(l) - 2)
+        idx = 1 >> 2 !> l\(size(l) - 1) + l\(size(l) - 2)
       )
     )
   }
   pop(l)
 }
 
-test(solve_dp(1), 1, true)
-test(solve_dp(2), 2, true)
-test(solve_dp(3), 3, true)
-test(solve_dp(4), 5, true)
-test(solve_dp(5), 8, true)
+test(solve_dp(1), 1)
+test(solve_dp(2), 2)
+test(solve_dp(3), 3)
+test(solve_dp(4), 5)
+test(solve_dp(5), 8)
 
-test(solve_recursion(1), 1, true)
-test(solve_recursion(2), 2, true)
-test(solve_recursion(3), 3, true)
-test(solve_recursion(4), 5, true)
-test(solve_recursion(5), 8, true)
+test(solve_recursion(1), 1)
+test(solve_recursion(2), 2)
+test(solve_recursion(3), 3)
+test(solve_recursion(4), 5)
+test(solve_recursion(5), 8)
 
-test(solve_list(1), 1, true)
-test(solve_list(2), 2, true)
-test(solve_list(3), 3, true)
-test(solve_list(4), 5, true)
-test(solve_list(5), 8, true)
+test(solve_list(1), 1)
+test(solve_list(2), 2)
+test(solve_list(3), 3)
+test(solve_list(4), 5)
+test(solve_list(5), 8)

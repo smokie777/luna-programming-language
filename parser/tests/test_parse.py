@@ -13,6 +13,12 @@ def test_parse_ternary():
   assert_parse_expr_tokens("3 >> 'three' !> 'not three'", IfThenElse( 
     3, "three", "not three"
   ))
+  assert_parse_expr_tokens("true >> true >> 'yay' !> 'nay' !> 'nay 2'", IfThenElse(
+    True, IfThenElse(True, 'yay', 'nay'), 'nay 2'
+  ))
+  assert_parse_expr_tokens("true >> (true >> 'yay' !> 'nay') !> 'nay 2'", IfThenElse(
+    True, IfThenElse(True, 'yay', 'nay'), 'nay 2'
+  ))
   with pytest.raises(Exception):
     luna_parse(luna_tokenize("3 >> 'three'"))
   with pytest.raises(Exception):
@@ -203,25 +209,24 @@ def test_parse_invocation():
 
 def test_parse_accessor_get():
   assert_parse_expr_tokens("a", AccessorGet("a"))
-  assert_parse_expr_tokens("a\\'b'", AccessorGet(["a", "b"]))
+  assert_parse_expr_tokens("a\\('b')", AccessorGet(["a", "b"]))
   assert_parse_expr_tokens("a\\b", AccessorGet(["a", "b"]))
   assert_parse_expr_tokens("a\\b\\c", AccessorGet(["a", "b", "c"]))
-  assert_parse_expr_tokens("a\\3", AccessorGet(["a", 3]))
-  assert_parse_expr_tokens("a\\3\\c", AccessorGet(["a", 3, "c"]))
+  assert_parse_expr_tokens("a\\(3)", AccessorGet(["a", 3]))
+  assert_parse_expr_tokens("a\\(3)\\c", AccessorGet(["a", 3, "c"]))
   assert_parse_expr_tokens("a\\(3+4)\\c", AccessorGet(["a", Sum([3, 4]), "c"]))
 
 def test_parse_accessor_set():
   assert_parse_expr_tokens("-> a 3", AccessorSet("a", 3))
-  assert_parse_expr_tokens("-> a\\'b' 3", AccessorSet(["a", "b"], 3))
+  assert_parse_expr_tokens("-> a\\('b') 3", AccessorSet(["a", "b"], 3))
   assert_parse_expr_tokens("-> a\\b 3", AccessorSet(["a", "b"], 3))
   assert_parse_expr_tokens("-> a\\b\\c 3", AccessorSet(["a", "b", "c"], 3))
-  assert_parse_expr_tokens("-> a\\3 3", AccessorSet(["a", 3], 3))
-  assert_parse_expr_tokens("-> a\\3\\c 3", AccessorSet(["a", 3, "c"], 3))
+  assert_parse_expr_tokens("-> a\\(3) 3", AccessorSet(["a", 3], 3))
+  assert_parse_expr_tokens("-> a\\(3)\\c 3", AccessorSet(["a", 3, "c"], 3))
   assert_parse_expr_tokens("-> a\\(3+4)\\c 3", AccessorSet(["a", Sum([3, 4]), "c"], 3))
   with pytest.raises(Exception):
     luna_parse(luna_tokenize("-> loop 3"))
   with pytest.raises(Exception):
     luna_parse(luna_tokenize("-> 'loop' 3"))
-  with pytest.raises(Exception):
-    assert_parse_expr_tokens("-> a\\loop 3", AccessorSet(["a", 'loop'], 3))
-  assert_parse_expr_tokens("-> a\\'loop' 3", AccessorSet(["a", 'loop'], 3))
+  assert_parse_expr_tokens("-> a\\loop 3", AccessorSet(["a", 'loop'], 3))
+  assert_parse_expr_tokens("-> a\\('loop') 3", AccessorSet(["a", 'loop'], 3))

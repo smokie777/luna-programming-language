@@ -26,7 +26,7 @@
   }
   loop(nums, item){
     -> bucket_idx (item + 109)
-    set(buckets, bucket_idx, true)
+    -> buckets\(bucket_idx) true
   }
   -> max_len 0
   -> curr_len 0

@@ -20,6 +20,6 @@
 
 ->x f(s){getindexof(-([]+trim(s))+' ',' ')}
 
-test(x('Hello World'), 5, true)
-test(x('   fly me   to   the moon  '), 4, true)
-test(x('luffy is still joyboy'), 6, true)
+test(x('Hello World'), 5)
+test(x('   fly me   to   the moon  '), 4)
+test(x('luffy is still joyboy'), 6)

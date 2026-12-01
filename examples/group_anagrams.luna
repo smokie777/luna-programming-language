@@ -20,9 +20,7 @@
 -> freqmap f(str){
   -> m map``
   loop(str, char){
-    containskey(m, char) >>
-      set(m, char, get(m, char) + 1) !>
-      set(m, char, 1)
+    -> m\(char) (containskey(m, char) >> m\(char) + 1 !> 1)
   }
   m
 }
@@ -32,8 +30,8 @@
   loop(strs, str){
     -> fm freqmap(str)
     containskey(m, fm) >>
-      insert(get(m, fm), str) !>      
-      set(m, fm, [str])
+      insert(m\(fm), str) !>      
+      -> m\(fm) [str]
   }
   values(m)
 }

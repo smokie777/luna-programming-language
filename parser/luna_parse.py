@@ -74,11 +74,11 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
     right = None
     if check(TokenType.TERNARY_IF):
       consume_current_and_newlines()
-      mid = parse_or()
+      mid = parse_expr()
       consume_newlines()
       if check(TokenType.TERNARY_ELSE):
         consume_current_and_newlines()
-        right = parse_or()
+        right = parse_expr()
     if mid is not None and right is not None:
       return IfThenElse(left, mid, right)
     if mid is None and right is None:
@@ -130,17 +130,36 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
 
   def parse_invocation():
     nonlocal idx
-    term = parse_accessor()
+    term = parse_accessor_get()
     while check(TokenType.PAREN_OPEN):
       term = Invoke(term, parse_arguments("invoke"))
     return term
 
-  def parse_accessor():
-    ret = _parse_single_op_chain(parse_value, TokenType.ACCESS, AccessorGet)
-    if isinstance(ret, AccessorGet):
-      if not isinstance(ret.path, str):
-        ret.path = [(i.path if isinstance(i, AccessorGet) else i) for i in ret.path]
-    return ret
+  def _parse_accessor_path_step():
+    nonlocal idx
+    node = None
+    if check(TokenType.PAREN_OPEN):
+      consume_current_and_newlines()
+      node = parse_expr()
+      consume_newlines()
+      if check(TokenType.PAREN_CLOSE):
+        consume()
+    else:
+      node = parse_identifier()
+    return node
+
+  def parse_accessor_get():
+    nonlocal idx
+    start_idx = idx
+    nodes = [parse_value()]
+    if check(TokenType.ACCESS):
+      idx = start_idx
+      nodes[0] = _parse_accessor_path_step()
+      while check(TokenType.ACCESS):
+        consume_current_and_newlines()
+        nodes.append(_parse_accessor_path_step())
+      return AccessorGet(nodes)
+    return nodes[0]
   
   def parse_value():
     nonlocal idx
@@ -230,7 +249,7 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
         cases, branches = parse_switch_body()
         return Switch(condition, cases, branches)
       case _:
-        # there is no consume() here because AccessorGet has no token or syntax
+        # there is no consume() here because getting a single variable name has no special syntax
         return AccessorGet(parse_identifier())
 
   def parse_identifier():
@@ -345,16 +364,18 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
   def parse_accessor_set(is_global=False):
     nonlocal idx
     consume()
-    get_accessor = parse_accessor()
-    varvalue = parse_expr()
+    # the accessor path is kind of the same thing as the get_accessor,
+    # as get_accessor has no special syntax besides the path...
+    get_accessor = parse_accessor_get()
     accessor_path = get_accessor.path
-    top_lvl_varname = accessor_path if isinstance(accessor_path, str) else accessor_path[0]
-    if isinstance(top_lvl_varname, str):
-      if top_lvl_varname in RESERVED_KEYWORDS_SET:
-        luna_throw(f'Top-level variable name in a scope cannot be a reserved keyword: {top_lvl_varname}')
-      if top_lvl_varname in BUILTIN_KEYWORDS_SET and not should_suppress_warnings:
-        print(f'[WARNING] Top-level variable name in a scope shadows a built-in function of the same name: {top_lvl_varname}')
-    return AccessorSet(get_accessor.path, varvalue, is_global)
+    value_expr = parse_expr()
+    top_lvl_path_step = accessor_path if isinstance(accessor_path, str) else accessor_path[0]
+    if isinstance(top_lvl_path_step, str):
+      if top_lvl_path_step in RESERVED_KEYWORDS_SET:
+        luna_throw(f'Top-level variable name in a scope cannot be a reserved keyword: "{top_lvl_path_step}"')
+      if top_lvl_path_step in BUILTIN_KEYWORDS_SET and not should_suppress_warnings:
+        print(f'[WARNING] Top-level variable name in a scope shadows a built-in function of the same name: "{top_lvl_path_step}"')
+    return AccessorSet(get_accessor.path, value_expr, is_global)
       
   def parse_program():
     nonlocal idx
