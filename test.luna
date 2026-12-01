@@ -1,1 +1,2 @@
 print(map`'foo':"bar"`)
+print([map`'foo':"bar"`])
