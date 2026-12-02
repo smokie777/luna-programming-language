@@ -28,3 +28,26 @@ def test_builtin_size():
   assert_builtin_fn_call("size", ["string"], 1)
   fn = Function([], Program([]))
   assert_builtin_fn_call("size", [fn], 1)
+
+def test_builtin_typecheckers():
+  # positive cases
+  assert_builtin_fn_call("isboolean", [True], True)
+  assert_builtin_fn_call("isboolean", [False], True)
+  assert_builtin_fn_call("isstring", [""], True)
+  assert_builtin_fn_call("isstring", ["a"], True)
+  assert_builtin_fn_call("isnumber", [0], True)
+  assert_builtin_fn_call("isnumber", [1], True)
+  assert_builtin_fn_call("isnumber", [0.0], True)
+  assert_builtin_fn_call("isnumber", [1.1], True)
+  assert_builtin_fn_call("islist", [[]], True)
+  assert_builtin_fn_call("islist", [[1]], True)
+  # negative cases
+  assert_builtin_fn_call("isboolean", [1], False)
+  assert_builtin_fn_call("isboolean", [0], False)
+  assert_builtin_fn_call("isboolean", [[]], False)
+  assert_builtin_fn_call("isboolean", [""], False)
+  assert_builtin_fn_call("isstring", [1], False)
+  assert_builtin_fn_call("isnumber", [True], False)
+  assert_builtin_fn_call("isnumber", [False], False)
+  assert_builtin_fn_call("isnumber", [""], False)
+  assert_builtin_fn_call("islist", [""], False)

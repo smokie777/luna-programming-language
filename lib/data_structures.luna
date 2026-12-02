@@ -1,0 +1,18 @@
+-> luna\freqmap f(l){
+  if(-islist(l)){
+    error('luna.freqmap must take a list')
+  }
+  -> fm map``
+  loop(l, item){
+    if(containskey(fm, item)){
+      -> fm\(item) fm\(item) + 1
+    } else {
+      -> fm\(item) 1
+    }
+  }
+  fm
+}
+
+test(luna\freqmap([]), map``)
+test(luna\freqmap([1]), map`1:1`)
+test(luna\freqmap([1, 1, 2]), map`1:2,2:1`)

@@ -388,65 +388,79 @@ Built-in functions are implemented as Python methods keyed to variables in the i
 A list of all built-in functions:
 
 ```
-  # Generic built-ins:
-  print(expr) -> False              print to console
-  test(expr1, expr2, flag) -> bool  test if expr1 = expr2. prints result if flag=true
-  boolean(expr) -> boolean          convert to boolean
-  string(expr) -> string            convert to string
-  number(expr) -> number            convert to number
-  list(expr) -> list                convert to list
-  size(expr) -> number              size of an item
+# Generic built-ins:
+print(expr) -> False              print to console
+test(expr1, expr2) -> bool        test if expr1 = expr2
+boolean(expr) -> boolean          convert to boolean
+string(expr) -> string            convert to string
+number(expr) -> number            convert to number
+list(expr) -> list                convert to list
+size(expr) -> number              size of an item
+isboolean(expr) -> boolean        check if is boolean
+isstring(expr) -> boolean         check if is string
+isnumber(expr) -> boolean         check if is number
+islist(expr) -> boolean           check if is list
 
-  # List built-ins
-  getindexof(list, item) -> number  get item index from list by value
-  contains(list, item) -> boolean   whether item exists in list by value
-  slice(list, idx1, idx2) -> list   slice list by range [idx1, idx2)
-  replace(list, i1, i2) -> list     replace all occurrences of i1 with i2
-  lmap(list, function) -> list      list map
-  filter(list, function) -> list    list filter
-  insert(list, item, idx) -> item   inserts item into list at idx.
-                                    inserts at end of list if
-                                    idx not provided
-  pop(list, idx) -> item            removes and returns item at idx
-                                    returns last item if idx not provided
-  find(list, fn) -> ite             get item from list by callback
-  findindexof(list, fn) -> number   get item index from list by callback
-  sum(list) -> value                sum of all items in a list
-  difference(list) -> value         difference of all items in a list
-  product(list) -> value            product of all items in a list
-  quotient(list) -> value           quotient of all items in a list
-  remainder(list) -> value          remainder of all items in a list
-  lt(list) -> boolean               < inequality chain
-  lte(list) -> boolean              <= inequality chain
-  gt(list) -> boolean               > inequality chain
-  gte(list) -> boolean              >= inequality chain
-  equals(list) -> boolean           equality chain
-  all(list) -> boolean              whether all items in a list are truthy
-  some(list) -> boolean             whether at least one item in a list is truthy
+# List built-ins
+getindexof(list, item) -> number  get item index from list by value
+contains(list, item) -> boolean   whether item exists in list by value
+slice(list, idx1, idx2) -> list   slice list by range [idx1, idx2)
+replace(list, i1, i2) -> list     replace all occurrences of i1 with i2
+lmap(list, function) -> list      list map
+filter(list, function) -> list    list filter
+insert(list, item, idx) -> item   inserts item into list at idx.
+                                  inserts at end of list if
+                                  idx not provided
+pop(list, idx) -> item            removes and returns item at idx
+                                  returns last item if idx not provided
+find(list, fn) -> ite             get item from list by callback
+findindexof(list, fn) -> number   get item index from list by callback
+sum(list) -> value                sum of all items in a list
+difference(list) -> value         difference of all items in a list
+product(list) -> value            product of all items in a list
+quotient(list) -> value           quotient of all items in a list
+remainder(list) -> value          remainder of all items in a list
+lt(list) -> boolean               < inequality chain
+lte(list) -> boolean              <= inequality chain
+gt(list) -> boolean               > inequality chain
+gte(list) -> boolean              >= inequality chain
+equals(list) -> boolean           equality chain
+all(list) -> boolean              whether all items in a list are truthy
+some(list) -> boolean             whether at least one item in a list is truthy
 
-  # Map built-ins:
-  containskey(map, k) -> boolean    whether key exists in the map
-  containsvalue(map, v) -> boolean  whether value exists in the map
-  keys(map) -> list                 a list of all the keys
-  values(map) -> list               a list of all the values
-  pairs(map) -> list[list]          a list of all key-value pairs [k, v]
-  delete(map, k) -> boolean         delete a key, returning whether a deletion occurred
+# Map built-ins:
+containskey(map, k) -> boolean    whether key exists in the map
+containsvalue(map, v) -> boolean  whether value exists in the map
+keys(map) -> list                 a list of all the keys
+values(map) -> list               a list of all the values
+pairs(map) -> list[list]          a list of all key-value pairs [k, v]
+delete(map, k) -> boolean         delete a key, returning whether a deletion occurred
 
-  # String built-ins:
-  getindexof(str, item) -> number  get item index from string by substring match 1st index
-  contains(str, substr) -> boolean whether substring exists in string
-  slice(str, idx1, idx2) -> str    slice string by range [idx1, idx2)
-  replace(list, i1, i2) -> str     replace all occurrences of i1 with i2
-  trim(str) -> str                 trim leading/trailing whitespace
-  trimleft(str) -> str             trim leading whitespace
-  trimright(str) -> str            trim trailing whitespace
-  uppercase(str) -> str            make every char uppercase
-  lowercase(str) -> str            make every char lowercase
+# String built-ins:
+getindexof(str, item) -> number  get item index from string by substring match 1st index
+contains(str, substr) -> boolean whether substring exists in string
+slice(str, idx1, idx2) -> str    slice string by range [idx1, idx2)
+replace(list, i1, i2) -> str     replace all occurrences of i1 with i2
+trim(str) -> str                 trim leading/trailing whitespace
+trimleft(str) -> str             trim leading whitespace
+trimright(str) -> str            trim trailing whitespace
+uppercase(str) -> str            make every char uppercase
+lowercase(str) -> str            make every char lowercase
 
-  # Number built-ins:
-  max(list) -> number              maximum of a list of numbers
-  min(list) -> number              minimum of a list of numbers
-  round(number, digits) -> number  round a number to digits decimals
+# Number built-ins:
+max(list) -> number              maximum of a list of numbers
+min(list) -> number              minimum of a list of numbers
+round(number, digits) -> number  round a number to digits decimals
+```
+
+# LUNA STANDARD LIBRARY
+
+The Luna Standard Library refers to a collection of language features, such as helper functions, that are stored in the "luna" map on the global scope. They can be accessed in any luna file by writing `luna\fn_name`. A warning will be printed if the user tries to modify the contents of this "luna" map.
+
+A list of all built-in functions:
+
+```
+freqmap(list) -> map             turn a list into a frequency map
 ```
 
 # INTERPRETER

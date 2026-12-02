@@ -5,7 +5,23 @@ import sys
 from tokenizer.luna_tokenize import luna_tokenize
 from parser.luna_parse import luna_parse
 from interpreter.luna_eval import luna_eval
+from interpreter.create_default_env import create_default_env
+from common.error_handling import LunaRuntimeError, LunaTestError
+from common.luna_print import print_red
 import time
+
+# hardcoded to avoid a filesystem lookup during luna file execution
+LIB_FILENAMES = [
+  'lib/data_structures.luna'
+]
+
+def luna_eval_with_error_handling(ast, env):
+  try:
+    luna_eval(ast, env)
+  except LunaRuntimeError as e:
+    print_red(f'[LUNA RUNTIME ERROR] {e}')
+  except LunaTestError as e:
+    print_red(f'[LUNA TEST ERROR] {e}')
 
 def main():
   should_show_time = "-t" in sys.argv
@@ -26,20 +42,30 @@ Usage: python main.py [-t] [-s] <filename>
 """)
     sys.exit(1)
 
+  global_env = create_default_env()
+
+  for filename in LIB_FILENAMES:
+    with open(filename, "r", encoding="utf-8") as file:
+      source = file.read()
+    tokens = luna_tokenize(source)
+    ast = luna_parse(tokens, True)
+    luna_eval_with_error_handling(ast, global_env)
+
   filename = args[0]
 
   with open(filename, "r", encoding="utf-8") as file:
     source = file.read()
-
+  
   start_time = time.perf_counter() if should_show_time else 0
+  
   tokens = luna_tokenize(source)
   if should_show_tokens:
     print(tokens)
   ast = luna_parse(tokens, should_suppress_warnings)
   if should_show_ast:
     print(ast)
-  luna_eval(ast)
-  
+  luna_eval_with_error_handling(ast, global_env)
+
   if should_show_time:
     end_time = time.perf_counter()
     elapsed_time = end_time - start_time

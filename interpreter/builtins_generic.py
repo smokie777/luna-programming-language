@@ -6,19 +6,11 @@ from .utils import mutate_exact_num_args, luna_throw, clamp
 from .expressions import BuiltinFunction
 from .eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw
 from .equals import luna_equals
+from common.error_handling import LunaRuntimeError, LunaTestError
 
 def builtin_print(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "print")
   print(eval_fn(args[0], env))
-  return True
-
-def builtin_test(eval_fn, env, args):
-  mutate_exact_num_args(args, 2, "test")
-  expected = eval_fn(args[0], env)
-  actual = eval_fn(args[1], env)
-  if not luna_equals(expected, actual):
-    print(f'[LUNA TEST FAILED] {expected} != {actual}')
-    return False
   return True
 
 def builtin_to_boolean(eval_fn, env, args):
@@ -36,6 +28,24 @@ def builtin_to_number(eval_fn, env, args):
 def builtin_to_list(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "list")
   return luna_to_list(eval_fn(args[0], env))
+
+def builtin_is_boolean(eval_fn, env, args):
+  mutate_exact_num_args(args, 1, "is_boolean")
+  result = eval_fn(args[0], env)
+  return result is True or result is False
+
+def builtin_is_string(eval_fn, env, args):
+  mutate_exact_num_args(args, 1, "is_string")
+  return isinstance(eval_fn(args[0], env), str)
+
+def builtin_is_number(eval_fn, env, args):
+  mutate_exact_num_args(args, 1, "is_number")
+  result = eval_fn(args[0], env)
+  return isinstance(result, int | float) and not (result is True or result is False)
+
+def builtin_is_list(eval_fn, env, args):
+  mutate_exact_num_args(args, 1, "is_list")
+  return isinstance(eval_fn(args[0], env), list)
 
 def builtin_size(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "size")
@@ -112,17 +122,35 @@ def builtin_replace(eval_fn, env, args):
       v2 = eval_to_string_or_throw(args[2], eval_fn, env, "replace arg 3")
       return collection.replace(v1, v2)
   luna_throw(f'builtin "replace" is only supported for list/str. Got: {collection}')
-      
+
+def builtin_error(eval_fn, env, args):
+  mutate_exact_num_args(args, 1, "error")
+  error_message = eval_to_string_or_throw(args[0], eval_fn, env, "error arg 1")
+  raise LunaRuntimeError(error_message)
+
+def builtin_test(eval_fn, env, args):
+  mutate_exact_num_args(args, 2, "test")
+  expected = eval_fn(args[0], env)
+  actual = eval_fn(args[1], env)
+  if not luna_equals(expected, actual):
+    raise LunaTestError(f'{expected} != {actual}')
+  return True
+    
 builtins_generic = [
   ["print", BuiltinFunction(builtin_print)],
   ["boolean", BuiltinFunction(builtin_to_boolean)],
   ["string", BuiltinFunction(builtin_to_string)],
   ["number", BuiltinFunction(builtin_to_number)],
   ["list", BuiltinFunction(builtin_to_list)],
+  ["isboolean", BuiltinFunction(builtin_is_boolean)],
+  ["isstring", BuiltinFunction(builtin_is_string)],
+  ["isnumber", BuiltinFunction(builtin_is_number)],
+  ["islist", BuiltinFunction(builtin_is_list)],
   ["size", BuiltinFunction(builtin_size)],
   ["test", BuiltinFunction(builtin_test)],
   ["getindexof", BuiltinFunction(builtin_getindexof)],
   ["contains", BuiltinFunction(builtin_contains)],
   ["slice", BuiltinFunction(builtin_slice)],
   ["replace", BuiltinFunction(builtin_replace)],
+  ["error", BuiltinFunction(builtin_error)],
 ]

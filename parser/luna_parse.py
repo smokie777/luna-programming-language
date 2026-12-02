@@ -372,9 +372,13 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
     top_lvl_path_step = accessor_path if isinstance(accessor_path, str) else accessor_path[0]
     if isinstance(top_lvl_path_step, str):
       if top_lvl_path_step in RESERVED_KEYWORDS_SET:
-        luna_throw(f'Top-level variable name in a scope cannot be a reserved keyword: "{top_lvl_path_step}"')
-      if top_lvl_path_step in BUILTIN_KEYWORDS_SET and not should_suppress_warnings:
-        print(f'[WARNING] Top-level variable name in a scope shadows a built-in function of the same name: "{top_lvl_path_step}"')
+        luna_throw(f'Top-level variable name "{top_lvl_path_step}" cannot be a reserved keyword.')
+      if not should_suppress_warnings:
+        if top_lvl_path_step in BUILTIN_KEYWORDS_SET:
+          print(f'[WARNING] Top-level variable name "{top_lvl_path_step}" shadows a built-in function of the same name.')
+        if top_lvl_path_step == 'luna':
+          print(f'[WARNING] Top-level variable name "{top_lvl_path_step}" refers to the luna standard library (which is a map). Modifying the contents of "luna" may result in unexpected behavior!')
+
     return AccessorSet(get_accessor.path, value_expr, is_global)
       
   def parse_program():
