@@ -5,9 +5,9 @@
   -> fm map``
   loop(l, item){
     if(containskey(fm, item)){
-      -> fm\(item) fm\(item) + 1
+      => fm\(item) fm\(item) + 1
     } else {
-      -> fm\(item) 1
+      => fm\(item) 1
     }
   }
   fm
