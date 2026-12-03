@@ -10,6 +10,9 @@ from tokenizer.luna_tokenize import luna_tokenize
 def assert_parse_expr_tokens(source, expected):
   assert luna_parse(luna_tokenize(source)) == Program([expected])
 
+def test_parse_empty_file():
+  assert luna_parse(luna_tokenize("")) == Program([])
+
 def test_parse_ternary():
   assert_parse_expr_tokens("3 >> 'three' !> 'not three'", IfThenElse( 
     3, "three", "not three"

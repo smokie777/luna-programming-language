@@ -6,6 +6,9 @@ from .test_utils import assert_builtin_fn_call
 from ..LunaMap import LunaMap
 import pytest
 
+def make_num_two_node():
+  return Sum([1, 1])
+
 def test_builtin_print(capsys):
   assert_builtin_fn_call("print", ["hello"], True)
   assert capsys.readouterr().out == "hello\n"
@@ -15,6 +18,10 @@ def test_builtin_type_conversions():
   assert_builtin_fn_call("number", ["3"], 3)
   assert_builtin_fn_call("string", [3], "3")
   assert_builtin_fn_call("list", [3], [3])
+  assert_builtin_fn_call("boolean", [make_num_two_node()], True)
+  assert_builtin_fn_call("number", [make_num_two_node()], 2)
+  assert_builtin_fn_call("string", [make_num_two_node()], "2")
+  assert_builtin_fn_call("list", [make_num_two_node()], [2])
 
 def test_builtin_size():
   assert_builtin_fn_call("size", [[1,2]], 2)

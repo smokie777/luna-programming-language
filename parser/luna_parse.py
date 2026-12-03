@@ -13,6 +13,9 @@ from common.constants import ReservedKeywords, RESERVED_KEYWORDS_SET, BUILTIN_KE
 # 3. multi-line exprs are only allowed if the non-terminal lines are incomplete expressions.
 #    in other words, \n following a valid expr on the same line should not change the expr's meaning.
 def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expression:
+  if len(tokens) == 0:
+    return Program([])
+
   idx = 0
 
   # check if the current token is a given token(s)
@@ -233,16 +236,17 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
         consume()
         args = parse_arguments(t.value, [1, 2, 3])
         body = parse_program()
-        return Loop(
-          args[0],
-          # the loop iterator is an argument, but the loop item and idx are params.
-          # args[x].varname is a hack to extract a string from AccessorGet without needing to write another parse_.
-          # a custom parse_ should probably eventually be written to prevent the user
-          # from passing in expressions that evaluate to strings.
-          args[1].path if len(args) >= 2 else None,
-          args[2].path if len(args) == 3 else None,
-          body
-        )
+        loop_args = [args[0], None, None, body]
+        # the loop iterator is an argument, but the loop item and idx are params.
+        # args[x].varname is a hack to extract a string from AccessorGet without needing to write another parse_.
+        # a custom parse_ should probably eventually be written to prevent the user
+        # from passing in expressions that evaluate to strings.
+        # TODO: write a custom parse block for loop constructs to avoid this bugged mess
+        if len(args) >= 2 and isinstance(args[1], AccessorGet):
+          loop_args[1] = args[1].path
+        if len(args) == 3 and isinstance(args[2], AccessorGet):
+          loop_args[2] = args[2].path
+        return Loop(*loop_args)
       case ReservedKeywords.SWITCH:
         consume()
         condition = parse_arguments(t.value, [1])[0]

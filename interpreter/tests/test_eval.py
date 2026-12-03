@@ -2,10 +2,15 @@
 
 from ..expressions import *
 from ..luna_eval import luna_eval
-from .test_utils import assert_builtin_fn_call
 from ..LunaMap import LunaMap
 from ..equals import luna_equals
 import pytest
+
+def make_num_two_node():
+  return Sum([1, 1])
+
+def test_eval_empty_program():
+  assert luna_eval(Program([])) == False
 
 def test_eval_non_expression():
   with pytest.raises(Exception):
@@ -25,6 +30,10 @@ def test_get_and_set_variables():
     AccessorSet("a", 1),
     AccessorGet("a")
   ])) == 1
+  luna_eval(Program([
+    AccessorSet("a", make_num_two_node()),
+    AccessorGet("a")
+  ])) == 2
   with pytest.raises(Exception):
     luna_eval(Program([
       AccessorSet("a", 1),
@@ -109,18 +118,21 @@ def test_eval_variables():
   
 def test_eval_inverse():
   assert luna_eval(Inverse(3)) == -3
+  assert luna_eval(Inverse(make_num_two_node())) == -2
 
 def test_eval_all():
   assert luna_eval(All([True, False])) == False
   assert luna_eval(All([1, 2])) == True
   assert luna_eval(All([1, 0])) == False
   assert luna_eval(All([0, 0])) == False
+  assert luna_eval(All([make_num_two_node(), make_num_two_node()])) == True
 
 def test_eval_some():
   assert luna_eval(Some([True, False])) == True
   assert luna_eval(Some([1, 2])) == True
   assert luna_eval(Some([1, 0])) == True
   assert luna_eval(Some([0, 0])) == False
+  assert luna_eval(Some([make_num_two_node(), make_num_two_node()])) == True
 
 def test_eval_equality_chain():
   assert luna_eval(EqualityChain(
@@ -139,6 +151,10 @@ def test_eval_equality_chain():
     [9,2,3,3,2,1],
     [EqualityOp.LT, EqualityOp.LTE, EqualityOp.EQ, EqualityOp.GT, EqualityOp.GTE]
   )) == False
+  assert luna_eval(EqualityChain(
+    [make_num_two_node(), make_num_two_node()],
+    [EqualityOp.LTE]
+  )) == True
 
 def test_eval_addition_chain():
   # same type
@@ -146,6 +162,7 @@ def test_eval_addition_chain():
   assert luna_eval(Sum([1,2,3])) == 6
   assert luna_eval(Sum(["a", "b", "c"])) == "abc"
   assert luna_eval(Sum([[1], [2], [3]])) == [1, 2, 3]
+  assert luna_eval(Sum([make_num_two_node(), make_num_two_node()])) == 4
   # different type
   assert luna_eval(Sum([False, 1])) == 1
   assert luna_eval(Sum([False, 1, "2"])) == "12"
@@ -155,6 +172,7 @@ def test_eval_addition_chain():
   assert luna_eval(Difference([1,2,3])) == -4
   assert luna_eval(Difference(["abc", "c", "b"])) == "a"
   assert luna_eval(Difference([[1, 2, 3], [3], [2]])) == [1]
+  assert luna_eval(Difference([make_num_two_node(), make_num_two_node()])) == 0
   # different type
   assert luna_eval(Difference([False, 1])) == -1
   assert luna_eval(Difference([False, 1, "2"])) == "-1"
@@ -174,6 +192,9 @@ def test_eval_multiplication_chain():
   assert luna_eval(Product([1, 2, 3])) == 6
   assert luna_eval(Quotient([6, 3, 2])) == 1
   assert luna_eval(RemainderAll([3, 6, 6])) == 3
+  assert luna_eval(Product([make_num_two_node(), make_num_two_node()])) == 4
+  assert luna_eval(Quotient([make_num_two_node(), make_num_two_node()])) == 1
+  assert luna_eval(RemainderAll([make_num_two_node(), make_num_two_node()])) == 0
   assert luna_eval(MultiplicationChain(
     [4, 3, 2, 3],
     [MultiplicationOp.TIMES, MultiplicationOp.DIVIDE, MultiplicationOp.TIMES]
@@ -182,6 +203,10 @@ def test_eval_multiplication_chain():
     [4, 3, 2, 3, 5],
     [MultiplicationOp.TIMES, MultiplicationOp.DIVIDE, MultiplicationOp.TIMES, MultiplicationOp.PERCENT]
   )) == 3
+
+def test_eval_exponent():
+  assert luna_eval(Exponent([2, 3])) == 8
+  assert luna_eval(Exponent([make_num_two_node(), make_num_two_node(), make_num_two_node()])) == 16
 
 def test_eval_invoke_random_stuff():
   assert luna_eval(Invoke(All([True, True]))) == True

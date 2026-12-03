@@ -48,6 +48,15 @@ class LunaMap(LvMap):
         return True
     return False
 
+  def containsvalue(self, target_value):
+    for v in self.d.values():
+      if self.equals_fn(v, target_value):
+        return True
+    for _, v in self.aa:
+      if self.equals_fn(v, target_value):
+        return True
+    return False 
+
   def containskvp(self, target_key, target_value):
     if self.is_hashable(target_key):
       return target_key in self.d and self.d[target_key] == target_value
@@ -87,3 +96,10 @@ class LunaMap(LvMap):
         self.aa.pop(idx)
         return True
     return False
+
+  def keys(self):
+    return [i[0] for i in self.aa] + list(self.d.keys())
+
+  def values(self):
+    return [i[1] for i in self.aa] + list(self.d.values())
+  

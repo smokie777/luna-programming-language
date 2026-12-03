@@ -8,6 +8,7 @@ from interpreter.luna_eval import luna_eval
 from interpreter.create_default_env import create_default_env
 from common.error_handling import LunaRuntimeError, LunaTestError
 from common.luna_print import print_red
+from interpreter.LunaMap import LunaMap
 import time
 
 # hardcoded to avoid a filesystem lookup during luna file execution
@@ -43,6 +44,7 @@ Usage: python main.py [-t] [-s] <filename>
     sys.exit(1)
 
   global_env = create_default_env()
+  global_env.state.set('luna', LunaMap()) # standard library functions go here
 
   for filename in LIB_FILENAMES:
     with open(filename, "r", encoding="utf-8") as file:

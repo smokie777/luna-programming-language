@@ -32,7 +32,7 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
     case Frozen(e):
       return e
     case Program(l):
-      return [luna_eval(i, env) for i in l][-1]
+      return [luna_eval(i, env) for i in l][-1] if len(l) else False
     case Invoke(e, args):
       invokable = luna_eval(e, env)
       match invokable:
@@ -76,6 +76,7 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
       max_idx = 0
       iterator_var_original = None
       index_var_original = None
+      # TODO: improve the handling of temporary loop variables
       # cache overwritten loop variables
       if iterator_varname is not None and env.state.containskey(iterator_varname):
         iterator_var_original = env.state.get(iterator_varname)
@@ -165,9 +166,9 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
       acc = None
       for i in items:
         if acc is None:
-          acc = i
+          acc = luna_eval(i, env)
         else:
-          acc = acc ** i
+          acc = acc ** luna_eval(i, env)
       return acc
     case All(items):
       return all((luna_to_boolean(luna_eval(i, env)) for i in items))

@@ -78,7 +78,7 @@ def test_eval_delete():
   assert_builtin_fn_call("delete", [make_test_map(), "b"], True)
   assert_builtin_fn_call("delete", [make_test_map(), "z"], False)
   exp1 = make_test_map()
-  exp1.items().pop(1)
+  exp1.delete("b")
   assert_builtin_mutates("delete", [AccessorGet("a"), "b"], exp1)
   exp2 = make_test_map()
   assert_builtin_mutates("delete", [AccessorGet("a"), "z"], exp2)

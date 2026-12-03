@@ -24,7 +24,7 @@ def luna_equals(a:Lv, b:Lv) -> bool:
         case bool():
           return False
         case int() | float():
-          return float(a) == float(b)
+          return a == b
         case _:
           return False
     case list():
@@ -40,16 +40,10 @@ def luna_equals(a:Lv, b:Lv) -> bool:
         case LvMap():
           if a.size() != b.size():
             return False
-          matched_indices = []
-          for k1, v1 in a.items():
-            for idx in range(b.size()):
-              k2, v2 = b.items()[idx]
-              if (
-                idx not in matched_indices
-                and luna_equals(k1, k2) and luna_equals(v1, v2)
-              ):
-                matched_indices.append(idx)
-          return len(matched_indices) == a.size()
+          for a_key, a_val in a.items():
+            if not b.containskvp(a_key, a_val):
+              return False
+          return True
         case _:
           return False
     case _:
