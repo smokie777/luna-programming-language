@@ -42,7 +42,7 @@ def luna_accessor_set(eval_fn, env, accessor_set_expr):
     path = [path]
   new_value = eval_fn(accessor_set_expr.e, env)
   is_global = accessor_set_expr.is_global
-  item =_resolve_scope(env, eval_fn(path[0], env)).state if is_global else env.state
+  item = _resolve_scope(env, eval_fn(path[0], env)).state if is_global else env.state
   for step_idx, step in enumerate(path):
     is_terminal_step = step_idx == len(path) - 1
     match item:

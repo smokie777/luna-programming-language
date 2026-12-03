@@ -199,7 +199,7 @@ Functions are defined using the `function` keyword, a comma-separated sequence o
 
 `function(params)Program`
 
-Each Function invocation creates a new Scope, which holds local variable definitions and other scope-related information. 
+Each Function invocation creates a new scope, which holds local variable definitions and other scope-related information. 
 
 ```
 -> my_func function(a, b){
@@ -333,9 +333,9 @@ A loop can be created using the `loop` keyword:
 
 `loop(iterable:number|boolean|list|string, iterator, index)Program`
 
-A loop will not create a new scope; its contents will be evaluated in the current scope.
+A loop will create a singular new scope that will be reused across all iterations. To modify variables in the outer scope, global variable set `=>` can be used. 
 
-Identifier names for `iterator` and `index` are optional. If provided, new temporary variables will be created in the current scope corresponding to the given identifier names. These temporary variables will be reverted after the loop terminates.
+Identifier names for `iterator` and `index` are optional. If provided, the loop will set those variables on the loop scope at the start of each iteration.
 
 If iterable is a Number, repeats the loop number times
 

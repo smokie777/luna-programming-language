@@ -11,7 +11,7 @@ def test_loop_number_iterable():
       3,
       None,
       None,
-      Program([AccessorSet("a", Sum([AccessorGet("a"), 2]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), 2]), True)]),
     ),
     AccessorGet("a")
   ])
@@ -22,7 +22,7 @@ def test_loop_number_iterable():
       3,
       "item",
       "index",
-      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("index")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("index")]), True)]),
     ),
     AccessorGet("a")
   ])
@@ -33,7 +33,7 @@ def test_loop_number_iterable():
       3,
       "item",
       "index",
-      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("item")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("item")]), True)]),
     ),
     AccessorGet("a")
   ])
@@ -46,7 +46,7 @@ def test_loop_string_iterable():
       "abc",
       None,
       None,
-      Program([AccessorSet("a", Sum([AccessorGet("a"), 2]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), 2]), True)]),
     ),
     AccessorGet("a")
   ])
@@ -57,7 +57,7 @@ def test_loop_string_iterable():
       "abc",
       "item",
       "index",
-      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("index")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("index")]), True)]),
     ),
     AccessorGet("a")
   ])
@@ -68,7 +68,7 @@ def test_loop_string_iterable():
       "abc",
       "item",
       "index",
-      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("item")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("item")]), True)]),
     ),
     AccessorGet("a")
   ])
@@ -81,7 +81,7 @@ def test_loop_list_iterable():
       ["a", "b", "c"],
       None,
       None,
-      Program([AccessorSet("a", Sum([AccessorGet("a"), 2]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), 2]), True)]),
     ),
     AccessorGet("a")
   ])
@@ -92,7 +92,7 @@ def test_loop_list_iterable():
       ["a", "b", "c"],
       "item",
       "index",
-      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("index")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("index")]), True)]),
     ),
     AccessorGet("a")
   ])
@@ -103,7 +103,7 @@ def test_loop_list_iterable():
       ["a", "b", "c"],
       "item",
       "index",
-      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("item")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("item")]), True)]),
     ),
     AccessorGet("a")
   ])
@@ -116,7 +116,7 @@ def test_list_iterable():
       ["a", "b", "c"],
       None,
       None,
-      Program([AccessorSet("a", Sum([AccessorGet("a"), 2]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), 2]), True)]),
     ),
     AccessorGet("a")
   ])
@@ -127,7 +127,7 @@ def test_list_iterable():
       ["a", "b", "c"],
       "item",
       "index",
-      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("index")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("index")]), True)]),
     ),
     AccessorGet("a")
   ])
@@ -138,7 +138,7 @@ def test_list_iterable():
       ["a", "b", "c"],
       "item",
       "index",
-      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("item")]))]),
+      Program([AccessorSet("a", Sum([AccessorGet("a"), AccessorGet("item")]), True)]),
     ),
     AccessorGet("a")
   ])
@@ -172,9 +172,9 @@ def test_loop_break():
       None,
       None,
       Program([
-        AccessorSet("a", Sum([AccessorGet("a"), 2])),
+        AccessorSet("a", Sum([AccessorGet("a"), 2]), True),
         Break(),
-        AccessorSet("a", Sum([AccessorGet("a"), 100]))
+        AccessorSet("a", Sum([AccessorGet("a"), 100]), True)
       ]),
     ),
     AccessorGet("a")
@@ -189,9 +189,9 @@ def test_loop_continue():
       None,
       None,
       Program([
-        AccessorSet("a", Sum([AccessorGet("a"), 2])),
+        AccessorSet("a", Sum([AccessorGet("a"), 2]), True),
         Continue(),
-        AccessorSet("a", Sum([AccessorGet("a"), 100]))
+        AccessorSet("a", Sum([AccessorGet("a"), 100]), True)
       ]),
     ),
     AccessorGet("a")
@@ -207,9 +207,9 @@ def test_loop_return_can_return_outer_function():
         None,
         None,
         Program([
-          AccessorSet("a", Sum([AccessorGet("a"), 1])),
+          AccessorSet("a", Sum([AccessorGet("a"), 1]), True),
           Return(AccessorGet("a")),
-          AccessorSet("a", Sum([AccessorGet("a"), 100]))
+          AccessorSet("a", Sum([AccessorGet("a"), 100]), True)
         ]),
       )
     ])
@@ -238,9 +238,9 @@ def test_cant_break_continue_inside_fn_outside_loop():
       None,
       None,
       Program([
-        AccessorSet("a", Sum([AccessorGet("a"), 1])),
+        AccessorSet("a", Sum([AccessorGet("a"), 1]), True),
         Invoke(break_fn, []),
-        AccessorSet("a", Sum([AccessorGet("a"), 1]))
+        AccessorSet("a", Sum([AccessorGet("a"), 1]), True)
       ]),
     ),
     AccessorGet("a")
@@ -252,9 +252,9 @@ def test_cant_break_continue_inside_fn_outside_loop():
       None,
       None,
       Program([
-        AccessorSet("a", Sum([AccessorGet("a"), 1])),
+        AccessorSet("a", Sum([AccessorGet("a"), 1]), True),
         Invoke(continue_fn, []),
-        AccessorSet("a", Sum([AccessorGet("a"), 1]))
+        AccessorSet("a", Sum([AccessorGet("a"), 1]), True)
       ]),
     ),
     AccessorGet("a")
