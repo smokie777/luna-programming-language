@@ -1,4 +1,1 @@
-loop([1,2,3], item, idx){
-  print(item)
-  print(idx)
-}
+print(size('flower'))

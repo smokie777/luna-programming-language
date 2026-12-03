@@ -26,7 +26,7 @@ class LunaMap(LvMap):
   @recursive_repr()
   def __str__(self):
     entries = (f'{key!r}: {value!r}' for key, value in self.items())
-    return '`' + ', '.join(entries) + '`'
+    return 'map`' + ', '.join(entries) + '`'
 
   def is_hashable(self, key):
     return type(key) in (str, int, float)

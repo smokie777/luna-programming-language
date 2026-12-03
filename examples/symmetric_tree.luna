@@ -1,0 +1,104 @@
+# Given the root of a binary tree, check whether it is a mirror of itself (i.e., symmetric around its center).
+
+# Example 1:
+# Input: root = [1,2,2,3,4,4,3]
+#     1
+#   2    2
+#  3 4  4 3 
+# Output: true
+
+# Example 2:
+# Input: root = [1,2,2,null,3,null,3]
+#      1
+#  2        2
+#   3          3
+# Output: false
+ 
+# Constraints:
+# The number of nodes in the tree is in the range [1, 1000].
+# -100 <= Node.val <= 100
+
+# python Definition for a binary tree node.
+# class TreeNode:
+#     def __init__(self, val=0, left=None, right=None):
+#         self.val = val
+#         self.left = left
+#         self.right = right
+# class Solution:
+#     def isSymmetric(self, root: TreeNode | None) -> bool:
+        
+-> TreeNode f(val, left, right){
+  -> ret map`
+    'val':val,
+    'left':left,
+    'right':right
+  `
+  ret
+}
+
+# example 1
+-> four TreeNode(4, false, false)
+-> three TreeNode(3, false, false)
+-> two_left TreeNode(2, three, four)
+-> two_right TreeNode(2, four, three)
+-> one TreeNode(1, two_left, two_right)
+
+# example 2
+-> e TreeNode(3, false, false)
+-> d TreeNode(3, false, false)
+-> c TreeNode(2, false, e)
+-> b TreeNode(2, false, d)
+-> a TreeNode(1, b, c)
+
+# example 3
+-> bottom TreeNode(3, false, false)
+-> mid_left TreeNode(2, bottom, false)
+-> mid_right TreeNode(2, false, bottom)
+-> top TreeNode(1, mid_left, mid_right)
+
+-> isMirrored f(l){
+  size(l) = 0 & return(true)
+  -> left 0
+  -> right size(l) - 1
+  loop(true){
+    if(-(l\(left) = l\(right))){
+      return(false)
+    }
+    -> left left + 1
+    -> right right - 1
+    if(left >= right){
+      return(true)
+    }
+  }
+}
+
+-> isSymmetric f(root){
+  -> queue [root]
+  -> newqueue []
+  loop(true){
+    -> current_depth_vals []
+    loop(queue, node){
+      -> left_exists boolean(node\left)
+      -> right_exists boolean(node\right)
+      left_exists & insert(newqueue, node\left)
+      right_exists & insert(newqueue, node\right)
+      insert(current_depth_vals, (left_exists >> node\left\val !> false))
+      insert(current_depth_vals, (right_exists >> node\right\val !> false))
+    }
+    if(-isMirrored(current_depth_vals)){
+      return(false)
+    }
+    if(size(newqueue) = 0){
+      return(true)
+    }
+    => queue newqueue
+    => newqueue []
+  }
+}
+
+# example 1
+print(isSymmetric(one))
+# example 2
+print(isSymmetric(a))
+# example 3
+print(isSymmetric(top))

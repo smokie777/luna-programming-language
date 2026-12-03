@@ -10,7 +10,11 @@ from common.error_handling import LunaRuntimeError, LunaTestError
 
 def builtin_print(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "print")
-  print(eval_fn(args[0], env))
+  print_result = eval_fn(args[0], env)
+  if isinstance(print_result, str):
+    print(f'\'{print_result}\'')
+  else:
+    print(print_result)
   return True
 
 def builtin_to_boolean(eval_fn, env, args):
@@ -49,13 +53,19 @@ def builtin_is_list(eval_fn, env, args):
 
 def builtin_size(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "size")
-  collection = eval_fn(args[0], env)
-  match collection:
+  item = eval_fn(args[0], env)
+  match item:
     case list():
-      return len(collection)
+      return len(item)
     case LvMap():
-      return collection.size()
-  return 1
+      return item.size()
+    case str():
+      return len(item)
+    case bool():
+      return 1 if item is True else 0
+    case int() | float():
+      return item
+  luna_throw(f'incompatible input for builtin size(): {item}')
 
 def builtin_getindexof(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "getindexof")
