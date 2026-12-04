@@ -15,6 +15,7 @@ class TokenType(StrEnum):
   DIVIDE = "DIVIDE"
   PERCENT = "PERCENT"
   EQUALS = "EQUALS"
+  NOTEQUALS = "NOTEQUALS"
   PAREN_OPEN = "PAREN_OPEN"
   PAREN_CLOSE = "PAREN_CLOSE"
   BRACE_OPEN = "BRACE_OPEN"
@@ -74,6 +75,7 @@ KEYWORD_TO_TOKEN_TYPE_MAP = {
   "!>": TokenType.TERNARY_ELSE,
   ">=": TokenType.GTE,
   "<=": TokenType.LTE,
+  "!=": TokenType.NOTEQUALS,
   "<>": TokenType.FREEZE
 }
 

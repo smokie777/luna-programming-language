@@ -18,17 +18,17 @@ Operator Precedence (all operators have left-to-right associativity):
 
 ```
 HIGHEST PRECEDENCE
-()                 grouping
-\                  accessor
-()                 invocation
--                  inverse
-^                  exponent
-*, /, %            multiplication, division, remainder
-+, -               addition, subtraction
->, <, >=, <=, =    equality, inequality
-&                  and
-|                  or
->>, !>             ternary
+()                  grouping
+\                   accessor
+()                  invocation
+-                   inverse
+^                   exponent
+*, /, %             multiplication, division, remainder
++, -                addition, subtraction
+>, <, >=, <=, =, != equality, inequality
+&                   and
+|                   or
+>>, !>              ternary
 LOWEST PRECEDENCE
 ```
 

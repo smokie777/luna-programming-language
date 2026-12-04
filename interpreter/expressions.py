@@ -181,4 +181,6 @@ def Gt(l: list[EvalExpr]):
 def Gte(l: list[EvalExpr]):
   return EqualityChain(l, [EqualityOp.GTE for _ in range(len(l) - 1)])
 def Equals(l: list[EvalExpr]):
-  return EqualityChain(l, [EqualityOp.EQ for _ in range(len(l) - 1)])
+  return EqualityChain(l, [EqualityOp.EQUALS for _ in range(len(l) - 1)])
+def NotEquals(l: list[EvalExpr]):
+  return EqualityChain(l, [EqualityOp.NOTEQUALS for _ in range(len(l) - 1)])

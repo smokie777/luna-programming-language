@@ -9,50 +9,58 @@ def luna_lex(tokens):
   ret = []
   i = 0
   while i < len(tokens):
+    is_not_at_end = i < len(tokens) - 1
     if (
-      i < len(tokens) - 1
+      is_not_at_end
       and tokens[i].type == TokenType.MINUS
       and tokens[i+1].type == TokenType.GT
     ):
       ret.append(Token(TokenType.AccessorSet, None, tokens[i].line_number))
       i += 1
     elif (
-      i < len(tokens) - 1
+      is_not_at_end
       and tokens[i].type == TokenType.EQUALS
       and tokens[i+1].type == TokenType.GT
     ):
       ret.append(Token(TokenType.AccessorSet_GLOBAL, None, tokens[i].line_number))
       i += 1
     elif (
-      i < len(tokens) - 1
+      is_not_at_end
       and tokens[i].type == TokenType.GT
       and tokens[i+1].type == TokenType.GT
     ):
       ret.append(Token(TokenType.TERNARY_IF, None, tokens[i].line_number))
       i += 1
     elif (
-      i < len(tokens) - 1
+      is_not_at_end
       and tokens[i].type == TokenType.EXCLAMATION
       and tokens[i+1].type == TokenType.GT
     ):
       ret.append(Token(TokenType.TERNARY_ELSE, None, tokens[i].line_number))
       i += 1
     elif (
-      i < len(tokens) - 1
+      is_not_at_end
       and tokens[i].type == TokenType.GT
       and tokens[i+1].type == TokenType.EQUALS
     ):
       ret.append(Token(TokenType.GTE, None, tokens[i].line_number))
       i += 1
     elif (
-      i < len(tokens) - 1
+      is_not_at_end
       and tokens[i].type == TokenType.LT
       and tokens[i+1].type == TokenType.EQUALS
     ):
       ret.append(Token(TokenType.LTE, None, tokens[i].line_number))
       i += 1
     elif (
-      i < len(tokens) - 1
+      is_not_at_end
+      and tokens[i].type == TokenType.EXCLAMATION
+      and tokens[i+1].type == TokenType.EQUALS
+    ):
+      ret.append(Token(TokenType.NOTEQUALS, None, tokens[i].line_number))
+      i += 1
+    elif (
+      is_not_at_end
       and tokens[i].type == TokenType.LT
       and tokens[i+1].type == TokenType.GT
     ):

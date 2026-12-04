@@ -7,7 +7,8 @@ class EqualityOp(StrEnum):
   GT = ">"
   LTE = "<="
   GTE = ">="
-  EQ = "="
+  EQUALS = "="
+  NOTEQUALS = "!="
 
 class AdditionOp(StrEnum):
   PLUS = "+"

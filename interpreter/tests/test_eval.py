@@ -137,23 +137,35 @@ def test_eval_some():
 def test_eval_equality_chain():
   assert luna_eval(EqualityChain(
     [1,1,1],
-    [EqualityOp.EQ, EqualityOp.EQ]
+    [EqualityOp.EQUALS, EqualityOp.EQUALS]
   )) == True
   assert luna_eval(EqualityChain(
     [1,2,3,3,2,1],
-    [EqualityOp.LT, EqualityOp.LTE, EqualityOp.EQ, EqualityOp.GT, EqualityOp.GTE]
+    [EqualityOp.LT, EqualityOp.LTE, EqualityOp.EQUALS, EqualityOp.GT, EqualityOp.GTE]
   )) == True
   assert luna_eval(EqualityChain(
     [1,1,2],
-    [EqualityOp.EQ, EqualityOp.EQ]
+    [EqualityOp.EQUALS, EqualityOp.EQUALS]
   )) == False
   assert luna_eval(EqualityChain(
     [9,2,3,3,2,1],
-    [EqualityOp.LT, EqualityOp.LTE, EqualityOp.EQ, EqualityOp.GT, EqualityOp.GTE]
+    [EqualityOp.LT, EqualityOp.LTE, EqualityOp.EQUALS, EqualityOp.GT, EqualityOp.GTE]
   )) == False
   assert luna_eval(EqualityChain(
     [make_num_two_node(), make_num_two_node()],
     [EqualityOp.LTE]
+  )) == True
+  assert luna_eval(Equals([1, 1, 1])) == True
+  assert luna_eval(Equals([1, 2, 1])) == False
+  assert luna_eval(NotEquals([1, 1, 1])) == False
+  assert luna_eval(NotEquals([1, 2, 3])) == True
+  assert luna_eval(NotEquals([1, 2, 1])) == True
+  assert luna_eval(NotEquals([1, 2, 2, 1])) == False
+  assert luna_eval(NotEquals([1, 1, 2, 2])) == False
+  assert luna_eval(NotEquals([1, 1, 2, 2])) == False
+  assert luna_eval(EqualityChain(
+    [1, 2, 2, 1],
+    [EqualityOp.NOTEQUALS, EqualityOp.EQUALS, EqualityOp.NOTEQUALS]
   )) == True
 
 def test_eval_addition_chain():

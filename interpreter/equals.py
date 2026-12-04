@@ -48,3 +48,6 @@ def luna_equals(a:Lv, b:Lv) -> bool:
           return False
     case _:
       return False
+
+def luna_notequals(a:Lv, b:Lv) -> bool:
+  return not luna_equals(a, b)

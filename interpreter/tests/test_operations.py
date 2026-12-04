@@ -2,7 +2,7 @@
 
 from ..typeutils import *
 from ..arithmetic import *
-from ..equals import luna_equals
+from ..equals import luna_equals, luna_notequals
 from ..utils import *
 from ..LunaMap import LunaMap
 from ..expressions import Sum
@@ -92,7 +92,7 @@ def test_inverse():
   with pytest.raises(Exception):
     luna_inverse(LunaMap([[1, "would_be_duplicate_key"], [2, "would_be_duplicate_key"]]))
 
-def test_equals():
+def test_equals_and_notequals():
   matrix_axis = ["1", True, 1, 1.0, [1]]
   expected = [
     True, False, False, False, False,
@@ -104,7 +104,8 @@ def test_equals():
   i = 0
   for x in matrix_axis:
     for y in matrix_axis:
-      assert luna_equals(x, y) == expected[i], f"[FAIL] x={x!r}, y={y!r}, idx={i}"
+      assert luna_equals(x, y) == expected[i]
+      assert luna_notequals(x, y) == (not expected[i])
       i = i + 1
 
 def test_inverse_concatenate():

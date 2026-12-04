@@ -54,6 +54,7 @@ def test_parse_equality():
   assert_parse_expr_tokens("3 >= 4 >= 5", Gte([3, 4, 5]))
   assert_parse_expr_tokens("3 = 4", Equals([3, 4]))
   assert_parse_expr_tokens("3 = 4 = 5", Equals([3, 4, 5]))
+  assert_parse_expr_tokens("3 != 4 != 5", NotEquals([3, 4, 5]))
 
 def test_parse_addition():
   assert_parse_expr_tokens("3 + 4", Sum([3,4])) 
