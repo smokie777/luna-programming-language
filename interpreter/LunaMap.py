@@ -28,7 +28,7 @@ class LunaMap(LvMap):
     entries = (f'{key!r}: {value!r}' for key, value in self.items())
     return 'map`' + ', '.join(entries) + '`'
 
-  def is_hashable(self, key):
+  def _is_hashable(self, key):
     return type(key) in (str, int, float)
 
   def size(self):
@@ -41,7 +41,7 @@ class LunaMap(LvMap):
     return ret
   
   def containskey(self, target_key):
-    if self.is_hashable(target_key):
+    if self._is_hashable(target_key):
       return target_key in self.d
     for k, _ in self.aa:
       if self.equals_fn(k, target_key):
@@ -58,7 +58,7 @@ class LunaMap(LvMap):
     return False 
 
   def containskvp(self, target_key, target_value):
-    if self.is_hashable(target_key):
+    if self._is_hashable(target_key):
       return target_key in self.d and self.d[target_key] == target_value
     for k, v in self.aa:
       if self.equals_fn(k, target_key) and self.equals_fn(v, target_value):
@@ -66,7 +66,7 @@ class LunaMap(LvMap):
     return False
 
   def get(self, target_key):
-    if self.is_hashable(target_key):
+    if self._is_hashable(target_key):
       if target_key in self.d:
         return self.d[target_key]
     else:
@@ -76,7 +76,7 @@ class LunaMap(LvMap):
     luna_throw(f'Could not access non-existent Map key: {target_key}')
 
   def set(self, k, v):
-    if self.is_hashable(k):
+    if self._is_hashable(k):
       self.d[k] = v
       return v
     for idx, kvp in enumerate(self.aa):
@@ -87,7 +87,7 @@ class LunaMap(LvMap):
     return v
 
   def delete(self, target_key):
-    if self.is_hashable(target_key):
+    if self._is_hashable(target_key):
       if target_key in self.d:
         del self.d[target_key]
         return True

@@ -155,6 +155,7 @@ def test_eval_builtin_chains():
   assert_builtin_fn_call("gt", [[3,2,1]], True)
   assert_builtin_fn_call("gte", [[3,2,2]], True)
   assert_builtin_fn_call("equals", [[5,5,5]], True)
+  assert_builtin_fn_call("notequals", [[1,2,3]], True)
   assert_builtin_fn_call("all", [[True, True, True]], True)
   assert_builtin_fn_call("some", [[False, True, False]], True)
   

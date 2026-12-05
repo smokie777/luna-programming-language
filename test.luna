@@ -1,1 +1,5 @@
-print(size('flower'))
+-> res1 httppost('https://httpbin.org/post', map`'key':3`)
+-> res2 httppost('https://httpbin.org/status/400', map`'key':3`)
+print(res1)
+print(res2)
+

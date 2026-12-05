@@ -95,6 +95,10 @@ def builtin_equals(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "equals")
   return eval_fn(Equals(args[0]), env)
 
+def builtin_notequals(eval_fn, env, args):
+  mutate_exact_num_args(args, 1, "notequals")
+  return eval_fn(NotEquals(args[0]), env)
+
 def builtin_all(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "all")
   return eval_fn(All(args[0]), env)
@@ -120,6 +124,7 @@ builtins_list = [
   ["gt", BuiltinFunction(builtin_gt)],
   ["gte", BuiltinFunction(builtin_gte)],
   ["equals", BuiltinFunction(builtin_equals)],
+  ["notequals", BuiltinFunction(builtin_notequals)],
   ["all", BuiltinFunction(builtin_all)],
   ["some", BuiltinFunction(builtin_some)],
 ]

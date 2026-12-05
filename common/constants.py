@@ -6,6 +6,7 @@ from enum import StrEnum
 class ReservedKeywords(StrEnum):
   FALSE = "false"
   TRUE = "true"
+  VOID = "void"
   CONTINUE = "continue"
   RETURN = "return"
   BREAK = "break"
@@ -30,11 +31,18 @@ class BuiltinKeywords(StrEnum):
   STRING = "string"
   NUMBER = "number"
   LIST = "list"
+  ISBOOLEAN = "isboolean"
+  ISSTRING = "isstring"
+  ISNUMBER = "isnumber"
+  ISLIST = "islist"
   SIZE = "size"
   GETINDEXOF = "getindexof"
   CONTAINS = "contains"
   SLICE = "slice"
   REPLACE = "replace"
+  ERROR = "error"
+  HTTPGET = "httpget"
+  HTTPPOST = "httppost"
 
   # LIST
   LMAP = "lmap"
@@ -53,6 +61,7 @@ class BuiltinKeywords(StrEnum):
   GT = "gt"
   GTE = "gte"
   EQUALS = "equals"
+  NOTEQUALS = "notequals"
   ALL = "all"
   SOME = "some"
 

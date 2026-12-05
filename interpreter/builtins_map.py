@@ -2,7 +2,6 @@
 
 from .eval_helpers import eval_to_map_or_throw
 from .utils import mutate_exact_num_args
-from .equals import luna_equals
 from .expressions import BuiltinFunction
 
 def builtin_keys(eval_fn, env, args):

@@ -1,6 +1,6 @@
 # equals.py
 
-from .luna_types import Lv, LvMap
+from .luna_types import Lv, LvMap, LunaVoid
 
 # Returns whether two values are equal.
 # Different types are never equal.
@@ -43,6 +43,12 @@ def luna_equals(a:Lv, b:Lv) -> bool:
           for a_key, a_val in a.items():
             if not b.containskvp(a_key, a_val):
               return False
+          return True
+        case _:
+          return False
+    case LunaVoid():
+      match b:
+        case LunaVoid():
           return True
         case _:
           return False

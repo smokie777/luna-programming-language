@@ -107,6 +107,10 @@ def test_equals_and_notequals():
       assert luna_equals(x, y) == expected[i]
       assert luna_notequals(x, y) == (not expected[i])
       i = i + 1
+  # equality of non-primitives tested elsewhere
+
+def test_luna_void():
+  assert luna_equals(luna_void, luna_void)
 
 def test_inverse_concatenate():
   assert luna_inverse_concatenate([1,2,3], [2,3]) == [1]

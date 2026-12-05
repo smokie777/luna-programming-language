@@ -80,7 +80,9 @@ false    # boolean false
 [1,2,3]  # a list of numbers
 ```
 
-There is no `null` type; instead `false` is used, as that is the falsey value of the lowest type in the hierarchy. There is one falsey value for each type: `[]`, `""`, `0`, `false`.
+There is one falsey value for each type: `[]`, `""`, `0`, `false`.
+
+There is also a `void` object to represent nothingness. `void` does not interact with any other language elements, other than `void = void` is `true`.
 
 # MAPS
 
@@ -91,15 +93,6 @@ map`
   key1: value1,
   key2: value2,
 `
-```
-
-Example of non-hashable key usage:
-```
--> key_1 map`'a':1,'b':2,'c':3`
--> key_2 map`'a':1,'c':3,'b':2`
--> my_map map`key_1:'foo'`
-print(containskey(my_map, key_2)) # true
-# explanation: key lookup is based on value equality, and map equality is key-value pair matching equality.
 ```
 
 # POLYMORPHISM
@@ -235,18 +228,15 @@ print(var_2) # 99
 
 ```
 -> my_list [1,2,3]
--> my_map`'key':'value'`
+-> my_map map`'key':'value'`
 -> my_nested_list [1,[2,[3]]]
-print(my_list\1) # 2
-print(my_map\'key') # 'value'
-print(my_nested_list\1\1\0) # 3
+print(my_list\(1)) # 2
+print(my_map\key) # 'value'
+print(my_nested_list\(1)\(1)\(0)) # 3
 
--> my_list\1 (99)
--> my_map\'key' (99)
--> my_nested_list\1\1\0 (99)
-print(my_list) # [1,99,3]
-print(my_map) # 'key':99
-print(my_nested_list) # [1,[2,[99]]]
+-> my_map_with_non_hashable_key map``
+-> my_map_with_non_hashable_key\(my_nested_list) 'foo'
+print(my_map_with_non_hashable_key\([1,[2,[3]]])) # 'foo'
 ```
 
 # CONDITIONALS: IF-THEN-ELSE, TERNARY
@@ -389,68 +379,70 @@ A list of all built-in functions:
 
 ```
 # Generic built-ins:
-print(expr) -> False              print to console
-test(expr1, expr2) -> bool        test if expr1 = expr2
-boolean(expr) -> boolean          convert to boolean
-string(expr) -> string            convert to string
-number(expr) -> number            convert to number
-list(expr) -> list                convert to list
-size(expr) -> number              size of an item
-isboolean(expr) -> boolean        check if is boolean
-isstring(expr) -> boolean         check if is string
-isnumber(expr) -> boolean         check if is number
-islist(expr) -> boolean           check if is list
+print(expr) -> False                print to console
+test(expr1, expr2) -> bool          test if expr1 = expr2
+boolean(expr) -> boolean            convert to boolean
+string(expr) -> string              convert to string
+number(expr) -> number              convert to number
+list(expr) -> list                  convert to list
+size(expr) -> number                size of an item
+isboolean(expr) -> boolean          check if is boolean
+isstring(expr) -> boolean           check if is string
+isnumber(expr) -> boolean           check if is number
+islist(expr) -> boolean             check if is list
+httpget(url, timeout) -> map        http get request, returning json
+httppost(url, body, timeout) -> map http post request with json body, returning json
 
 # List built-ins
-getindexof(list, item) -> number  get item index from list by value
-contains(list, item) -> boolean   whether item exists in list by value
-slice(list, idx1, idx2) -> list   slice list by range [idx1, idx2)
-replace(list, i1, i2) -> list     replace all occurrences of i1 with i2
-lmap(list, function) -> list      list map
-filter(list, function) -> list    list filter
-insert(list, item, idx) -> item   inserts item into list at idx.
-                                  inserts at end of list if
-                                  idx not provided
-pop(list, idx) -> item            removes and returns item at idx
-                                  returns last item if idx not provided
-find(list, fn) -> ite             get item from list by callback
-findindexof(list, fn) -> number   get item index from list by callback
-sum(list) -> value                sum of all items in a list
-difference(list) -> value         difference of all items in a list
-product(list) -> value            product of all items in a list
-quotient(list) -> value           quotient of all items in a list
-remainder(list) -> value          remainder of all items in a list
-lt(list) -> boolean               < inequality chain
-lte(list) -> boolean              <= inequality chain
-gt(list) -> boolean               > inequality chain
-gte(list) -> boolean              >= inequality chain
-equals(list) -> boolean           equality chain
-all(list) -> boolean              whether all items in a list are truthy
-some(list) -> boolean             whether at least one item in a list is truthy
+getindexof(list, item) -> number    get item index from list by value
+contains(list, item) -> boolean     whether item exists in list by value
+slice(list, idx1, idx2) -> list     slice list by range [idx1, idx2)
+replace(list, i1, i2) -> list       replace all occurrences of i1 with i2
+lmap(list, function) -> list        list map
+filter(list, function) -> list      list filter
+insert(list, item, idx) -> item     inserts item into list at idx.
+                                    inserts at end of list if
+                                    idx not provided
+pop(list, idx) -> item              removes and returns item at idx
+                                    returns last item if idx not provided
+find(list, fn) -> ite               get item from list by callback
+findindexof(list, fn) -> number     get item index from list by callback
+sum(list) -> value                  sum of all items in a list
+difference(list) -> value           difference of all items in a list
+product(list) -> value              product of all items in a list
+quotient(list) -> value             quotient of all items in a list
+remainder(list) -> value            remainder of all items in a list
+lt(list) -> boolean                 < inequality chain
+lte(list) -> boolean                <= inequality chain
+gt(list) -> boolean                 > inequality chain
+gte(list) -> boolean                >= inequality chain
+equals(list) -> boolean             equality chain
+all(list) -> boolean                whether all items in a list are truthy
+some(list) -> boolean               whether at least one item in a list is truthy
 
 # Map built-ins:
-containskey(map, k) -> boolean    whether key exists in the map
-containsvalue(map, v) -> boolean  whether value exists in the map
-keys(map) -> list                 a list of all the keys
-values(map) -> list               a list of all the values
-pairs(map) -> list[list]          a list of all key-value pairs [k, v]
-delete(map, k) -> boolean         delete a key, returning whether a deletion occurred
+containskey(map, k) -> boolean      whether key exists in the map
+containsvalue(map, v) -> boolean    whether value exists in the map
+keys(map) -> list                   a list of all the keys
+values(map) -> list                 a list of all the values
+pairs(map) -> list[list]            a list of all key-value pairs [k, v]
+delete(map, k) -> boolean           delete a key, returning whether a deletion occurred
 
 # String built-ins:
-getindexof(str, item) -> number  get item index from string by substring match 1st index
-contains(str, substr) -> boolean whether substring exists in string
-slice(str, idx1, idx2) -> str    slice string by range [idx1, idx2)
-replace(list, i1, i2) -> str     replace all occurrences of i1 with i2
-trim(str) -> str                 trim leading/trailing whitespace
-trimleft(str) -> str             trim leading whitespace
-trimright(str) -> str            trim trailing whitespace
-uppercase(str) -> str            make every char uppercase
-lowercase(str) -> str            make every char lowercase
+getindexof(str, item) -> number     get item index from string by substring match 1st index
+contains(str, substr) -> boolean    whether substring exists in string
+slice(str, idx1, idx2) -> str       slice string by range [idx1, idx2)
+replace(list, i1, i2) -> str        replace all occurrences of i1 with i2
+trim(str) -> str                    trim leading/trailing whitespace
+trimleft(str) -> str                trim leading whitespace
+trimright(str) -> str               trim trailing whitespace
+uppercase(str) -> str               make every char uppercase
+lowercase(str) -> str               make every char lowercase
 
 # Number built-ins:
-max(list) -> number              maximum of a list of numbers
-min(list) -> number              minimum of a list of numbers
-round(number, digits) -> number  round a number to digits decimals
+max(list) -> number                 maximum of a list of numbers
+min(list) -> number                 minimum of a list of numbers
+round(number, digits) -> number     round a number to digits decimals
 ```
 
 # LUNA STANDARD LIBRARY
