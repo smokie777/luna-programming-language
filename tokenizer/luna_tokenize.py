@@ -83,8 +83,8 @@ def luna_tokenize(s: str) -> list[Token]:
       # single-character symbol keywords are immediately matched.
       # multi-character operators are matched in lexing.
       # multi-character keywords are tokenized as names, and handled in parsing
-      if len(seq) == 1 and seq in KEYWORD_TO_TOKEN_TYPE_MAP:
-        tokens.append(Token(KEYWORD_TO_TOKEN_TYPE_MAP.get(seq), None, line_number))
+      if len(seq) == 1 and seq in CHAR_TO_TOKEN_TYPE_MAP:
+        tokens.append(Token(CHAR_TO_TOKEN_TYPE_MAP.get(seq), None, line_number))
         reset_state()
         continue
       elif c in VALID_NAME_CHARS:

@@ -1,8 +1,8 @@
 # builtins_string.py
 
-from .eval_helpers import eval_to_string_or_throw
-from .utils import mutate_exact_num_args
-from .expressions import *
+from ..eval_helpers import eval_to_string_or_throw
+from ..utils import mutate_exact_num_args
+from ..expressions import *
 
 def builtin_trim(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "trim")
@@ -30,9 +30,9 @@ def builtin_lowercase(eval_fn, env, args):
   return s.lower()
 
 builtins_string = [
-  ["trim", BuiltinFunction(builtin_trim)],
-  ["trimleft", BuiltinFunction(builtin_trimleft)],
-  ["trimright", BuiltinFunction(builtin_trimright)],
-  ["uppercase", BuiltinFunction(builtin_uppercase)],
-  ["lowercase", BuiltinFunction(builtin_lowercase)],
+  ("trim", BuiltinFunction(builtin_trim)),
+  ("trimleft", BuiltinFunction(builtin_trimleft)),
+  ("trimright", BuiltinFunction(builtin_trimright)),
+  ("uppercase", BuiltinFunction(builtin_uppercase)),
+  ("lowercase", BuiltinFunction(builtin_lowercase)),
 ]

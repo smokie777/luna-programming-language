@@ -1,8 +1,8 @@
 # builtins_map.py
 
-from .eval_helpers import eval_to_map_or_throw
-from .utils import mutate_exact_num_args
-from .expressions import BuiltinFunction
+from ..eval_helpers import eval_to_map_or_throw
+from ..utils import mutate_exact_num_args
+from ..expressions import BuiltinFunction
 
 def builtin_keys(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "keys")
@@ -35,10 +35,10 @@ def builtin_delete(eval_fn, env, args):
   return m.delete(eval_fn(args[1], env))
 
 builtins_map = [
-  ["keys", BuiltinFunction(builtin_keys)],
-  ["values", BuiltinFunction(builtin_values)],
-  ["pairs", BuiltinFunction(builtin_pairs)],
-  ["containskey", BuiltinFunction(builtin_containskey)],
-  ["containsvalue", BuiltinFunction(builtin_containsvalue)],
-  ["delete", BuiltinFunction(builtin_delete)],
+  ("keys", BuiltinFunction(builtin_keys)),
+  ("values", BuiltinFunction(builtin_values)),
+  ("pairs", BuiltinFunction(builtin_pairs)),
+  ("containskey", BuiltinFunction(builtin_containskey)),
+  ("containsvalue", BuiltinFunction(builtin_containsvalue)),
+  ("delete", BuiltinFunction(builtin_delete)),
 ]

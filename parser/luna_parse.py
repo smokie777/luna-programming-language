@@ -174,9 +174,9 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
         return t.value
       case TokenType.NAME:
         return parse_name()
-      case TokenType.AccessorSet:
+      case TokenType.ACCESSORSET:
         return parse_accessor_set()
-      case TokenType.AccessorSet_GLOBAL:
+      case TokenType.ACCESSORSET_GLOBAL:
         return parse_accessor_set(True)
       case TokenType.FREEZE:
         consume()

@@ -1,10 +1,10 @@
 # builtins_list.py
 
-from .eval_helpers import eval_to_list_or_throw, eval_to_function_or_throw, eval_to_int_or_throw
-from .typeutils import luna_to_boolean
-from .utils import clamp, mutate_exact_num_args
-from .equals import luna_equals
-from .expressions import *
+from ..eval_helpers import eval_to_list_or_throw, eval_to_function_or_throw, eval_to_int_or_throw
+from ..typeutils import luna_to_boolean
+from ..utils import clamp, mutate_exact_num_args
+from ..equals import luna_equals
+from ..expressions import *
 
 def builtin_lmap(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "lmap")
@@ -108,23 +108,23 @@ def builtin_some(eval_fn, env, args):
   return eval_fn(Some(args[0]), env)
 
 builtins_list = [
-  ["lmap", BuiltinFunction(builtin_lmap)],
-  ["filter", BuiltinFunction(builtin_filter)],
-  ["insert", BuiltinFunction(builtin_insert)],
-  ["pop", BuiltinFunction(builtin_pop)],
-  ["find", BuiltinFunction(builtin_find)],
-  ["findindexof", BuiltinFunction(builtin_findindexof)],
-  ["sum", BuiltinFunction(builtin_sum)],
-  ["difference", BuiltinFunction(builtin_difference)],
-  ["product", BuiltinFunction(builtin_product)],
-  ["quotient", BuiltinFunction(builtin_quotient)],
-  ["remainder", BuiltinFunction(builtin_remainderall)],
-  ["lt", BuiltinFunction(builtin_lt)],
-  ["lte", BuiltinFunction(builtin_lte)],
-  ["gt", BuiltinFunction(builtin_gt)],
-  ["gte", BuiltinFunction(builtin_gte)],
-  ["equals", BuiltinFunction(builtin_equals)],
-  ["notequals", BuiltinFunction(builtin_notequals)],
-  ["all", BuiltinFunction(builtin_all)],
-  ["some", BuiltinFunction(builtin_some)],
+  ("lmap", BuiltinFunction(builtin_lmap)),
+  ("filter", BuiltinFunction(builtin_filter)),
+  ("insert", BuiltinFunction(builtin_insert)),
+  ("pop", BuiltinFunction(builtin_pop)),
+  ("find", BuiltinFunction(builtin_find)),
+  ("findindexof", BuiltinFunction(builtin_findindexof)),
+  ("sum", BuiltinFunction(builtin_sum)),
+  ("difference", BuiltinFunction(builtin_difference)),
+  ("product", BuiltinFunction(builtin_product)),
+  ("quotient", BuiltinFunction(builtin_quotient)),
+  ("remainder", BuiltinFunction(builtin_remainderall)),
+  ("lt", BuiltinFunction(builtin_lt)),
+  ("lte", BuiltinFunction(builtin_lte)),
+  ("gt", BuiltinFunction(builtin_gt)),
+  ("gte", BuiltinFunction(builtin_gte)),
+  ("equals", BuiltinFunction(builtin_equals)),
+  ("notequals", BuiltinFunction(builtin_notequals)),
+  ("all", BuiltinFunction(builtin_all)),
+  ("some", BuiltinFunction(builtin_some)),
 ]

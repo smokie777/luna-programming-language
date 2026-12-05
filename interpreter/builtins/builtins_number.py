@@ -1,9 +1,9 @@
 # builtins_number.py
 
-from .eval_helpers import eval_to_list_or_throw, eval_to_number_or_throw, eval_to_int_or_throw 
-from .utils import mutate_exact_num_args
-from .expressions import BuiltinFunction
-from .inequality import luna_gt, luna_lt
+from ..eval_helpers import eval_to_list_or_throw, eval_to_number_or_throw, eval_to_int_or_throw 
+from ..utils import mutate_exact_num_args
+from ..expressions import BuiltinFunction
+from ..inequality import luna_gt, luna_lt
 
 def builtin_max(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "max")
@@ -40,7 +40,7 @@ def builtin_round(eval_fn, env, args):
   return round(num, round_digits)
 
 builtins_number = [
-  ["max", BuiltinFunction(builtin_max)],
-  ["min", BuiltinFunction(builtin_min)],
-  ["round", BuiltinFunction(builtin_round)],
+  ("max", BuiltinFunction(builtin_max)),
+  ("min", BuiltinFunction(builtin_min)),
+  ("round", BuiltinFunction(builtin_round)),
 ]

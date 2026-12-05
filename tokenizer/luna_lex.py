@@ -4,7 +4,6 @@ from .Token import *
 
 # lexes keyword combos into single keywords, and manages whitespace.
 # example: [-, >] becomes [AccessorSet] instead of [Minus, GreaterThan]
-# TODO: suppress newlines directly after any open brace
 def luna_lex(tokens):
   ret = []
   i = 0
@@ -15,14 +14,14 @@ def luna_lex(tokens):
       and tokens[i].type == TokenType.MINUS
       and tokens[i+1].type == TokenType.GT
     ):
-      ret.append(Token(TokenType.AccessorSet, None, tokens[i].line_number))
+      ret.append(Token(TokenType.ACCESSORSET, None, tokens[i].line_number))
       i += 1
     elif (
       is_not_at_end
       and tokens[i].type == TokenType.EQUALS
       and tokens[i+1].type == TokenType.GT
     ):
-      ret.append(Token(TokenType.AccessorSet_GLOBAL, None, tokens[i].line_number))
+      ret.append(Token(TokenType.ACCESSORSET_GLOBAL, None, tokens[i].line_number))
       i += 1
     elif (
       is_not_at_end
@@ -69,6 +68,6 @@ def luna_lex(tokens):
     else:
       ret.append(tokens[i])
     i += 1
-  last_line_number = ret[-1].line_number if len(ret) else -1
+  last_line_number = ret[-1].line_number if len(ret) else 0
   ret.append(Token(TokenType.NEWLINE, None, last_line_number + 1))
   return ret

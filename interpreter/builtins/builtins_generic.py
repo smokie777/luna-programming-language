@@ -1,14 +1,14 @@
 # builtins_generic.py
 
-from .luna_types import LvMap
-from .typeutils import luna_to_boolean, luna_to_string, luna_to_number, luna_to_list
-from .utils import mutate_exact_num_args, luna_throw, clamp
-from .eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw
-from .equals import luna_equals
+from ..luna_types import LvMap
+from ..typeutils import luna_to_boolean, luna_to_string, luna_to_number, luna_to_list
+from ..utils import mutate_exact_num_args, luna_throw, clamp
+from ..eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw
+from ..equals import luna_equals
 from common.error_handling import LunaRuntimeError, LunaTestError
-from .LunaMap import LunaMap
-from .adapters import python_to_luna_value, luna_to_json_value
-from .expressions import BuiltinFunction
+from ..LunaMap import LunaMap
+from ..adapters import python_to_luna_value, luna_to_json_value
+from ..expressions import BuiltinFunction
 import requests
 
 def builtin_print(eval_fn, env, args):
@@ -181,22 +181,22 @@ def builtin_httppost(eval_fn, env, args):
   return ret
 
 builtins_generic = [
-  ["print", BuiltinFunction(builtin_print)],
-  ["test", BuiltinFunction(builtin_test)],
-  ["boolean", BuiltinFunction(builtin_to_boolean)],
-  ["string", BuiltinFunction(builtin_to_string)],
-  ["number", BuiltinFunction(builtin_to_number)],
-  ["list", BuiltinFunction(builtin_to_list)],
-  ["isboolean", BuiltinFunction(builtin_is_boolean)],
-  ["isstring", BuiltinFunction(builtin_is_string)],
-  ["isnumber", BuiltinFunction(builtin_is_number)],
-  ["islist", BuiltinFunction(builtin_is_list)],
-  ["size", BuiltinFunction(builtin_size)],
-  ["getindexof", BuiltinFunction(builtin_getindexof)],
-  ["contains", BuiltinFunction(builtin_contains)],
-  ["slice", BuiltinFunction(builtin_slice)],
-  ["replace", BuiltinFunction(builtin_replace)],
-  ["error", BuiltinFunction(builtin_error)],
-  ["httpget", BuiltinFunction(builtin_httpget)],
-  ["httppost", BuiltinFunction(builtin_httppost)],
+  ("print", BuiltinFunction(builtin_print)),
+  ("test", BuiltinFunction(builtin_test)),
+  ("boolean", BuiltinFunction(builtin_to_boolean)),
+  ("string", BuiltinFunction(builtin_to_string)),
+  ("number", BuiltinFunction(builtin_to_number)),
+  ("list", BuiltinFunction(builtin_to_list)),
+  ("isboolean", BuiltinFunction(builtin_is_boolean)),
+  ("isstring", BuiltinFunction(builtin_is_string)),
+  ("isnumber", BuiltinFunction(builtin_is_number)),
+  ("islist", BuiltinFunction(builtin_is_list)),
+  ("size", BuiltinFunction(builtin_size)),
+  ("getindexof", BuiltinFunction(builtin_getindexof)),
+  ("contains", BuiltinFunction(builtin_contains)),
+  ("slice", BuiltinFunction(builtin_slice)),
+  ("replace", BuiltinFunction(builtin_replace)),
+  ("error", BuiltinFunction(builtin_error)),
+  ("httpget", BuiltinFunction(builtin_httpget)),
+  ("httppost", BuiltinFunction(builtin_httppost)),
 ]

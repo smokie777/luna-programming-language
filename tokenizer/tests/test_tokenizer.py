@@ -9,7 +9,7 @@ def nl(line_number):
   return Token(TokenType.NEWLINE, None, line_number)
 
 def test_tokenize_empty_file():
-  assert luna_tokenize("") == [nl(0)]
+  assert luna_tokenize("") == [nl(1)]
 
 def test_tokenize_number():
   assert luna_tokenize("3") == [Token(TokenType.NUMBER, 3, 1), nl(2)]
@@ -70,7 +70,7 @@ def test_tokenize_keyword_vs_name():
   assert luna_tokenize("CaPs") == [Token(TokenType.NAME, "CaPs", 1), nl(2)]
 s = "-> x -2 * (3 - 4.5)"
 expected = [
-  Token(TokenType.AccessorSet, None, 1),
+  Token(TokenType.ACCESSORSET, None, 1),
   Token(TokenType.NAME, "x", 1),
   Token(TokenType.MINUS, None, 1),
   Token(TokenType.NUMBER, 2, 1),

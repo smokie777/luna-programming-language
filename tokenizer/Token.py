@@ -27,8 +27,8 @@ class TokenType(StrEnum):
   GTE = "GTE"
   LTE = "LTE"
   CARET = "CARET"
-  AccessorSet = "AccessorSet"
-  AccessorSet_GLOBAL = "AccessorSet_GLOBAL" 
+  ACCESSORSET = "ACCESSORSET"
+  ACCESSORSET_GLOBAL = "ACCESSORSET_GLOBAL" 
   IF = "IF"
   ELSE = "ELSE"
   TERNARY_IF = "TERNARY_IF"
@@ -44,8 +44,8 @@ class TokenType(StrEnum):
   COLON = "COLON"
   ACCESS = "ACCESS"
 
-KEYWORD_TO_TOKEN_TYPE_MAP = {
-  # single character
+# multi-character tokens are processed in lexing (luna_lex.py)
+CHAR_TO_TOKEN_TYPE_MAP = {
   "(": TokenType.PAREN_OPEN,
   ")": TokenType.PAREN_CLOSE,
   "{": TokenType.BRACE_OPEN,
@@ -68,26 +68,17 @@ KEYWORD_TO_TOKEN_TYPE_MAP = {
   "`": TokenType.BACKTICK,
   ":": TokenType.COLON,
   "\\": TokenType.ACCESS,
-  # multi character
-  "->": TokenType.AccessorSet,
-  "=>": TokenType.AccessorSet_GLOBAL,
-  ">>": TokenType.TERNARY_IF,
-  "!>": TokenType.TERNARY_ELSE,
-  ">=": TokenType.GTE,
-  "<=": TokenType.LTE,
-  "!=": TokenType.NOTEQUALS,
-  "<>": TokenType.FREEZE
 }
 
 lowercase_letters = "abcdefghijklmnopqrstuvwxyz"
-VALID_ALPHA_CHARS = set(lowercase_letters + lowercase_letters.upper())
-VALID_NUMBER_CHARS = set("1234567890")
+VALID_ALPHA_CHARS = frozenset(lowercase_letters + lowercase_letters.upper())
+VALID_NUMBER_CHARS = frozenset("1234567890")
 VALID_NUMBER_CHARS_WITH_PERIOD = VALID_NUMBER_CHARS | {"."}
-VALID_SYMBOL_CHARS = set(r"`~!@#$%^&*()_+-=[]{}|;:'\",<.>/?\\")
-VALID_WHITESPACE_CHARS = set(" \n")
+VALID_SYMBOL_CHARS = frozenset(r"`~!@#$%^&*()_+-=[]{}|;:'\",<.>/?\\")
+VALID_WHITESPACE_CHARS = frozenset(" \n")
 VALID_CHARS = VALID_ALPHA_CHARS | VALID_NUMBER_CHARS | VALID_SYMBOL_CHARS | VALID_WHITESPACE_CHARS
-VALID_NAME_CHARS = set("_") | VALID_ALPHA_CHARS | VALID_NUMBER_CHARS
-VALID_KEYWORD_CHARS = set("".join(KEYWORD_TO_TOKEN_TYPE_MAP)) | VALID_NAME_CHARS
+VALID_NAME_CHARS = frozenset("_") | VALID_ALPHA_CHARS | VALID_NUMBER_CHARS
+VALID_KEYWORD_CHARS = frozenset("".join(CHAR_TO_TOKEN_TYPE_MAP)) | VALID_NAME_CHARS
 
 @dataclass
 class Token:
