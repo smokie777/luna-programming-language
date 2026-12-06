@@ -1,0 +1,135 @@
+{
+  "name": "Luna",
+  "scopeName": "source.luna",
+  "patterns": [
+    {
+      "name": "comment.line.number-sign.luna",
+      "match": "#.*$"
+    },
+    {
+      "name": "string.quoted.single.luna",
+      "begin": "'",
+      "end": "'"
+    },
+    {
+      "name": "string.quoted.double.luna",
+      "begin": "\"",
+      "end": "\""
+    },
+    {
+      "name": "constant.language.boolean.luna",
+      "match": "\\b(true|false)\\b"
+    },
+    {
+      "name": "constant.language.void.luna",
+      "match": "\\bvoid\\b"
+    },
+    {
+      "name": "constant.numeric.luna",
+      "match": "\\b[0-9]+(?:\\.[0-9]+)?\\b"
+    },
+    {
+      "name": "keyword.control.luna",
+      "match": "\\b(if|else|loop|continue|break|return|switch)\\b"
+    },
+    {
+      "name": "storage.type.function.luna",
+      "match": "\\b(function|f)\\b"
+    },
+    {
+      "name": "storage.type.map.luna",
+      "match": "\\bmap\\b"
+    },
+    {
+      "name": "keyword.operator.assignment.luna",
+      "match": "- *>|= *>"
+    },
+    {
+      "name": "keyword.operator.freeze.luna",
+      "match": "< *>"
+    },
+    {
+      "name": "keyword.operator.ternary.luna",
+      "match": "> *>|! *>"
+    },
+    {
+      "name": "keyword.operator.comparison.luna",
+      "match": "[!><] *=|[><=]"
+    },
+    {
+      "match": "(\\\\)(?: *([a-zA-Z_][a-zA-Z0-9_]*))?",
+      "captures": {
+        "1": { "name": "keyword.operator.access.luna" },
+        "2": { "name": "variable.other.member.luna" }
+      }
+    },
+    {
+      "name": "keyword.operator.arithmetic.luna",
+      "match": "[+*/%^\\-]"
+    },
+    {
+      "name": "keyword.operator.logical.luna",
+      "match": "[&|]"
+    },
+    {
+      "name": "support.function.generic.luna",
+      "match": "\\b(print|test|boolean|string|number|list|isboolean|isstring|isnumber|islist|size|getindexof|contains|slice|replace|error|httpget|httppost)\\b(?= *\\()"
+    },
+    {
+      "name": "support.function.list.luna",
+      "match": "\\b(lmap|filter|insert|pop|find|findindexof)\\b(?= *\\()"
+    },
+    {
+      "name": "support.function.arithmetic.luna",
+      "match": "\\b(sum|difference|product|quotient|remainder)\\b(?= *\\()"
+    },
+    {
+      "name": "support.function.logical.luna",
+      "match": "\\b(lt|lte|gt|gte|equals|notequals|all|some)\\b(?= *\\()"
+    },
+    {
+      "name": "support.function.map.luna",
+      "match": "\\b(keys|values|pairs|containskey|containsvalue|delete)\\b(?= *\\()"
+    },
+    {
+      "name": "support.function.string.luna",
+      "match": "\\b(trim|trimleft|trimright|uppercase|lowercase)\\b(?= *\\()"
+    },
+    {
+      "name": "support.function.number.luna",
+      "match": "\\b(max|min|round)\\b(?= *\\()"
+    },
+    {
+      "name": "constant.language.default.luna",
+      "match": "\\b_\\b(?=\\s*:)"
+    },
+    {
+      "name": "entity.name.function.luna",
+      "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b(?=\\s*\\()"
+    },
+    {
+      "name": "punctuation.definition.block.luna",
+      "match": "[{}]"
+    },
+    {
+      "name": "punctuation.definition.list.luna",
+      "match": "[\\[\\]]"
+    },
+    {
+      "name": "punctuation.definition.group.luna",
+      "match": "[()]"
+    },
+    {
+      "name": "punctuation.definition.body.luna",
+      "match": "`"
+    },
+    {
+      "name": "punctuation.separator.luna",
+      "match": "[:,]"
+    },
+    {
+      "name": "variable.other.luna",
+      "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b"
+    }
+  ]
+}

@@ -520,19 +520,26 @@ All bootstrapping commands should be run from the root directory:
 
 To install dependencies:
 
-`pip install -r requirements.txt`
-
-To install the Luna programming language from a clone of this repo:
-
 `python -m pip install -e .`
 
-To install the Luna programming language from GitHub:
+To install dependencies including pytest:
+
+`python -m pip install -e ".[test]"`
+
+Optionally, install the Luna programming language from GitHub:
 
 `python -m pip install git+https://github.com/smokie777/luna-programming-language.git`
 
-To run a .luna file:
+Run your first .luna file!
 
-`luna filename.luna`
+`luna helloworld.luna`
+
+To install the Luna VSCode Extension and get syntax highlighting:
+
+1. Copy the `luna_vscode_extension` folder to `.vscode\extensions` (in wherever you have VSCode installed)
+2. Find the extension in VSCode and install it, then refresh the window
+
+To install the Luna file icon, follow the instructions in `installer/installer.txt`
 
 # TESTING
 
@@ -542,8 +549,6 @@ All testing commands should be run from the root directory:
 
 `python -m pytest -s` to run all tests, and also see print() statements
 
-`python -m pytest parser/test_parse.py` to run one specific test file
+`python -m pytest parser/tests/test_parse.py` to run one specific test file
 
 `python -m pytest parser/test_parse.py::test_method_name` to run one specific test method
-
-`python -m parser.luna_parse` to run one specific file

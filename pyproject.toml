@@ -6,8 +6,12 @@ build-backend = "setuptools.build_meta"
 name = "luna-programming-language"
 version = "0.1.0"
 description = "The Luna programming language"
+readme = "README.md"
 requires-python = ">=3.13"
-dependencies = ["pydantic>=2,<3"]
+dependencies = ["pydantic>=2,<3", "requests"]
+
+[project.optional-dependencies]
+test = ["pytest"]
 
 [project.scripts]
 luna = "main:main"
@@ -16,4 +20,9 @@ luna = "main:main"
 py-modules = ["main"]
 
 [tool.setuptools.packages.find]
-include = ["tokenizer*", "parser*", "interpreter*", "common*", "lib*"]
+include = ["tokenizer*", "parser*", "interpreter*", "common*", "lib"]
+exclude = ["*.tests", "*.tests.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+lib = ["*.luna"]

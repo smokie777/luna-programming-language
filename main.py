@@ -1,6 +1,7 @@
 # main.py
 
 import sys
+from importlib.resources import files
 
 from tokenizer.luna_tokenize import luna_tokenize
 from parser.luna_parse import luna_parse
@@ -13,7 +14,7 @@ import time
 
 # hardcoded to avoid a filesystem lookup during luna file execution
 LIB_FILENAMES = [
-  'lib/data_structures.luna'
+  'data_structures.luna'
 ]
 
 def luna_eval_with_error_handling(ast, env):
@@ -47,8 +48,7 @@ Usage: python main.py [-t] [-s] <filename>
   global_env.state.set('luna', LunaMap()) # standard library functions go here
 
   for filename in LIB_FILENAMES:
-    with open(filename, "r", encoding="utf-8") as file:
-      source = file.read()
+    source = files("lib").joinpath(filename).read_text(encoding="utf-8")
     tokens = luna_tokenize(source)
     ast = luna_parse(tokens, True)
     luna_eval_with_error_handling(ast, global_env)

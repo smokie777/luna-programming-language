@@ -1,4 +1,9 @@
 __pycache__
 .pytest_cache
-luna_programming_language.egg-info/
+*.egg-info/
 .DS_Store
+debug.log
+.venv/
+/build/
+/dist/
+/luna_vscode_extension/*.vsix

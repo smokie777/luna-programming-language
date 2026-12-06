@@ -1,0 +1,38 @@
+{
+  "name": "luna-language",
+  "displayName": "Luna Language",
+  "description": "Syntax highlighting for Luna",
+  "version": "0.0.1",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "contributes": {
+    "configurationDefaults": {
+      "[luna]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.detectIndentation": false
+      }
+    },
+    "languages": [
+      {
+        "id": "luna",
+        "aliases": ["Luna", "luna"],
+        "extensions": [".luna"],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/lunaerm.png",
+          "dark": "./icons/lunaerm.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "luna",
+        "scopeName": "source.luna",
+        "path": "./syntaxes/luna.tmLanguage.json"
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@ To install the luna file icon:
 
 1. open command prompt, navigate to this directory
 
-2. run:
+2. run (replace the lunaerm.ico address with wherever you have it):
 reg add "HKCU\Software\Classes\.luna\DefaultIcon" /ve /t REG_SZ /d "C:\projects\luna\installer\lunaerm.ico" /f
 
 3. run:
