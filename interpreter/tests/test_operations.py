@@ -5,7 +5,6 @@ from ..arithmetic import *
 from ..equals import luna_equals, luna_notequals
 from ..utils import *
 from ..LunaMap import LunaMap
-from ..expressions import Sum
 
 import pytest
 

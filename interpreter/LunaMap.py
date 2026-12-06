@@ -3,6 +3,7 @@
 from .utils import luna_throw
 from .luna_types import LvMap
 from reprlib import recursive_repr
+from textwrap import indent
 
 # Map is a data structure that stores key-value pairs.
 # - string, int, and float keys will be stored in a dict.
@@ -25,8 +26,14 @@ class LunaMap(LvMap):
 
   @recursive_repr()
   def __str__(self):
-    entries = (f'{key!r}: {value!r}' for key, value in self.items())
-    return 'map`' + ', '.join(entries) + '`'
+    def format_item(item):
+      return str(item) if isinstance(item, LunaMap) else repr(item)
+    entries = ',\n'.join(
+      f'{format_item(key)}: {format_item(value)}' for key, value in self.items()
+    )
+    if not entries:
+      return 'map``'
+    return f'map`\n{indent(entries, '  ')}\n`'
 
   def _is_hashable(self, key):
     return type(key) in (str, int, float)
@@ -59,7 +66,7 @@ class LunaMap(LvMap):
 
   def containskvp(self, target_key, target_value):
     if self._is_hashable(target_key):
-      return target_key in self.d and self.d[target_key] == target_value
+      return target_key in self.d and self.equals_fn(self.d[target_key], target_value)
     for k, v in self.aa:
       if self.equals_fn(k, target_key) and self.equals_fn(v, target_value):
         return True

@@ -51,6 +51,12 @@ def test_map_equality():
     LunaMap([["a", 1], ["c", ["a list"]], ["b", "two"]])
   )
   assert luna_equals(make_test_map(), LunaMap([])) == False
+  assert luna_equals(
+    LunaMap([['a', make_test_map()]]), LunaMap([['a', make_test_map()]])
+  )
+  assert luna_equals(
+    LunaMap([[True, make_test_map()]]), LunaMap([[1, make_test_map()]])
+  ) == False
 
 def test_eval_keys():
   assert_builtin_fn_call("keys", [make_test_map()], ["a", "b", "c"])

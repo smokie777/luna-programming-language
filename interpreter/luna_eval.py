@@ -10,6 +10,7 @@ from .equals import luna_equals
 from common.mappings import equality_op_to_eval_fn, addition_op_to_eval_fn, multiplication_op_to_eval_fn
 from .accessors import luna_accessor_get, luna_accessor_set
 from .LunaMap import LunaMap
+from .arithmetic import luna_power
 
 # Evaluates an expression recursively.
 # Each function call creates a new scope.
@@ -152,11 +153,7 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
         if acc is None:
           acc = luna_eval(i, env)
         else:
-          acc = acc ** luna_eval(i, env)
+          acc = luna_power(acc, luna_eval(i, env))
       return acc
-    case All(items):
-      return all((luna_to_boolean(luna_eval(i, env)) for i in items))
-    case Some(items):
-      return any((luna_to_boolean(luna_eval(i, env)) for i in items))
     case _:
       luna_throw(f'can\'t evalute a non-expression: {expr}')

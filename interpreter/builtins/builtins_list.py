@@ -3,7 +3,6 @@
 from ..eval_helpers import eval_to_list_or_throw, eval_to_function_or_throw, eval_to_int_or_throw
 from ..typeutils import luna_to_boolean
 from ..utils import clamp, mutate_exact_num_args
-from ..equals import luna_equals
 from ..expressions import *
 
 def builtin_lmap(eval_fn, env, args):

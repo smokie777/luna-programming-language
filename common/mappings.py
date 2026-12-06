@@ -1,7 +1,6 @@
 # mappings.py
 
 from tokenizer.Token import TokenType
-from interpreter.expressions import *
 from interpreter.operators import EqualityOp, AdditionOp, MultiplicationOp
 from interpreter.equals import luna_equals, luna_notequals
 from interpreter.inequality import luna_lt, luna_gt, luna_lte, luna_gte

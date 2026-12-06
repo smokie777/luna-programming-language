@@ -18,6 +18,7 @@ from ..Token import Token, TokenType as T
 
 def test_lex_combines_operator_pairs(first, second, combined):
   tokens = [Token(first, None, 1), Token(second, None, 1)]
+  print(luna_lex(tokens))
   assert luna_lex(tokens) == [
     Token(combined, None, 1),
     Token(T.NEWLINE, None, 2),

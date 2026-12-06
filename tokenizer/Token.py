@@ -44,7 +44,7 @@ class TokenType(StrEnum):
   COLON = "COLON"
   ACCESS = "ACCESS"
 
-# multi-character tokens are processed in lexing (luna_lex.py)
+# a map of singular tokens to their token type.
 CHAR_TO_TOKEN_TYPE_MAP = {
   "(": TokenType.PAREN_OPEN,
   ")": TokenType.PAREN_CLOSE,
@@ -68,6 +68,18 @@ CHAR_TO_TOKEN_TYPE_MAP = {
   "`": TokenType.BACKTICK,
   ":": TokenType.COLON,
   "\\": TokenType.ACCESS,
+}
+
+# a mapping of all multi-token sequences that compile to a single token.
+TOKEN_COMBO_MAP = {
+  (TokenType.MINUS, TokenType.GT): TokenType.ACCESSORSET,
+  (TokenType.EQUALS, TokenType.GT): TokenType.ACCESSORSET_GLOBAL,
+  (TokenType.GT, TokenType.GT): TokenType.TERNARY_IF,
+  (TokenType.EXCLAMATION, TokenType.GT): TokenType.TERNARY_ELSE,
+  (TokenType.GT, TokenType.EQUALS): TokenType.GTE,
+  (TokenType.LT, TokenType.EQUALS): TokenType.LTE,
+  (TokenType.EXCLAMATION, TokenType.EQUALS): TokenType.NOTEQUALS,
+  (TokenType.LT, TokenType.GT): TokenType.FREEZE,
 }
 
 lowercase_letters = "abcdefghijklmnopqrstuvwxyz"

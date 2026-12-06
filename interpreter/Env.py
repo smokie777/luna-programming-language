@@ -1,6 +1,5 @@
 # Env.py
 
-from .utils import luna_throw
 from .LunaMap import LunaMap
 
 class Env:
