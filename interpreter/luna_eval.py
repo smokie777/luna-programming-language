@@ -10,7 +10,9 @@ from .equals import luna_equals
 from common.mappings import equality_op_to_eval_fn, addition_op_to_eval_fn, multiplication_op_to_eval_fn
 from .accessors import luna_accessor_get, luna_accessor_set
 from .LunaMap import LunaMap
+from .LunaUnit import LunaUnit
 from .arithmetic import luna_power
+from .luna_void import LunaVoid
 
 # Evaluates an expression recursively.
 # Each function call creates a new scope.
@@ -21,7 +23,7 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
     luna_throw(f'Recursion depth of 50 exceeded!')
 
   match expr:
-    case bool() | str() | int() | float() | list() | LvMap() | Function() | BuiltinFunction():
+    case bool() | str() | int() | float() | list() | LvMap() | LunaVoid() | LunaUnit() | Function() | BuiltinFunction():
       # BASE CASE:
       # - value types are already fully evaluated.
       # - function types are to be evaluated through Invoke().
@@ -29,7 +31,15 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
     case ListExpr(l):
       return [luna_eval(i, env) for i in l]
     case MapExpr(aa):
-      return LunaMap([[luna_eval(k, env), luna_eval(v, env)] for k, v in aa])
+      return LunaMap([
+        [luna_eval(k, env), luna_eval(v, env)] for k, v in aa
+      ])
+    case UnitExpr(mapexpr):
+      unit_map = luna_eval(mapexpr, env)
+      for v in unit_map.values():
+        if isinstance(v, Function):
+          v.binding_scope_state = unit_map
+      return LunaUnit(unit_map)
     case Frozen(e):
       return e
     case Program(l):
@@ -37,13 +47,21 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
     case Invoke(e, args):
       invokable = luna_eval(e, env)
       match invokable:
-        case Function(params, body):
+        case Function(params, body, binding_scope_state):
           if len(params) != len(args):
             luna_throw(f'Function expected {len(params)} args. Got: {len(args)}')
-          scope = Env(env)
-          scope.depth = env.depth + 1
-          for i in range(len(params)):
-            scope.state.set(params[i], luna_eval(args[i], env))
+          scope = None
+          if binding_scope_state:
+            binding_scope = Env(env)
+            binding_scope.depth = env.depth + 1
+            binding_scope.state = binding_scope_state
+            scope = Env(binding_scope)
+            scope.depth = binding_scope.depth + 1
+          else:
+            scope = Env(env)
+            scope.depth = env.depth + 1
+          for param, arg in zip(params, args):
+            scope.state.set(param, luna_eval(arg, env))
           try:
             return luna_eval(body, scope)
           except ReturnSignal as signal:
@@ -64,11 +82,12 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
         return False if else_branch is None else luna_eval(else_branch, env)
     case Switch(condition, cases, branches):
       condition = luna_eval(condition, env)
-      for i in range(len(cases)):
-        if isinstance(cases[i], SwitchCatchAllCase) or (
-          luna_equals(luna_eval(cases[i], env), condition)
+      for c, b in zip(cases, branches):
+        if (
+          isinstance(c, SwitchCatchAllCase)
+          or luna_equals(luna_eval(c, env), condition)
         ):
-          return luna_eval(branches[i], env)
+          return luna_eval(b, env)
       return False
     case Loop(iterable, iterator_varname, index_varname, body):
       iterable = luna_eval(iterable, env)

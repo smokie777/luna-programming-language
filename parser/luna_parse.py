@@ -224,6 +224,9 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
       case ReservedKeywords.MAP:
         consume()
         return MapExpr(parse_map_body())
+      case ReservedKeywords.UNIT:
+        consume()
+        return UnitExpr(MapExpr(parse_map_body()))
       case ReservedKeywords.IF:
         consume()
         condition = parse_arguments(t.value, [1])[0]

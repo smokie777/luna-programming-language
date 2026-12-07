@@ -32,7 +32,7 @@ def luna_equals(a:Lv, b:Lv) -> bool:
         case list():
           if len(a) != len(b):
             return False
-          return all([luna_equals(a[i], b[i]) for i in range(len(a))])
+          return all(luna_equals(a, b) for a, b in zip(a, b))
         case _:
           return False
     case LvMap():

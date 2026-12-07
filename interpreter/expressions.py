@@ -2,7 +2,7 @@
 
 from pydantic.dataclasses import dataclass
 from pydantic import Field
-from .luna_types import Expression, EvalExpr
+from .luna_types import Expression, EvalExpr, LvMap
 from .operators import EqualityOp, AdditionOp, MultiplicationOp
 from collections.abc import Callable
 from .utils import luna_throw
@@ -57,13 +57,16 @@ class AccessorSet(Expression):
 class Function(Expression):
   params: list[str]
   body: Program
-  def __post_init__(self):
-    if len(self.params) != len(set(self.params)):
-      raise ValueError(f'Function argument names must be unique. Got: {self.params}')
+  # binding_scope_state to be populated during evaluation
+  binding_scope_state: LvMap | None = None
 
 @dataclass
 class BuiltinFunction(Expression):
   python_fn: Callable
+
+@dataclass
+class UnitExpr(Expression):
+  mapexpr: MapExpr
 
 @dataclass
 class Switch(Expression):
@@ -163,24 +166,24 @@ class BreakSignal(Exception):
 # in cases where only 1 operator type is used
 
 def Sum(l: list[EvalExpr]):
-  return AdditionChain(l, [AdditionOp.PLUS for _ in range(len(l) - 1)])
+  return AdditionChain(l, [AdditionOp.PLUS] * (len(l) - 1))
 def Difference(l: list[EvalExpr]):
-  return AdditionChain(l, [AdditionOp.MINUS for _ in range(len(l) - 1)])
+  return AdditionChain(l, [AdditionOp.MINUS] * (len(l) - 1))
 def Product(l: list[EvalExpr]):
-  return MultiplicationChain(l, [MultiplicationOp.TIMES for _ in range(len(l) - 1)])
+  return MultiplicationChain(l, [MultiplicationOp.TIMES] * (len(l) - 1))
 def Quotient(l: list[EvalExpr]):
-  return MultiplicationChain(l, [MultiplicationOp.DIVIDE for _ in range(len(l) - 1)])
+  return MultiplicationChain(l, [MultiplicationOp.DIVIDE] * (len(l) - 1))
 def RemainderAll(l: list[EvalExpr]):
-  return MultiplicationChain(l, [MultiplicationOp.PERCENT for _ in range(len(l) - 1)])
+  return MultiplicationChain(l, [MultiplicationOp.PERCENT] * (len(l) - 1))
 def Lt(l: list[EvalExpr]):
-  return EqualityChain(l, [EqualityOp.LT for _ in range(len(l) - 1)])
+  return EqualityChain(l, [EqualityOp.LT] * (len(l) - 1))
 def Lte(l: list[EvalExpr]):
-  return EqualityChain(l, [EqualityOp.LTE for _ in range(len(l) - 1)])
+  return EqualityChain(l, [EqualityOp.LTE] * (len(l) - 1))
 def Gt(l: list[EvalExpr]):
-  return EqualityChain(l, [EqualityOp.GT for _ in range(len(l) - 1)])
+  return EqualityChain(l, [EqualityOp.GT] * (len(l) - 1))
 def Gte(l: list[EvalExpr]):
-  return EqualityChain(l, [EqualityOp.GTE for _ in range(len(l) - 1)])
+  return EqualityChain(l, [EqualityOp.GTE] * (len(l) - 1))
 def Equals(l: list[EvalExpr]):
-  return EqualityChain(l, [EqualityOp.EQUALS for _ in range(len(l) - 1)])
+  return EqualityChain(l, [EqualityOp.EQUALS] * (len(l) - 1))
 def NotEquals(l: list[EvalExpr]):
-  return EqualityChain(l, [EqualityOp.NOTEQUALS for _ in range(len(l) - 1)])
+  return EqualityChain(l, [EqualityOp.NOTEQUALS] * (len(l) - 1))

@@ -14,7 +14,7 @@ def luna_lex(tokens:list[Token]) -> list[Token]:
     nonlocal idx
     if idx >= len(tokens) - (len(match_seq) - 1):
       return False # can't match due to out of bounds
-    for match_seq_idx, _ in enumerate(match_seq):
+    for match_seq_idx in range(len(match_seq)):
       if tokens[idx + match_seq_idx].type != match_seq[match_seq_idx]:
         return False
     ret.append(Token(target, None, tokens[idx].line_number))

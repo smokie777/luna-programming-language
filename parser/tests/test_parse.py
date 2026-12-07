@@ -233,3 +233,10 @@ def test_parse_accessor_set():
     luna_parse(luna_tokenize("-> 'loop' 3"))
   assert_parse_expr_tokens("-> a\\loop 3", AccessorSet(["a", 'loop'], 3))
   assert_parse_expr_tokens("-> a\\('loop') 3", AccessorSet(["a", 'loop'], 3))
+
+def test_parse_unit():
+  # luna_parse returns a Program, so .l[0] gets the MapExpr
+  assert_parse_expr_tokens(
+    "unit`'foo':1`",
+    UnitExpr(luna_parse(luna_tokenize("map`'foo':1`")).l[0])
+  )

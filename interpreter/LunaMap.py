@@ -109,4 +109,3 @@ class LunaMap(LvMap):
 
   def values(self):
     return [i[1] for i in self.aa] + list(self.d.values())
-  

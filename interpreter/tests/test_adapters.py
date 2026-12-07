@@ -29,8 +29,8 @@ def test_json_python_to_luna_value():
     ['dict', LunaMap([['num', 1]])],
     ['nested_dict', LunaMap([['nested', LunaMap([['num', 2]])]])],
   ]
-  for idx, v in enumerate(json.values()):
-    assert luna_equals(python_to_luna_value(v), expected_aa[idx][1])
+  for a, j in zip(expected_aa, json.values()):
+    assert luna_equals(python_to_luna_value(j), a[1])
   assert luna_equals(python_to_luna_value(json), LunaMap(expected_aa))
 
 def test_json_luna_value_to_python():
@@ -56,7 +56,6 @@ def test_json_luna_value_to_python():
     ['dict', LunaMap([['num', 1]])],
     ['nested_dict', LunaMap([['nested', LunaMap([['num', 2]])]])],
   ]
-  expected_json_values = list(expected_json.values())
-  for idx, item in enumerate(aa):
-    assert luna_to_json_value(item[1]) == expected_json_values[idx]
+  for a, j in zip(aa, expected_json.values()):
+    assert luna_to_json_value(a[1]) == j
   assert luna_to_json_value(LunaMap(aa)) == expected_json

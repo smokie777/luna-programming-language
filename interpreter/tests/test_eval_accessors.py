@@ -4,6 +4,7 @@ from ..expressions import *
 from ..luna_eval import luna_eval
 from ..equals import luna_equals
 from ..LunaMap import LunaMap
+from ..LunaUnit import LunaUnit
 import pytest
 
 def assert_get_accessor(path, expected):
@@ -13,6 +14,7 @@ def assert_get_accessor(path, expected):
     AccessorSet(["my_str"], "foo"),
     AccessorSet(["my_list"], [1, ["nested"]]),
     AccessorSet(["my_map"], LunaMap([["k1", "v1"], [["k2"], ["v2"]]])),
+    AccessorSet(["my_unit"], LunaUnit(LunaMap([["k1", "v1"], [["k2"], ["v2"]]]))),
     AccessorGet(path)
   ]))
   assert luna_equals(result, expected)
@@ -34,6 +36,9 @@ def test_get_accessor():
   assert_get_accessor(["my_map"], LunaMap([["k1", "v1"], [["k2"], ["v2"]]]))
   assert_get_accessor(["my_map", "k1"], "v1")
   assert_get_accessor(["my_map", ["k2"]], ["v2"])
+  assert isinstance(luna_eval(Program([AccessorSet(["my_unit"], LunaUnit(LunaMap([])))])), LunaUnit)
+  assert_get_accessor(["my_unit", "k1"], "v1")
+  assert_get_accessor(["my_unit", ["k2"]], ["v2"])
   with pytest.raises(Exception):
     luna_eval(Program([
       AccessorSet(["l"], ""),
@@ -57,10 +62,11 @@ def assert_set_accessor(path, new_value, expected):
     AccessorSet(["my_str"], "foo"),
     AccessorSet(["my_list"], [1, ["nested"]]),
     AccessorSet(["my_map"], LunaMap([["k1", "v1"], [["k2"], ["v2"]]])),
+    AccessorSet(["my_unit"], LunaUnit(LunaMap([["k1", "v1"], [["k2"], ["v2"]]]))),
     AccessorSet(path, new_value),
     AccessorGet(path if isinstance(path, str) else path[:1])
   ]))
-  assert result == expected
+  assert luna_equals(result, expected)
 
 def test_set_accessor():
   assert_set_accessor(["my_bool"], False, False)

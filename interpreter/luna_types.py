@@ -11,7 +11,11 @@ class Expression:
 class LvMap:
   pass
 
+@dataclass
+class LvUnit:
+  pass
+
 type LvNum = int | float
 type LvPrimitive = str | bool | LvNum
-type Lv = LvPrimitive | list[Lv] | LvMap | LunaVoid
+type Lv = LvPrimitive | list[Lv] | LvMap | LunaVoid | LvUnit
 type EvalExpr = Lv | Expression | list[EvalExpr]

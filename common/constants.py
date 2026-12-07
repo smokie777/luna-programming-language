@@ -17,7 +17,8 @@ class ReservedKeywords(StrEnum):
   SWITCH = "switch"
   IF = "if"
   ELSE = "else"
-  MAP = "map"  
+  MAP = "map"
+  UNIT = "unit"
 RESERVED_KEYWORDS_SET = frozenset(e.value for e in ReservedKeywords)
 
 # these keywords describe built-in function names, and can be used as variable names,

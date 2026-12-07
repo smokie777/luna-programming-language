@@ -1,6 +1,6 @@
 # typeutils.py
 
-from .luna_types import Lv, LvNum
+from .luna_types import Lv, LvNum, LunaVoid
 from .utils import luna_throw
 import re
 
@@ -19,6 +19,8 @@ def luna_to_boolean(v:Lv) -> bool:
       return v != 0
     case list():
       return len(v) != 0 
+    case LunaVoid():
+      luna_throw(f'can\'t convert to boolean: {v}')
     case _:
       # anything else that exists that is not falsey is truthy
       return True

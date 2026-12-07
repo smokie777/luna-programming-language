@@ -1,1 +1,21 @@
-print(luna\freqmap([1,1,2]))
+-> u unit`
+  'foo':1,
+
+  'add_foo':f(val){
+    => foo foo+val
+  },
+  'print_foo':f(){print('print_foo=' + foo)}
+`
+
+# print(u\foo)
+# print(u\add_foo)
+# u\add_foo(3)
+# print(u\foo)
+# u\print_foo()
+# -> u\bar 'barz'
+# print(u\bar)
+
+loop(false, item, idx){
+  print('asdf')
+}
+# prints 'a0b1c2'

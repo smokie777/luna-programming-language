@@ -94,7 +94,7 @@ def builtin_contains(eval_fn, env, args):
   match collection:
     case list():
       v = eval_fn(args[1], env)
-      for _, item in enumerate(collection):
+      for item in collection:
         if luna_equals(item, v):
           return True
       return False

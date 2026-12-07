@@ -35,29 +35,31 @@ LOWEST PRECEDENCE
 Reserved keywords:
 
 ```
-true               boolean true
-false              boolean false
-->, =>             local/global variable assignment
-<>                 freeze
-if, else           if/else statement
-loop               loop definition
-continue           loop continue
-break              loop break
-function           function definition
-return             function return
-switch             switch definition
-map                map definition (key-value pair collection)
+true                boolean true
+false               boolean false
+void                an object that indicates nothingness
+->, =>              local/global variable assignment
+<>                  freeze
+if, else            if/else statement
+loop                loop definition
+continue            loop continue
+break               loop break
+function, f         function definition
+return              function return
+switch              switch definition
+map                 map definition (key-value pair collection)
+unit                unit definition (class/struct)
 ```
 
 Commonly used syntax:
 
 ```
-{}                 program definition
-()                 grouping or invocation
-[]                 list definition
-``                 switch/map body definition
-\n                 a newline indicates the end of a complete expression.
-                   newlines in an incomplete expression are ignored.
+{}                  program definition
+()                  grouping or invocation
+[]                  list definition
+``                  key-value pair body definition
+\n                  a newline indicates the end of a complete expression.
+                    newlines in an incomplete expression are ignored.
 ```
 
 # HIERARCHICAL TYPES
@@ -74,6 +76,7 @@ Variables of these types can be created as follows:
 ```
 true     # boolean true
 false    # boolean false
+void     # nothingness
 123      # a number
 'abc'    # a string
 "abc"    # a string
@@ -82,22 +85,11 @@ false    # boolean false
 
 There is one falsey value for each type: `[]`, `""`, `0`, `false`.
 
-There is also a `void` object to represent nothingness. `void` does not interact with any other language elements, other than `void = void` is `true`.
-
-# MAPS
-
-A Map, or a mapping of keys to values, is implemented as an associative array where each element is a list of size 2. The first item in each element is the key, and the second is the value. While duplicate keys are not allowed, the associative array implementation allows keys and values to be any expression - not just hashable ones! However, the downside to this flexible design is that many classical dictionary operations become O(n) instead of O(1). A Map can be written as follows:
-
-```
-map`
-  key1: value1,
-  key2: value2,
-`
-```
+Note: `void` does not interact with any other language elements, other than `void = void` is `true`. `void` is neither truthy nor falsey - it's nothing at all!
 
 # POLYMORPHISM
 
-Cross-type operations are allowed whenever it is intuitive and clear to do so, and will respect the type hierarchy. Each operation is responsible for determining which cross-type interactions are allowed, and when type coercion is appropriate.
+Cross-type operations are allowed whenever intuitive and clear, and will respect the type hierarchy. Each operation is responsible for determining which cross-type interactions are allowed, and when type coercion is appropriate.
 
 Operations evaluate from left-to-right, are left-associative, and short-circuit whenever possible.
 
@@ -105,11 +97,11 @@ Operations are designed with reversability in mind. For example, Plus can be rev
 
 While exotic cross-type operations are not the main focus of the language, some unconventional ones are allowed:
 
-Addition/Subtraction of strings and lists is concatenation and inverse concatenation (removing a matching sequence from the end):
+Addition/Subtraction of strings and lists is concatenation and inverse concatenation (removing a matching sequence from the end):  
 `true + 1 + 1 + 'ue' = '3ue'`  
 `true - 'ue' = 'tr'`
 
-Multiplication/Division of strings and lists is sequence repetition:
+Multiplication/Division of strings and lists is sequence repetition:  
 `'ab' * 2 = 'abab'`  
 `'abab' / 2 = 'ab'`  
 `'abab' / 'ab = 2`  
@@ -120,102 +112,19 @@ Multiplying and dividing strings and lists by negative numbers creates their 'in
 `'baba' / -2 = 'ab'`  
 `'baba' / 'ab' = -2`
 
-# COMPOSABLE PROGRAMS
-
-The fundamental representation of a sequence of Expressions is a Program, represented by a sequence of expressions inside curly braces `{}` separated by newlines `\n`. A Program will evaluate to the last expression in the sequence, unless the Program is a Function Body and `return` is used. A `.luna` file in its entirety is a Program, even if `{}` are not explicitly written. Examples of Programs:
-
-```
-# A .luna file in its entirety is a Program.
-1
-2
-3
-```
-
-```
-# Programs can be evaluated and assigned to variables.
--> x {
-  1
-  2
-  3
-}
-print(x) # prints 3
-```
-
-```
-# a Function body is a Program. Function bodies will not be evaluated until invoked.
-function(){
-  1
-  2
-  3
-}
-```
-
-One eventual goal is to implement composable Programs - for example, combining two Programs by concatenating their lists of expressions.
-
-# FROZEN EXPRESSIONS
-
-`<>` can be written before an expression to Freeze it. A Frozen expression will not be evaluated until invoked using `()`. Frozen expressions can be freely assigned to other variables. Variable references will be set at frozen expression invocation, rather than at creation.
-
-Every Expression can be frozen! This should (hopefully) allow for some creative program designs.
-
-At the AST level, Freezing an expression means wrapping it in a Frozen node. When the Interpreter evaluates a Frozen expression, it will strip away the Frozen node and return the un-evaluated node inside.
-
-Certain constructs that do not evaluate by default do not need to be explicitly frozen, such as Function Bodies.
-
-```
--> a print(1)
--> b <>Print(2)
--> c print(3)
-# prints 1, 3
-```
-
-# INVOCATIONS
-
-Invocations, indicated with `()`, serve two purposes:
-
-1. Invoke Functions and other invokables, causing them to evaluate, with or without arguments.
-2. Evaluate any Frozen expression
-
-```
--> a print(1)
--> b <>Print(2)
--> c print(3)
-b()
-# prints 1, 3, 2
-```
-
-Invoking a non-invokable, non-frozen expression is allowed - the expression will simply be evaluated normally.
-
-# FUNCTIONS, SCOPES
-
-Functions are defined using the `function` keyword, a comma-separated sequence of params, and a Program.
-
-`function(params)Program`
-
-Each Function invocation creates a new scope, which holds local variable definitions and other scope-related information. 
-
-```
--> my_func function(a, b){
-  a + b
-}
-print(my_func(1, 2)) # prints 3
-```
-
-The `return` keyword is used to return from a function invocation, with or without a return expression. If `return` is not provided, the evaluation of the last expression in the function body will be returned.
-
 # VARIABLES, ACCESSORS
 
 A variable can be set using `->` or `=>`.
 
-- Variable setting using `->` will only set the variable inside the current scope.
-- Variable setting using `=>` will search the current scope and all parent scopes for the variable, and set the first matching variable it finds. If no matching variables were found, it will set the variable at the top-most scope.
-- Variable getting will search in the current scope first, then in parent scopes.
+- Local variable set `->` only sets the variable inside the current scope.
+- Global variable set `=>` searches the current scope and all parent scopes for the variable, and sets the first that it finds. If no matches were found, it sets the variable at the top-most scope.
+- Variable access will search in the current scope first, then in parent scopes.
 - A variable name must start with a letter or underscore, and only contain letters, numbers, and underscores.
 
 ```
 -> var_1 1
 -> var_2 2
--> update_vars function(){
+-> update_vars f(){
   -> var_1 99
   => var_2 99
 }
@@ -224,24 +133,9 @@ print(var_1) # 1
 print(var_2) # 99
 ```
 
-- Backslash `\`, the accessor operator, can be used to access and update nested variables in lists, maps, or other data structures.
-
-```
--> my_list [1,2,3]
--> my_map map`'key':'value'`
--> my_nested_list [1,[2,[3]]]
-print(my_list\(1)) # 2
-print(my_map\key) # 'value'
-print(my_nested_list\(1)\(1)\(0)) # 3
-
--> my_map_with_non_hashable_key map``
--> my_map_with_non_hashable_key\(my_nested_list) 'foo'
-print(my_map_with_non_hashable_key\([1,[2,[3]]])) # 'foo'
-```
-
 # CONDITIONALS: IF-THEN-ELSE, TERNARY
 
-An If-Then-Else construct can be created using the `if` and `else` keywords:
+An If-Then-Else construct can be created using the `if` and `else` keywords. The `else` block is optional.
 
 `if(condition)Program else Program`
 
@@ -261,25 +155,16 @@ if (1+1=3) {
 }
 ```
 
-An If-Then-Else can also be constructed using ternary operators `>>` and `!>`. The expression after `>>` is the true branch, and the expression after `!>` is the false branch. These ternary operators are not usable as standalones - they can only be used in a ternary expression.
-
-Examples:
+If-Then-Else can also be constructed using ternary operators `>>` and `!>`. The expression after `>>` is the true branch, and the expression after `!>` is the false branch. Ternary operators are not usable as standalones - they can only be used in a ternary expression.
 
 ```
--> x 3 = 3 >> "equal" !> "not equal"
-print(x) # "equal"
-```
-
-```
--> x 3 = 4 >>
-  "equal" !>
-  "not equal"
-print(x) # "not equal"
+print(3 = 3 >> "equal" !> "not equal") # "equal"
+print(3 = 4 >> "equal" !> "not equal") # "not equal"
 ```
 
 # CONDITIONALS: SWITCH
 
-A Switch can be written using the `switch` keyword, and backticks to define the switch body:
+A Switch can be written using the `switch` keyword, and backticks to define the switch body.
 
 ```
 switch(condition)`
@@ -315,6 +200,64 @@ print(result) # 'default_value'
   6: 'six'
 `
 print(result) # false
+```
+
+# MAPS
+
+A Map is a mapping of keys to values. Both hashable and unhashable values can be used as keys and values!
+
+```
+map`
+  key1: value1,
+  key2: value2,
+`
+```
+
+Backslash `\`, the accessor operator, can be used to access and update nested variables in maps (and also other data structures like lists as well). Accessor terms enclosed in parentheses `()` will be evaluated as an expression. Accessor terms not enclosed in `()` will be treated as a string identifier names.
+
+```
+-> my_map map`'key':'value'`
+-> my_list [1,2,3]
+-> my_nested_list [1,[2,[3]]]
+print(my_map\key) # 'value'
+print(my_list\(1)) # 2
+print(my_nested_list\(1)\(1)\(0)) # 3
+
+-> my_map_with_non_hashable_key map``
+-> my_map_with_non_hashable_key\(my_nested_list) 'my_value'
+print(my_map_with_non_hashable_key\([1,[2,[3]]])) # 'my_value'
+```
+
+Note: map lookup for unhashable keys is O(n) as those are implemented as an associative array of pairs, but map lookup for hashable keys is O(1) as those are implemented as a python dict.
+
+# PROGRAMS
+
+The fundamental representation of a sequence of Expressions is a Program, represented by a sequence of expressions inside curly braces `{}` separated by newlines `\n`. A Program will evaluate to the last expression in the sequence, unless the Program is a Function Body and `return` is used. A `.luna` file in its entirety is a Program, even if `{}` are not explicitly written. Examples of Programs:
+
+```
+# A .luna file in its entirety is a Program.
+1
+2
+3
+```
+
+```
+# Programs can be evaluated and assigned to variables.
+-> x {
+  1
+  2
+  3
+}
+print(x) # prints 3
+```
+
+```
+# Function body is a Program. Function bodies will not be evaluated until invoked.
+f(){
+  1
+  2
+  3
+}
 ```
 
 # LOOPS
@@ -365,11 +308,107 @@ loop('abc', item, idx){
 # prints 'a0'
 ```
 
+```
+loop('abc', item, idx){
+  print(item + idx)
+  continue
+  print('not reached')
+}
+# prints 'a0' 'b1' 'c2'
+```
+
 A few noteworthy function-loop interactions:
 
 - `return` from a loop inside a function will immediately return from that function.
 - `break` or `continue` inside a function but not inside a loop is invalid
 - `break`, `continue`, or `return` from not inside a loop or function is invalid
+
+# FUNCTIONS, SCOPES
+
+Functions are defined using the `function` keyword, a comma-separated sequence of params, and a Program.
+
+`function(params)Program`
+
+Each Function invocation creates a new scope, which holds local variable definitions and other scope-related information. 
+
+```
+-> my_func function(a, b){
+  a + b
+}
+print(my_func(1, 2)) # prints 3
+```
+
+The `return` keyword is used to return from a function invocation, with or without a return expression. If `return` is not provided, the evaluation of the last expression in the function body will be returned.
+
+# INVOCATIONS
+
+Invocations, indicated with `()`, serve two purposes:
+
+1. Invoke Functions and other invokables, causing them to evaluate, with or without arguments.
+2. Evaluate any Frozen expression
+
+```
+-> a print(1)
+-> b <>Print(2)
+-> c print(3)
+b()
+# prints 1, 3, 2
+```
+
+Invoking a non-invokable, non-frozen expression is allowed - the expression will simply be evaluated normally.
+
+
+One eventual goal is to implement composable Programs - for example, combining two Programs by concatenating their lists of expressions.
+
+
+# UNITS
+
+A Unit, Luna's equivalent of a "class" or "struct", is a self-contained key-value pair collection where each Unit function has its scope bound to that of the Unit itself.
+
+```
+unit`
+  property1: value1,
+  function1: value2,
+`
+```
+
+Accessing properties (and functions) of a Unit is the same as accessing properties on a Map. 
+
+```
+-> my_unit unit`
+  'foo':1,
+  'add_foo':f(val){
+    => foo foo+val
+  }
+`
+print(u\foo) # 1
+u\add_foo(3)
+print(u\foo) # 4
+u\bar = 'bar'
+print(u\bar) # 'bar'
+```
+
+Note that the function `add_foo` is bound to the Unit, so it has access to the variable `foo`. At the interpreter level, this binding creates a new binding scope in between the function scope and the scope in which the function was invoked. Only functions defined at Unit definition will be bound - functions added into the Unit later will have no binding.
+
+Eventually, more advanced Unit functionality will be added, like triggering effects when a Unit property changes.
+
+# FROZEN EXPRESSIONS
+
+`<>` can be written before an expression to Freeze it. A Frozen expression will not be evaluated until invoked using `()`. Frozen expressions can be freely assigned to other variables. Variable references will be set at frozen expression invocation, rather than at creation.
+
+Every Expression can be frozen! This should (hopefully) allow for some creative program designs.
+
+At the AST level, Freezing an expression means wrapping it in a Frozen node. When the Interpreter evaluates a Frozen expression, it will strip away the Frozen node and return the un-evaluated node inside.
+
+Certain constructs that do not evaluate by default do not need to be explicitly frozen, such as Function Bodies.
+
+```
+-> a print(1)
+-> b <>print(2)
+-> c print(3)
+b()
+# prints 1, 3, 2
+```
 
 # BUILT-IN FUNCTIONS
 
@@ -429,10 +468,10 @@ pairs(map) -> list[list]            a list of all key-value pairs [k, v]
 delete(map, k) -> boolean           delete a key, returning whether a deletion occurred
 
 # String built-ins:
-getindexof(str, item) -> number     get item index from string by substring match 1st index
+getindexof(str, substr) -> number   starting index of substring match
 contains(str, substr) -> boolean    whether substring exists in string
 slice(str, idx1, idx2) -> str       slice string by range [idx1, idx2)
-replace(list, i1, i2) -> str        replace all occurrences of i1 with i2
+replace(str, i1, i2) -> str         replace all occurrences of i1 with i2
 trim(str) -> str                    trim leading/trailing whitespace
 trimleft(str) -> str                trim leading whitespace
 trimright(str) -> str               trim trailing whitespace
@@ -447,23 +486,19 @@ round(number, digits) -> number     round a number to digits decimals
 
 # LUNA STANDARD LIBRARY
 
-The Luna Standard Library refers to a collection of language features, such as helper functions, that are stored in the "luna" map on the global scope. They can be accessed in any luna file by writing `luna\fn_name`. A warning will be printed if the user tries to modify the contents of this "luna" map.
+The Luna Standard Library refers to a collection of language features, such as helper functions, stored in the "luna" map on the global scope. They can be accessed with `luna\fn_name`. A warning will be printed if the user tries to modify the contents of this "luna" map.
 
 A list of all built-in functions:
 
 ```
-freqmap(list) -> map             turn a list into a frequency map
+freqmap(list) -> map                turn a list into a frequency map
 ```
 
 # INTERPRETER
 
-Luna's interpreter is a recursive tree-walking interpreter that evaluates Expressions into Runtime Values.
+Luna's interpreter is a recursive tree-walking interpreter that evaluates expressions into runtime values.
 
-An Expression can be a Python int/bool/str/list, or an Expression class.
-
-A Runtime Value is simply the output of the Python code that the interpreter is written in. For example, a Runtime Value may be a Python string "foo".
-
-Example of Python Interpreter code which produces and executes a recursive Factorial function with `n=4` that will yield `24`:
+Example of Python Interpreter code which produces and executes a recursive Factorial function with `n=4` to yield `24`:
 
 ```
 fact = Function(
@@ -484,16 +519,15 @@ p = Program([
   Invoke(AccessorGet("fact"), [4])
 ])
 luna_eval(p) == 24 # True
-
 ```
 
 The actual Luna code to generate this interpreter code could be:
 
 ```
--> fact function(n){
-  n <= 2
-    >> n
-    !> n * fact(n - 1)
+-> fact f(n){
+  n <= 2 >>
+  n !>
+  n * fact(n - 1)
 }
 fact(4)
 ```
@@ -502,9 +536,9 @@ fact(4)
 
 Luna's Parser is a recursive descent parser that takes a list of tokens and converts it into an AST of Expression nodes. The operator precedence section earlier is fully implemented here.
 
-# TOKENIZER
+# TOKENIZER, LEXER
 
-Luna's Tokenizer is implemented as a finite state machine. It iterates through all charaters in a `.luna` file and breaks them down into a 1D array of Tokens, which can then be fed to the parser.
+Luna's Tokenizer is implemented as a finite state machine. It iterates through all charaters in a `.luna` file and breaks them down into a 1D array of tokens. A second lexing pass is then done to combine multi-character tokens into singular tokens, and then the result is sent to the parser.
 
 Examples of Tokens include:
 
@@ -514,15 +548,15 @@ Examples of Tokens include:
 
 This project requires Python 3.13.
 
-Note: the language is still in development and many key features are missing, I don't recommend using the language seriously for now.
+Note: the language is still in development and many key features are missing, so I wouldn't recommend using it seriously for now. However, it will work if you wish to install it, and you will be able to write some basic `.luna` files!
 
-All bootstrapping commands should be run from the root directory:
+All bootstrapping commands below should be run from the root directory.
 
 To install dependencies:
 
 `python -m pip install -e .`
 
-To install dependencies including pytest:
+To install all dependencies including dev dependencies like pytest:
 
 `python -m pip install -e ".[test]"`
 
@@ -536,8 +570,8 @@ Run your first .luna file!
 
 To install the Luna VSCode Extension and get syntax highlighting:
 
-1. Copy the `luna_vscode_extension` folder to `.vscode\extensions` (in wherever you have VSCode installed)
-2. Find the extension in VSCode and install it, then refresh the window
+1. Copy the `luna_vscode_extension` folder to `.vscode\extensions` (wherever you have VSCode installed)
+2. Find the extension in VSCode and install it, then reload the window
 
 To install the Luna file icon, follow the instructions in `installer/installer.txt`
 
@@ -551,4 +585,4 @@ All testing commands should be run from the root directory:
 
 `python -m pytest parser/tests/test_parse.py` to run one specific test file
 
-`python -m pytest parser/test_parse.py::test_method_name` to run one specific test method
+`python -m pytest parser/tests/test_parse.py::test_parse_or` to run one specific test method
