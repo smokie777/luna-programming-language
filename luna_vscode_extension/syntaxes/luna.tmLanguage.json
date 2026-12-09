@@ -41,6 +41,10 @@
       "match": "\\bmap\\b"
     },
     {
+      "name": "storage.type.unit.luna",
+      "match": "\\bunit\\b"
+    },
+    {
       "name": "keyword.operator.assignment.luna",
       "match": "- *>|= *>"
     },
@@ -73,7 +77,7 @@
     },
     {
       "name": "support.function.generic.luna",
-      "match": "\\b(print|test|boolean|string|number|list|isboolean|isstring|isnumber|islist|size|getindexof|contains|slice|replace|error|httpget|httppost)\\b(?= *\\()"
+      "match": "\\b(print|type|test|boolean|string|number|list|isboolean|isstring|isnumber|islist|size|getindexof|contains|slice|replace|error|httpget|httppost)\\b(?= *\\()"
     },
     {
       "name": "support.function.list.luna",
