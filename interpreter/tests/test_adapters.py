@@ -2,7 +2,7 @@
 
 import pytest
 from ..LunaMap import LunaMap
-from ..luna_void import luna_void
+from ..LunaVoid import luna_void
 from ..equals import luna_equals
 from ..adapters import python_to_luna_value, luna_to_json_value
 

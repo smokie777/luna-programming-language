@@ -10,3 +10,4 @@ TODO:
 - help method?
 - better error handling - implement stack trace, etc.
 - handle parse comma after last item in comma-separated seq
+- add names and inheritance to units

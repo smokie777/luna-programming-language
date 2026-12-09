@@ -1,9 +1,10 @@
 # luna_void.py
 
 from pydantic.dataclasses import dataclass
+from .luna_types import LvVoid
 
 @dataclass
-class LunaVoid():
+class LunaVoid(LvVoid):
   def __init__(self):
     pass
   

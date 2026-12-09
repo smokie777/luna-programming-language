@@ -5,14 +5,13 @@ from .typeutils import *
 from .utils import luna_throw, luna_inverse
 from .Env import Env
 from .create_default_env import create_default_env
-from .luna_types import EvalExpr, LvMap
+from .luna_types import EvalExpr, LvMap, LvVoid, LvUnit, LvType
 from .equals import luna_equals
 from common.mappings import equality_op_to_eval_fn, addition_op_to_eval_fn, multiplication_op_to_eval_fn
 from .accessors import luna_accessor_get, luna_accessor_set
 from .LunaMap import LunaMap
 from .LunaUnit import LunaUnit
 from .arithmetic import luna_power
-from .luna_void import LunaVoid
 
 # Evaluates an expression recursively.
 # Each function call creates a new scope.
@@ -23,7 +22,7 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
     luna_throw(f'Recursion depth of 50 exceeded!')
 
   match expr:
-    case bool() | str() | int() | float() | list() | LvMap() | LunaVoid() | LunaUnit() | Function() | BuiltinFunction():
+    case bool() | str() | int() | float() | list() | LvMap() | LvVoid() | LvUnit() | Function() | BuiltinFunction() | LvType():
       # BASE CASE:
       # - value types are already fully evaluated.
       # - function types are to be evaluated through Invoke().
@@ -143,9 +142,9 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
     case Inverse(e):
       return luna_inverse(luna_eval(e, env))
     case All(items):
-      return all((luna_to_boolean(luna_eval(i, env)) for i in items))
+      return all(luna_to_boolean(luna_eval(i, env)) for i in items)
     case Some(items):
-      return any((luna_to_boolean(luna_eval(i, env)) for i in items))
+      return any(luna_to_boolean(luna_eval(i, env)) for i in items)
     case EqualityChain(items, operators):
       prev = None
       curr = luna_eval(items[0], env)

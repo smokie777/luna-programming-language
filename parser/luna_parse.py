@@ -1,7 +1,7 @@
 # luna_parse.py
 
 from interpreter.expressions import *
-from interpreter.luna_void import luna_void
+from interpreter.LunaVoid import luna_void
 from tokenizer.Token import TokenType, Token
 from .utils import luna_throw
 from common.mappings import tt_to_equality_op, tt_to_addition_op, tt_to_multiplication_op

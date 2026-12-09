@@ -1,9 +1,9 @@
 # value_adapters.py
 
-from .luna_void import luna_void, LunaVoid
+from .LunaVoid import luna_void
 from .LunaMap import LunaMap
 from .utils import luna_throw
-from .luna_types import Lv
+from .luna_types import Lv, LvVoid
 from collections.abc import Mapping
 
 # converts a python value into a luna value
@@ -28,7 +28,7 @@ def luna_to_json_value(value:Lv):
   match value:
     case str() | bool() | int() | float():
       return value
-    case LunaVoid():
+    case LvVoid():
       return None
     case list():
       return [luna_to_json_value(i) for i in value]

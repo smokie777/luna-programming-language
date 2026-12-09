@@ -1,6 +1,6 @@
 # builtins_generic.py
 
-from ..luna_types import LvMap
+from ..luna_types import LvMap, LvType, LvTypes, LvUnit, LvVoid
 from ..typeutils import luna_to_boolean, luna_to_string, luna_to_number, luna_to_list
 from ..utils import mutate_exact_num_args, luna_throw, clamp
 from ..eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw
@@ -8,7 +8,7 @@ from ..equals import luna_equals
 from common.error_handling import LunaRuntimeError, LunaTestError
 from ..LunaMap import LunaMap
 from ..adapters import python_to_luna_value, luna_to_json_value
-from ..expressions import BuiltinFunction
+from ..expressions import Function, BuiltinFunction
 import requests
 
 def builtin_print(eval_fn, env, args):
@@ -19,6 +19,33 @@ def builtin_print(eval_fn, env, args):
   else:
     print(print_result)
   return True
+
+def builtin_type(eval_fn, env, args) -> LvType:
+  mutate_exact_num_args(args, 1, "type")
+  item = eval_fn(args[0], env)
+  t = LvTypes.UNKNOWN
+  match item:
+    case LvType():
+      t = LvTypes.TYPE
+    case str():
+      t = LvTypes.STRING
+    case bool():
+      t = LvTypes.BOOLEAN
+    case int() | float():
+      t = LvTypes.NUMBER
+    case list():
+      t = LvTypes.LIST
+    case LunaMap():
+      t = LvTypes.MAP
+    case LvUnit():
+      t = LvTypes.UNIT
+    case LvVoid():
+      t = LvTypes.VOID
+    case Function():
+      t = LvTypes.FUNCTION
+    case BuiltinFunction():
+      t = LvTypes.BUILTINFUNCTION
+  return LvType(set([t]))
 
 def builtin_to_boolean(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "boolean")
@@ -182,6 +209,7 @@ def builtin_httppost(eval_fn, env, args):
 
 builtins_generic = [
   ("print", BuiltinFunction(builtin_print)),
+  ("type", BuiltinFunction(builtin_type)),
   ("test", BuiltinFunction(builtin_test)),
   ("boolean", BuiltinFunction(builtin_to_boolean)),
   ("string", BuiltinFunction(builtin_to_string)),

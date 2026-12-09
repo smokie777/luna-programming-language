@@ -14,8 +14,8 @@
 # u\print_foo()
 # -> u\bar 'barz'
 # print(u\bar)
+# loop(['a', true, false, 3, 3.3, [], map``, unit``, f(){}, luna\freqmap, slice, loop(3){}], item){
+#   print(type(item))
+# }
 
-loop(false, item, idx){
-  print('asdf')
-}
-# prints 'a0b1c2'
+print((type('a') = type('b')) = true)
