@@ -570,8 +570,8 @@ Run your first .luna file!
 
 To install the Luna VSCode Extension and get syntax highlighting:
 
-1. Copy the `luna_vscode_extension` folder to `.vscode\extensions` (wherever you have VSCode installed)
-2. Find the extension in VSCode and install it, then reload the window
+1. Copy the `local.luna-language-0.0.1` folder to `.vscode\extensions` (wherever you have VSCode installed)
+2. Find the extension in VSCode and install it, then reload the window.
 
 To install the Luna file icon, follow the instructions in `installer/installer.txt`
 
