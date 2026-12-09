@@ -7,7 +7,7 @@ from .Env import Env
 from .create_default_env import create_default_env
 from .interpreter_types import EvalExpr, LvMap, LvVoid, LvUnit
 from .equals import luna_equals
-from common.mappings import equality_op_to_eval_fn, addition_op_to_eval_fn, multiplication_op_to_eval_fn
+from common.mappings import EQUALITY_OP_TO_EVAL_FN, ADDITION_OP_TO_EVAL_FN, MULTIPLICATION_OP_TO_EVAL_FN
 from .accessors import luna_accessor_get, luna_accessor_set
 from .LunaMap import LunaMap
 from .LunaUnit import LunaUnit
@@ -151,19 +151,19 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
       for idx, op in enumerate(operators):
         prev = curr
         curr = luna_eval(items[idx + 1], env)
-        result = equality_op_to_eval_fn[op](prev, curr)
+        result = EQUALITY_OP_TO_EVAL_FN[op](prev, curr)
         if not result:
           return False
       return True
     case AdditionChain(items, operators):
       acc = luna_eval(items[0], env)
       for idx, op in enumerate(operators):
-        acc = addition_op_to_eval_fn[op](acc, luna_eval(items[idx + 1], env))
+        acc = ADDITION_OP_TO_EVAL_FN[op](acc, luna_eval(items[idx + 1], env))
       return acc
     case MultiplicationChain(items, operators):
       acc = luna_eval(items[0], env)
       for idx, op in enumerate(operators):
-        acc = multiplication_op_to_eval_fn[op](acc, luna_eval(items[idx + 1], env))
+        acc = MULTIPLICATION_OP_TO_EVAL_FN[op](acc, luna_eval(items[idx + 1], env))
       return acc
     case Exponent(items):
       acc = None

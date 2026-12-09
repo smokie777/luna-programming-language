@@ -2,9 +2,9 @@
 
 from interpreter.expressions import *
 from interpreter.LunaVoid import luna_void
-from tokenizer.Token import TokenType, Token
+from tokenizer.Token import *
 from .utils import luna_throw
-from common.mappings import tt_to_equality_op, tt_to_addition_op, tt_to_multiplication_op
+from common.mappings import TOKEN_TO_EQUALITY_OP, TOKEN_TO_ADDITION_OP, TOKEN_TO_MULTIPLICATION_OP
 from common.constants import ReservedKeywords, RESERVED_KEYWORDS_SET, BUILTIN_KEYWORDS_SET
 
 # A recursive descent parser which takes a 1-D list of tokens and returns an AST of Expressions.
@@ -13,24 +13,21 @@ from common.constants import ReservedKeywords, RESERVED_KEYWORDS_SET, BUILTIN_KE
 # 2. a parse_ method should only consume tokens that belong to it.
 # 3. multi-line exprs are only allowed if the non-terminal lines are incomplete expressions.
 #    in other words, \n following a valid expr on the same line should not change the expr's meaning.
-def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expression:
+def luna_parse(
+  tokens: list[Token],
+  should_suppress_warnings: bool=False
+) -> EvalExpr:
   if len(tokens) == 0:
     return Program([])
 
   idx = 0
 
-  # check if the current token is a given token(s)
-  def check(token_type:str|list) -> bool:
-    if idx >= len(tokens): # detect EOF
-      return False
-    if isinstance(token_type, str):
-      return tokens[idx].type == token_type
-    if isinstance(token_type, list):
-      return tokens[idx].type in token_type
-    luna_throw(f'Check input must be str or list. Got: {token_type}')
+  # Check whether the current token belongs to the given class.
+  def check(token_class: type[Token]) -> bool:
+    return idx < len(tokens) and isinstance(tokens[idx], token_class)
 
   # get the current token
-  def current():
+  def current() -> Token:
     if idx >= len(tokens):
       luna_throw(f'Unexpected end of file')
     return tokens[idx]
@@ -45,7 +42,7 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
   # consume all newlines starting at the current token
   def consume_newlines():
     nonlocal idx
-    while check(TokenType.NEWLINE):
+    while check(TokenNewline):
       consume()
 
   # consume the current token, and all newlines after it
@@ -54,7 +51,7 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
     consume_newlines()
 
   # parse_file is the entry point into the parsing of a file.
-  def parse_file():
+  def parse_file() -> Program:
     nonlocal idx
     nodes = []
     while True:
@@ -62,7 +59,7 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
       if idx >= len(tokens): # check for EOF
         break
       nodes.append(parse_expr())
-      if check(TokenType.NEWLINE):
+      if check(TokenNewline):
         continue
       luna_throw(f'Unexpected token at end of expression in File: {current()}')
     return Program(nodes)
@@ -76,11 +73,11 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
     left = parse_or()
     mid = None
     right = None
-    if check(TokenType.TERNARY_IF):
+    if check(TokenTernaryIf):
       consume_current_and_newlines()
       mid = parse_or()
       consume_newlines()
-      if check(TokenType.TERNARY_ELSE):
+      if check(TokenTernaryElse):
         consume_current_and_newlines()
         right = parse_or()
     if mid is not None and right is not None:
@@ -89,45 +86,65 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
       return left
     luna_throw(f'Incomplete ternary - both a truthy case >> and a falsey case !> must be provided')
 
-  def _parse_single_op_chain(next_parse_fn, op_token_type, ast_node_constructor):
+  def _parse_single_op_chain(
+    next_parse_fn: Callable,
+    op_token_class: type[Token],
+    ast_node_constructor: type[Some | All | Exponent]
+  ):
     nonlocal idx
     nodes = [next_parse_fn()]
-    while check(op_token_type):
+    while check(op_token_class):
       consume_current_and_newlines()
       nodes.append(next_parse_fn())
     return nodes[0] if len(nodes) == 1 else ast_node_constructor(nodes)
 
-  def _parse_multi_op_chain(next_parse_fn, op_token_type_map, ast_node_constructor):
+  def _parse_multi_op_chain(
+    next_parse_fn: Callable,
+    op_token_type_map: dict,
+    ast_node_constructor: type[EqualityChain | AdditionChain | MultiplicationChain]
+  ):
     nonlocal idx
     items = [next_parse_fn()]
     operators = []
-    while check(list(op_token_type_map.keys())):
-      operators.append(op_token_type_map[current().type])
+    while idx < len(tokens) and type(tokens[idx]) in op_token_type_map:
+      operators.append(op_token_type_map[type(tokens[idx])])
       consume_current_and_newlines()
       items.append(next_parse_fn())
     return items[0] if len(items) == 1 else ast_node_constructor(items, operators)
 
   def parse_or():
-    return _parse_single_op_chain(parse_and, TokenType.OR, Some)
+    return _parse_single_op_chain(parse_and, TokenOr, Some)
   
   def parse_and():
-    return _parse_single_op_chain(parse_equality, TokenType.AND, All)
+    return _parse_single_op_chain(parse_equality, TokenAnd, All)
   
   def parse_equality():
-    return _parse_multi_op_chain(parse_addition, tt_to_equality_op, EqualityChain)
+    return _parse_multi_op_chain(
+      parse_addition,
+      TOKEN_TO_EQUALITY_OP,
+      EqualityChain
+    )
 
   def parse_addition():
-    return _parse_multi_op_chain(parse_multiplication, tt_to_addition_op, AdditionChain)
+    return _parse_multi_op_chain(
+      parse_multiplication,
+      TOKEN_TO_ADDITION_OP,
+      AdditionChain
+    )
 
   def parse_multiplication():
-    return _parse_multi_op_chain(parse_exponent, tt_to_multiplication_op, MultiplicationChain)
+    return _parse_multi_op_chain(
+      parse_exponent,
+      TOKEN_TO_MULTIPLICATION_OP,
+      MultiplicationChain
+    )
 
   def parse_exponent():
-    return _parse_single_op_chain(parse_inverse, TokenType.CARET, Exponent)
+    return _parse_single_op_chain(parse_inverse, TokenCaret, Exponent)
 
   def parse_inverse():
     nonlocal idx
-    if check(TokenType.MINUS):
+    if check(TokenMinus):
       consume()
       return Inverse(parse_inverse())
     return parse_invocation()
@@ -135,18 +152,18 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
   def parse_invocation():
     nonlocal idx
     term = parse_accessor_get()
-    while check(TokenType.PAREN_OPEN):
+    while check(TokenParenOpen):
       term = Invoke(term, parse_arguments("invoke"))
     return term
 
   def _parse_accessor_path_step():
     nonlocal idx
     node = None
-    if check(TokenType.PAREN_OPEN):
+    if check(TokenParenOpen):
       consume_current_and_newlines()
       node = parse_expr()
       consume_newlines()
-      if check(TokenType.PAREN_CLOSE):
+      if check(TokenParenClose):
         consume()
     else:
       node = parse_identifier()
@@ -156,10 +173,10 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
     nonlocal idx
     start_idx = idx
     nodes = [parse_value()]
-    if check(TokenType.ACCESS):
+    if check(TokenAccess):
       idx = start_idx
       nodes[0] = _parse_accessor_path_step()
-      while check(TokenType.ACCESS):
+      while check(TokenAccess):
         consume_current_and_newlines()
         nodes.append(_parse_accessor_path_step())
       return AccessorGet(nodes)
@@ -168,32 +185,32 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
   def parse_value():
     nonlocal idx
     t = current()
-    match t.type:
-      case TokenType.NUMBER | TokenType.STRING:
+    match t:
+      case TokenNumber() | TokenString():
         consume()
         return t.value
-      case TokenType.NAME:
+      case TokenName():
         return parse_name()
-      case TokenType.ACCESSORSET:
+      case TokenAccessorSet():
         return parse_accessor_set()
-      case TokenType.ACCESSORSET_GLOBAL:
+      case TokenAccessorSetGlobal():
         return parse_accessor_set(True)
-      case TokenType.FREEZE:
+      case TokenFreeze():
         consume()
         return Frozen(parse_expr())
-      case TokenType.BRACE_OPEN:
+      case TokenBraceOpen():
         return parse_program()
-      case TokenType.PAREN_OPEN:
+      case TokenParenOpen():
         # this paren block is for "grouping", as opposed to parens for params/args.
         consume_current_and_newlines()
         node = parse_expr()
         consume_newlines()
-        if check(TokenType.PAREN_CLOSE):
+        if check(TokenParenClose):
           consume()
           return node
         else:
           luna_throw(f'Found unclosed ")": {node}')
-      case TokenType.BRACKET_OPEN:
+      case TokenBracketOpen():
         return parse_list()
     luna_throw(f'Unexpected value token: {t}')  
 
@@ -218,7 +235,7 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
         return Break()
       case ReservedKeywords.RETURN:
         consume()
-        if current().type != TokenType.PAREN_OPEN:
+        if not isinstance(current(), TokenParenOpen):
           return Return(False)
         return Return(parse_arguments(t.value, [1])[0])
       case ReservedKeywords.MAP:
@@ -232,7 +249,7 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
         condition = parse_arguments(t.value, [1])[0]
         if_branch = parse_program()
         else_branch = None
-        if check(TokenType.NAME) and current().value == ReservedKeywords.ELSE:
+        if check(TokenName) and current().value == ReservedKeywords.ELSE:
           consume_current_and_newlines()
           else_branch = parse_program()
         return IfThenElse(condition, if_branch, else_branch)
@@ -264,37 +281,40 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
         return AccessorGet(parse_identifier())
 
   def parse_identifier():
-    if not check(TokenType.NAME):
-      luna_throw(f'Expected identifer. Got: {current()}')
-    ret = current().value
-    consume()
-    return ret
+    token = current()
+    if check(TokenName):
+      consume()
+      return token.value
+    luna_throw(f'Expected identifer. Got: {token}')
 
-  def parse_params(construct_name:str):
+  def parse_params(construct_name: str):
     nonlocal idx
-    if check(TokenType.PAREN_OPEN):
+    if check(TokenParenOpen):
       consume_current_and_newlines()
-      if check(TokenType.PAREN_CLOSE):
+      if check(TokenParenClose):
         consume()
         return []
     else:
       luna_throw(f'Params for "{construct_name}" must be enclosed in ().')
     params = [parse_identifier()]
     consume_newlines()
-    while check(TokenType.COMMA):
+    while check(TokenComma):
       consume_current_and_newlines()
       params.append(parse_identifier())
       consume_newlines()
-    if check(TokenType.PAREN_CLOSE):
+    if check(TokenParenClose):
       consume()
       return params
     luna_throw(f'Params for "{construct_name}" must be enclosed in ().')
 
-  def parse_arguments(construct_name:str, exact_num_args:list|None = None):
+  def parse_arguments(
+    construct_name: str,
+    exact_num_args: list|None = None
+  ):
     nonlocal idx
-    if check(TokenType.PAREN_OPEN):
+    if check(TokenParenOpen):
       consume_current_and_newlines()
-      if check(TokenType.PAREN_CLOSE):
+      if check(TokenParenClose):
         consume()
         if not exact_num_args:
           return []
@@ -303,11 +323,11 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
       luna_throw(f'Arguments for "{construct_name}" must be enclosed in ().')
     args = [parse_expr()]
     consume_newlines()
-    while check(TokenType.COMMA):
+    while check(TokenComma):
       consume_current_and_newlines()
       args.append(parse_expr())
       consume_newlines()
-    if check(TokenType.PAREN_CLOSE):
+    if check(TokenParenClose):
       consume()
       if exact_num_args is None or len(args) in exact_num_args:
         return args
@@ -316,9 +336,9 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
 
   def parse_map_body():
     nonlocal idx
-    if check(TokenType.BACKTICK):
+    if check(TokenBacktick):
       consume_current_and_newlines()
-      if check(TokenType.BACKTICK):
+      if check(TokenBacktick):
         consume()
         return []
     else:
@@ -327,14 +347,14 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
     while True:
       key = parse_expr()
       consume_newlines()
-      if check(TokenType.COLON):
+      if check(TokenColon):
         consume_current_and_newlines()
         aa.append([key, parse_expr()])
         consume_newlines()
-        if check(TokenType.COMMA):
+        if check(TokenComma):
           consume_current_and_newlines()
           continue
-        if check(TokenType.BACKTICK):
+        if check(TokenBacktick):
           consume()
           return aa
         luna_throw(f'Expected comma or backtick after map value. Got: {current()}')
@@ -342,9 +362,9 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
 
   def parse_switch_body():
     nonlocal idx
-    if check(TokenType.BACKTICK):
+    if check(TokenBacktick):
       consume_current_and_newlines()
-      if check(TokenType.BACKTICK):
+      if check(TokenBacktick):
         consume()
         return [], []
     else:
@@ -359,14 +379,14 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
         case = SwitchCatchAllCase()
       cases.append(case)
       consume_newlines()
-      if check(TokenType.COLON):
+      if check(TokenColon):
         consume_current_and_newlines()
         branches.append(parse_expr())
         consume_newlines()
-        if check(TokenType.COMMA):
+        if check(TokenComma):
           consume_current_and_newlines()
           continue
-        if check(TokenType.BACKTICK):
+        if check(TokenBacktick):
           consume()
           return cases, branches
         luna_throw(f'Expected comma or backtick after switch branch. Got: {current()}')
@@ -394,17 +414,17 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
       
   def parse_program():
     nonlocal idx
-    if check(TokenType.BRACE_OPEN):
+    if check(TokenBraceOpen):
       consume_current_and_newlines()
     else:
       luna_throw(f'Program must start with {"{"}. Got: {current()}')
     nodes = []
-    while not check(TokenType.BRACE_CLOSE):
-      if check(TokenType.NEWLINE):
+    while not check(TokenBraceClose):
+      if check(TokenNewline):
         consume_current_and_newlines()
         continue
       nodes.append(parse_expr())
-      if not check(TokenType.BRACE_CLOSE) and not check(TokenType.NEWLINE):
+      if not check(TokenBraceClose) and not check(TokenNewline):
         luna_throw(f'Invalid token found at end of Expr in Program: {current()}')
 
     consume()
@@ -412,20 +432,20 @@ def luna_parse(tokens:list[Token], should_suppress_warnings:bool=False) -> Expre
 
   def parse_list():
     nonlocal idx
-    if check(TokenType.BRACKET_OPEN):
+    if check(TokenBracketOpen):
       consume_current_and_newlines()
-      if check(TokenType.BRACKET_CLOSE):
+      if check(TokenBracketClose):
         consume()
         return ListExpr([])
     else:
       luna_throw(f'List must start with [. Got: {current()}')
     nodes = [parse_expr()]
     consume_newlines()
-    while check(TokenType.COMMA):
+    while check(TokenComma):
       consume_current_and_newlines()
       nodes.append(parse_expr())
       consume_newlines()
-    if check(TokenType.BRACKET_CLOSE):
+    if check(TokenBracketClose):
       consume()
       return ListExpr(nodes)
     luna_throw(f'List must end with ]. Got: {current()}')

@@ -3,30 +3,30 @@
 import pytest
 
 from ..luna_lex import luna_lex
-from ..Token import Token, TokenType as T
+from ..Token import *
 
 @pytest.mark.parametrize(("first", "second", "combined"), [
-  (T.MINUS, T.GT, T.ACCESSORSET),
-  (T.EQUALS, T.GT, T.ACCESSORSET_GLOBAL),
-  (T.GT, T.GT, T.TERNARY_IF),
-  (T.EXCLAMATION, T.GT, T.TERNARY_ELSE),
-  (T.GT, T.EQUALS, T.GTE),
-  (T.LT, T.EQUALS, T.LTE),
-  (T.EXCLAMATION, T.EQUALS, T.NOTEQUALS),
-  (T.LT, T.GT, T.FREEZE),
+  (TokenMinus, TokenGt, TokenAccessorSet),
+  (TokenEquals, TokenGt, TokenAccessorSetGlobal),
+  (TokenGt, TokenGt, TokenTernaryIf),
+  (TokenExclamation, TokenGt, TokenTernaryElse),
+  (TokenGt, TokenEquals, TokenGte),
+  (TokenLt, TokenEquals, TokenLte),
+  (TokenExclamation, TokenEquals, TokenNotEquals),
+  (TokenLt, TokenGt, TokenFreeze),
 ])
 
 def test_lex_combines_operator_pairs(first, second, combined):
-  tokens = [Token(first, None, 1), Token(second, None, 1)]
+  tokens = [first(None, 1), second(None, 1)]
   print(luna_lex(tokens))
   assert luna_lex(tokens) == [
-    Token(combined, None, 1),
-    Token(T.NEWLINE, None, 2),
+    combined(None, 1),
+    TokenNewline(None, 2),
   ]
 
 def test_lex_preserves_unmerged_tokens():
-  tokens = [Token(T.NAME, "x", 1), Token(T.MINUS, None, 1)]
-  assert luna_lex(tokens) == [*tokens, Token(T.NEWLINE, None, 2)]
+  tokens = [TokenName("x", 1), TokenMinus(None, 1)]
+  assert luna_lex(tokens) == [*tokens, TokenNewline(None, 2)]
 
 def test_lex_empty_input():
-  assert luna_lex([]) == [Token(T.NEWLINE, None, 1)]
+  assert luna_lex([]) == [TokenNewline(None, 1)]

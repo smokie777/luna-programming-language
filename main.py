@@ -10,6 +10,8 @@ from interpreter.create_default_env import create_default_env
 from common.error_handling import LunaRuntimeError, LunaTestError
 from common.luna_print import print_red
 from interpreter.LunaMap import LunaMap
+from interpreter.expressions import EvalExpr
+from interpreter.Env import Env
 import time
 
 # hardcoded to avoid a filesystem lookup during luna file execution
@@ -17,7 +19,7 @@ LIB_FILENAMES = [
   'data_structures.luna'
 ]
 
-def luna_eval_with_error_handling(ast, env):
+def luna_eval_with_error_handling(ast: EvalExpr, env: Env):
   try:
     luna_eval(ast, env)
   except LunaRuntimeError as e:

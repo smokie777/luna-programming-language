@@ -16,11 +16,12 @@ class State(Enum):
   DEFAULT = "DEFAULT"
 
 # Luna's tokenizer is a small finite state machine.
-# It takes a string representing the contents of a .luna file, and tokenizes it into a list of Tokens for the parser.
-# tokenize() also handles lexing at the end.
+# It takes a string representing the contents of a .luna file,
+# and tokenizes it into a list of Tokens for the parser.
+# tokenize() also does a second lexing pass at the end.
 def luna_tokenize(s: str) -> list[Token]:
   s += " " # adding whitespace to EOF helps tokenize numbers at EOF
-  tokens = []
+  tokens: list[Token] = []
   line_number = 1
   seq = ""
   state = State.DEFAULT
@@ -31,23 +32,23 @@ def luna_tokenize(s: str) -> list[Token]:
     state = State.DEFAULT
 
   i = 0
+
   while i < len(s):
     c = s[i]
 
-    # Luna only allows "keyboard chracters" in the file.
-    # This means strings can only contain "keyboard characters".
+    # .luna files may only contain "keyboard chracters".
     if c not in VALID_CHARS:
       raise SyntaxError(f'Invalid character: {c}')
 
     if state == State.IN_SINGLE_QUOTE_STRING:
       if c == "'":
-        tokens.append(Token(TokenType.STRING, seq, line_number))
+        tokens.append(TokenString(seq, line_number))
         reset_state()
       else:
         seq += c
     elif state == State.IN_DOUBLE_QUOTE_STRING:
       if c == '"':
-        tokens.append(Token(TokenType.STRING, seq, line_number))
+        tokens.append(TokenString(seq, line_number))
         reset_state()
       else:
         seq += c
@@ -55,17 +56,16 @@ def luna_tokenize(s: str) -> list[Token]:
       # comments do nothing. a comment ends after newline.
       if c == "\n":
         reset_state()
-    # only digits and "." are allowed in a number.
-    # "." can only occur one time, and there must be a digit before and after it.
-    # "-" will be tokenized separately.
     elif state == State.IN_NUMBER or state == State.IN_NUMBER_AND_IS_FLOAT:
+      # only digits and "." are allowed in a number.
+      # "." can only occur one time, and there must be a digit before and after it.
+      # "-" will be tokenized separately.
       if c in VALID_ALPHA_CHARS:
         raise SyntaxError(f'Number cannot end with a letter: {seq}{c}')
       elif c not in VALID_NUMBER_CHARS_WITH_PERIOD:
         if seq.endswith("."):
           raise SyntaxError(f'Number cannot end with ".": {seq}')
-        tokens.append(Token(
-          TokenType.NUMBER,
+        tokens.append(TokenNumber(
           float(seq) if state == State.IN_NUMBER_AND_IS_FLOAT else int(seq),
           line_number
         ))
@@ -78,13 +78,13 @@ def luna_tokenize(s: str) -> list[Token]:
         state = State.IN_NUMBER_AND_IS_FLOAT
       else:
         seq += c
-    # a keyword can be a reserved Luna keyword, or a variable name.
     elif state == State.IN_KEYWORD:
+      # a keyword can be a reserved Luna keyword, or a variable name.
       # single-character symbol keywords are immediately matched.
-      # multi-character operators are matched in lexing.
+      # multi-character operators are matched in a second lexing pass.
       # multi-character keywords are tokenized as names, and handled in parsing
-      if len(seq) == 1 and seq in CHAR_TO_TOKEN_TYPE_MAP:
-        tokens.append(Token(CHAR_TO_TOKEN_TYPE_MAP.get(seq), None, line_number))
+      if len(seq) == 1 and seq in CHAR_TO_TOKEN:
+        tokens.append(CHAR_TO_TOKEN[seq](None, line_number))
         reset_state()
         continue
       elif c in VALID_NAME_CHARS:
@@ -92,11 +92,11 @@ def luna_tokenize(s: str) -> list[Token]:
       else:
         if seq[0] == VALID_NUMBER_CHARS:
           luna_throw(f"Identifer name must begin with letter or underscore, and can only contain letters, underscores, and numbers. Got: {seq}")
-        tokens.append(Token(TokenType.NAME, seq, line_number))
+        tokens.append(TokenName(seq, line_number))
         reset_state()
         continue
-    # in default state, either skip whitespace, or enter a valid state.
     elif state == State.DEFAULT:
+      # in default state, either skip whitespace, or enter a valid state.
       if c in VALID_WHITESPACE_CHARS:
         pass
       elif c == "#":
@@ -117,7 +117,7 @@ def luna_tokenize(s: str) -> list[Token]:
     # "\n" increments line number
     if c == "\n":
       if state != State.IN_SINGLE_QUOTE_STRING and state != State.IN_DOUBLE_QUOTE_STRING:
-        tokens.append(Token(TokenType.NEWLINE, None, line_number))
+        tokens.append(TokenNewline(None, line_number))
       line_number += 1
 
     i += 1

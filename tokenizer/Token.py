@@ -1,99 +1,204 @@
 # Token.py
 
 from dataclasses import dataclass
-from enum import StrEnum
 
-# A Luna Token must have one of these types.
-# Multi-character tokens like "->" are separated into two tokens: "-" and ">"
-class TokenType(StrEnum):
-  NUMBER = "NUMBER"
-  STRING = "STRING"
-  NAME = "NAME"
-  PLUS = "PLUS"
-  MINUS = "MINUS"
-  TIMES = "TIMES"
-  DIVIDE = "DIVIDE"
-  PERCENT = "PERCENT"
-  EQUALS = "EQUALS"
-  NOTEQUALS = "NOTEQUALS"
-  PAREN_OPEN = "PAREN_OPEN"
-  PAREN_CLOSE = "PAREN_CLOSE"
-  BRACE_OPEN = "BRACE_OPEN"
-  BRACE_CLOSE = "BRACE_CLOSE"
-  BRACKET_OPEN = "BRACKET_OPEN"
-  BRACKET_CLOSE = "BRACKET_CLOSE"
-  GT = "GT"
-  LT = "LT"
-  GTE = "GTE"
-  LTE = "LTE"
-  CARET = "CARET"
-  ACCESSORSET = "ACCESSORSET"
-  ACCESSORSET_GLOBAL = "ACCESSORSET_GLOBAL" 
-  IF = "IF"
-  ELSE = "ELSE"
-  TERNARY_IF = "TERNARY_IF"
-  TERNARY_ELSE = "TERNARY_ELSE"
-  OR = "OR"
-  AND = "AND"
-  EXCLAMATION = "EXCLAMATION"
-  NEWLINE = "NEWLINE"
-  COMMA = "COMMA"
-  FREEZE = "FREEZE"
-  MAP = "MAP"
-  BACKTICK = "BACKTICK"
-  COLON = "COLON"
-  ACCESS = "ACCESS"
+@dataclass
+class Token:
+  value: str | int | float | None
+  line_number: int
 
-# a map of singular tokens to their token type.
-CHAR_TO_TOKEN_TYPE_MAP = {
-  "(": TokenType.PAREN_OPEN,
-  ")": TokenType.PAREN_CLOSE,
-  "{": TokenType.BRACE_OPEN,
-  "}": TokenType.BRACE_CLOSE,
-  "[": TokenType.BRACKET_OPEN,
-  "]": TokenType.BRACKET_CLOSE,
-  "+": TokenType.PLUS,
-  "-": TokenType.MINUS,
-  "*": TokenType.TIMES,
-  "/": TokenType.DIVIDE,
-  "%": TokenType.PERCENT,
-  "^": TokenType.CARET,
-  "=": TokenType.EQUALS,
-  ">": TokenType.GT,
-  "<": TokenType.LT,
-  "|": TokenType.OR,
-  "&": TokenType.AND,
-  "!": TokenType.EXCLAMATION,
-  ",": TokenType.COMMA,
-  "`": TokenType.BACKTICK,
-  ":": TokenType.COLON,
-  "\\": TokenType.ACCESS,
+@dataclass
+class TokenNumber(Token):
+  value: int | float
+
+@dataclass
+class TokenString(Token):
+  value: str
+
+@dataclass
+class TokenName(Token):
+  value: str
+
+@dataclass
+class TokenPlus(Token):
+  value: None
+
+@dataclass
+class TokenMinus(Token):
+  value: None
+
+@dataclass
+class TokenTimes(Token):
+  value: None
+
+@dataclass
+class TokenDivide(Token):
+  value: None
+
+@dataclass
+class TokenPercent(Token):
+  value: None
+
+@dataclass
+class TokenEquals(Token):
+  value: None
+
+@dataclass
+class TokenNotEquals(Token):
+  value: None
+
+@dataclass
+class TokenParenOpen(Token):
+  value: None
+
+@dataclass
+class TokenParenClose(Token):
+  value: None
+
+@dataclass
+class TokenBraceOpen(Token):
+  value: None
+
+@dataclass
+class TokenBraceClose(Token):
+  value: None
+
+@dataclass
+class TokenBracketOpen(Token):
+  value: None
+
+@dataclass
+class TokenBracketClose(Token):
+  value: None
+
+@dataclass
+class TokenGt(Token):
+  value: None
+
+@dataclass
+class TokenLt(Token):
+  value: None
+
+@dataclass
+class TokenGte(Token):
+  value: None
+
+@dataclass
+class TokenLte(Token):
+  value: None
+
+@dataclass
+class TokenCaret(Token):
+  value: None
+
+@dataclass
+class TokenAccessorSet(Token):
+  value: None
+
+@dataclass
+class TokenAccessorSetGlobal(Token):
+  value: None
+
+@dataclass
+class TokenIf(Token):
+  value: None
+
+@dataclass
+class TokenElse(Token):
+  value: None
+
+@dataclass
+class TokenTernaryIf(Token):
+  value: None
+
+@dataclass
+class TokenTernaryElse(Token):
+  value: None
+
+@dataclass
+class TokenOr(Token):
+  value: None
+
+@dataclass
+class TokenAnd(Token):
+  value: None
+
+@dataclass
+class TokenExclamation(Token):
+  value: None
+
+@dataclass
+class TokenNewline(Token):
+  value: None
+
+@dataclass
+class TokenComma(Token):
+  value: None
+
+@dataclass
+class TokenFreeze(Token):
+  value: None
+
+@dataclass
+class TokenMap(Token):
+  value: None
+
+@dataclass
+class TokenBacktick(Token):
+  value: None
+
+@dataclass
+class TokenColon(Token):
+  value: None
+
+@dataclass
+class TokenAccess(Token):
+  value: None
+
+# a mapping of single char tokens to token class.
+CHAR_TO_TOKEN: dict[str, type[Token]] = {
+  "(": TokenParenOpen,
+  ")": TokenParenClose,
+  "{": TokenBraceOpen,
+  "}": TokenBraceClose,
+  "[": TokenBracketOpen,
+  "]": TokenBracketClose,
+  "+": TokenPlus,
+  "-": TokenMinus,
+  "*": TokenTimes,
+  "/": TokenDivide,
+  "%": TokenPercent,
+  "^": TokenCaret,
+  "=": TokenEquals,
+  ">": TokenGt,
+  "<": TokenLt,
+  "|": TokenOr,
+  "&": TokenAnd,
+  "!": TokenExclamation,
+  ",": TokenComma,
+  "`": TokenBacktick,
+  ":": TokenColon,
+  "\\": TokenAccess,
 }
 
 # a mapping of all multi-token sequences that compile to a single token.
-TOKEN_COMBO_MAP = {
-  (TokenType.MINUS, TokenType.GT): TokenType.ACCESSORSET,
-  (TokenType.EQUALS, TokenType.GT): TokenType.ACCESSORSET_GLOBAL,
-  (TokenType.GT, TokenType.GT): TokenType.TERNARY_IF,
-  (TokenType.EXCLAMATION, TokenType.GT): TokenType.TERNARY_ELSE,
-  (TokenType.GT, TokenType.EQUALS): TokenType.GTE,
-  (TokenType.LT, TokenType.EQUALS): TokenType.LTE,
-  (TokenType.EXCLAMATION, TokenType.EQUALS): TokenType.NOTEQUALS,
-  (TokenType.LT, TokenType.GT): TokenType.FREEZE,
+TOKEN_COMBO_TO_TOKEN: dict[tuple[type[Token], ...], type[Token]] = {
+  (TokenMinus, TokenGt): TokenAccessorSet,
+  (TokenEquals, TokenGt): TokenAccessorSetGlobal,
+  (TokenGt, TokenGt): TokenTernaryIf,
+  (TokenExclamation, TokenGt): TokenTernaryElse,
+  (TokenGt, TokenEquals): TokenGte,
+  (TokenLt, TokenEquals): TokenLte,
+  (TokenExclamation, TokenEquals): TokenNotEquals,
+  (TokenLt, TokenGt): TokenFreeze,
 }
 
-lowercase_letters = "abcdefghijklmnopqrstuvwxyz"
-VALID_ALPHA_CHARS = frozenset(lowercase_letters + lowercase_letters.upper())
+LOWERCASE_LETTERS = "abcdefghijklmnopqrstuvwxyz"
+VALID_ALPHA_CHARS = frozenset(LOWERCASE_LETTERS + LOWERCASE_LETTERS.upper())
 VALID_NUMBER_CHARS = frozenset("1234567890")
 VALID_NUMBER_CHARS_WITH_PERIOD = VALID_NUMBER_CHARS | {"."}
 VALID_SYMBOL_CHARS = frozenset(r"`~!@#$%^&*()_+-=[]{}|;:'\",<.>/?\\")
 VALID_WHITESPACE_CHARS = frozenset(" \n")
 VALID_CHARS = VALID_ALPHA_CHARS | VALID_NUMBER_CHARS | VALID_SYMBOL_CHARS | VALID_WHITESPACE_CHARS
 VALID_NAME_CHARS = frozenset("_") | VALID_ALPHA_CHARS | VALID_NUMBER_CHARS
-VALID_KEYWORD_CHARS = frozenset("".join(CHAR_TO_TOKEN_TYPE_MAP)) | VALID_NAME_CHARS
-
-@dataclass
-class Token:
-  type: TokenType
-  value: str | int | float | None
-  line_number: int
+VALID_KEYWORD_CHARS = frozenset("".join(CHAR_TO_TOKEN)) | VALID_NAME_CHARS
