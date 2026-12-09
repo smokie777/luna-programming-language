@@ -1,6 +1,6 @@
 # luna_void.py
 
-from pydantic.dataclasses import dataclass
+from dataclasses import dataclass
 from .interpreter_types import LvVoid
 
 @dataclass

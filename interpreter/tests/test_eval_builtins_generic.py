@@ -3,14 +3,15 @@
 from ..expressions import *
 from .test_utils import assert_builtin_fn_call
 from ..LunaMap import LunaMap
+from ..LunaVoid import luna_void
 import pytest
 
 def make_num_two_node():
   return Sum([1, 1])
 
 def test_builtin_print(capsys):
-  assert_builtin_fn_call("print", ["hello"], True)
-  assert capsys.readouterr().out == "\'hello\'\n"
+  assert_builtin_fn_call("print", ["hello"], luna_void)
+  assert capsys.readouterr().out == "hello\n"
 
 def test_builtin_type_conversions():
   assert_builtin_fn_call("boolean", [3], True)

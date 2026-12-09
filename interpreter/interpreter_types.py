@@ -1,6 +1,6 @@
 # interpreter_types.py
 
-from pydantic.dataclasses import dataclass
+from dataclasses import dataclass
 
 @dataclass
 class Expression:

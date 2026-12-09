@@ -1,13 +1,10 @@
 # expressions.py
 
-from pydantic.dataclasses import dataclass
-from pydantic import Field
+from dataclasses import dataclass, field
 from .interpreter_types import Expression, EvalExpr, LvMap
 from .operators import EqualityOp, AdditionOp, MultiplicationOp
 from collections.abc import Callable
 from .utils import luna_throw
-
-# Note: pydantic dataclasses automatically handles type checking.
 
 @dataclass
 class MapExpr(Expression):
@@ -35,7 +32,7 @@ class Frozen(Expression):
 @dataclass
 class Invoke(Expression):
   e: EvalExpr
-  args: list[EvalExpr] = Field(default_factory=list)
+  args: list[EvalExpr] = field(default_factory=list)
 
 @dataclass
 class AccessorGet(Expression):
