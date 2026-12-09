@@ -1,6 +1,6 @@
 # builtins_generic.py
 
-from ..interpreter_types import LvMap, LvUnit, LvVoid
+from ..interpreter_types import LunaMap, LunaUnit, LunaVoid
 from ..typeutils import luna_to_boolean, luna_to_string, luna_to_number, luna_to_list
 from ..utils import mutate_exact_num_args, luna_throw, clamp
 from ..eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw
@@ -38,9 +38,9 @@ def builtin_type(eval_fn, env, args) -> str:
       return "list"
     case LunaMap():
       return "map"
-    case LvUnit():
+    case LunaUnit():
       return "unit"
-    case LvVoid():
+    case LunaVoid():
       return "void"
     case Function():
       return "function"
@@ -88,7 +88,7 @@ def builtin_size(eval_fn, env, args):
   match item:
     case list():
       return len(item)
-    case LvMap():
+    case LunaMap():
       return item.size()
     case str():
       return len(item)

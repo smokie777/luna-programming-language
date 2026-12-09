@@ -2,7 +2,7 @@
 
 from .utils import luna_throw, clamp
 from .eval_helpers import eval_to_int_or_throw
-from .interpreter_types import LvMap, LvUnit
+from .interpreter_types import LunaMap, LunaUnit
 
 def _resolve_scope(env, key):
   scope = env
@@ -28,8 +28,8 @@ def luna_accessor_get(eval_fn, env, accessor_get_expr):
         if is_terminal_step:
           return item[idx]
         item = item[idx]
-      case LvMap() | LvUnit():
-        if isinstance(item, LvUnit):
+      case LunaMap() | LunaUnit():
+        if isinstance(item, LunaUnit):
           item = item.map
         key = eval_fn(step, env)
         if is_terminal_step:
@@ -57,8 +57,8 @@ def luna_accessor_set(eval_fn, env, accessor_set_expr):
           item[idx] = new_value
           return new_value
         item = item[idx]
-      case LvMap() | LvUnit():
-        if isinstance(item, LvUnit):
+      case LunaMap() | LunaUnit():
+        if isinstance(item, LunaUnit):
           item = item.map
         key = eval_fn(step, env)
         if is_terminal_step:

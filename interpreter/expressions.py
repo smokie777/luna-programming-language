@@ -1,7 +1,7 @@
 # expressions.py
 
 from dataclasses import dataclass, field
-from .interpreter_types import Expression, EvalExpr, LvMap
+from .interpreter_types import Expression, EvalExpr, LunaMap
 from .operators import EqualityOp, AdditionOp, MultiplicationOp
 from collections.abc import Callable
 from .utils import luna_throw
@@ -55,7 +55,7 @@ class Function(Expression):
   params: list[str]
   body: Program
   # binding_scope_state to be populated during evaluation
-  binding_scope_state: LvMap | None = None
+  binding_scope_state: LunaMap | None = None
   def __str__(self):
     return f'<Function>{self.params}'
 

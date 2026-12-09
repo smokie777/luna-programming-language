@@ -1,7 +1,7 @@
 # inequality.py
 
 from .equals import luna_equals
-from .interpreter_types import Lv, LvMap
+from .interpreter_types import Lv, LunaMap
 from .utils import luna_throw
 
 # Rules for Luna inequality:
@@ -39,9 +39,9 @@ def luna_lt(a:Lv, b:Lv) -> bool:
           return len(a) < len(b)
         case _:
           luna_throw(f'can\'t perform inequality check between: {b},{a}')
-    case LvMap():
+    case LunaMap():
       match b:
-        case LvMap():
+        case LunaMap():
           return a.size() < b.size()
         case _:
           luna_throw(f'can\'t perform inequality check between: {b},{a}')

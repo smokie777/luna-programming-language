@@ -1,11 +1,25 @@
 # arithmetic.py
 
-from .interpreter_types import Lv, LvMap
+from .interpreter_types import Lv, LunaMap
 from .typeutils import *
 from .equals import luna_equals
-from .utils import luna_throw, luna_inverse, luna_void
+from .utils import luna_throw, luna_inverse
 from math import trunc
 from .LunaMap import LunaMap
+
+# Returns the falsey value associated with the given value's type
+def luna_to_falsey_value(v: Lv) -> Lv:
+  match v:
+    case str():
+      return ""
+    case bool():
+      return False
+    case int() | float():
+      return 0
+    case list():
+      return []
+    case _:
+      luna_throw(f'no falsey value exists for: {v}')
 
 # Returns a new list or string which is the result of
 # removing the sequence b from the end of a.
@@ -26,7 +40,7 @@ def luna_inverse_concatenate(a:Lv, b:Lv) -> Lv:
 def luna_repeat_sequence(seq:list|str, count: Lv) -> list | str:
   count_int = int(luna_to_number(count))
   if count_int == 0:
-    return luna_void(seq)
+    return luna_to_falsey_value(seq)
   abs_count_int = abs(count_int)
   result = seq * abs_count_int
   return luna_inverse(result) if count_int < 0 else result 
@@ -37,7 +51,7 @@ def luna_repeat_sequence(seq:list|str, count: Lv) -> list | str:
 # Division by zero is not allowed.
 # Division must be clean = remainders or float counts are not allowed.
 def luna_divide_sequence(seq:list|str, divisor: Lv) -> Lv:
-  if luna_equals(divisor, luna_void(divisor)):
+  if luna_equals(divisor, luna_to_falsey_value(divisor)):
     luna_throw(f'can\'t divide by a void value: {divisor}')
   if isinstance(divisor, list | str):
     if ( # different types do not divide
@@ -113,9 +127,9 @@ def luna_plus(a:Lv, b:Lv) -> Lv:
           return a + b
         case _:
           luna_throw(f'can\'t add {b} to {a}.')
-    case LvMap():
+    case LunaMap():
       match b:
-        case LvMap():
+        case LunaMap():
           ret = LunaMap()
           for k, v in a.items():
             ret.set(k, v)
@@ -153,9 +167,9 @@ def luna_minus(a:Lv, b:Lv) -> Lv:
           return a - luna_to_number(b)
         case _:
           luna_throw(f'can\'t subtract {b} from {a}.')
-    case LvMap():
+    case LunaMap():
       match b:
-        case LvMap():
+        case LunaMap():
           ret = LunaMap()
           for k, v in a.items():
             ret.set(k, v)
@@ -186,7 +200,7 @@ def luna_times(a:Lv, b:Lv) -> Lv:
     case bool():
       match b:
         case str() | list():
-          return b if a else luna_void(b)
+          return b if a else luna_to_falsey_value(b)
         case bool() | int() | float():
           return luna_to_number(a) * luna_to_number(b)
         case _:
@@ -208,7 +222,7 @@ def luna_times(a:Lv, b:Lv) -> Lv:
 # strings and lists: sequence repetition count, or sequence that is repeated
 # booleans: error, as Times cannot produce a boolean.
 def luna_divide(a:Lv, b:Lv) -> Lv:
-  if luna_equals(b, luna_void(b)):
+  if luna_equals(b, luna_to_falsey_value(b)):
     luna_throw(f'void divisor is not allowed: {b}')
   match a:
     case str() | list():
@@ -231,12 +245,12 @@ def luna_divide(a:Lv, b:Lv) -> Lv:
 # strings and lists: either empty sequence or the whole sequence
 # booleans: error, as Times cannot produce a boolean.
 def luna_remainder(a:Lv, b:Lv) -> Lv:
-  if luna_equals(b, luna_void(b)):
+  if luna_equals(b, luna_to_falsey_value(b)):
     luna_throw(f'void divisor is not allowed: {b}')
   match a:
     case str() | list():
       division_result = luna_divide_sequence(a, b)
-      return a if luna_equals(division_result, a) else luna_void(a)
+      return a if luna_equals(division_result, a) else luna_to_falsey_value(a)
     case bool():
       luna_throw(f'a boolean cannot be divided. Got: {a}')
     case int() | float():

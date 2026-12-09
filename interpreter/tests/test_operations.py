@@ -3,7 +3,6 @@
 from ..typeutils import *
 from ..arithmetic import *
 from ..equals import luna_equals, luna_notequals
-from ..utils import *
 from ..LunaMap import LunaMap
 
 import pytest
@@ -108,8 +107,8 @@ def test_equals_and_notequals():
       i = i + 1
   # equality of non-primitives tested elsewhere
 
-def test_luna_void():
-  assert luna_equals(luna_void, luna_void)
+def test_luna_to_falsey_value():
+  assert luna_equals(luna_to_falsey_value, luna_to_falsey_value)
 
 def test_inverse_concatenate():
   assert luna_inverse_concatenate([1,2,3], [2,3]) == [1]
@@ -205,8 +204,8 @@ def test_times_one():
 def test_times_zero():
   cases = [True, 2, "3", [4], False, 1, 0, "", []]
   for i in cases:
-    assert luna_times(i, 0) == luna_void(i)
-    assert luna_times(0, i) == luna_void(i)
+    assert luna_times(i, 0) == luna_to_falsey_value(i)
+    assert luna_times(0, i) == luna_to_falsey_value(i)
 
 def test_divide():
   assert luna_divide(6, 3) == 2
@@ -258,7 +257,7 @@ def test_modulo():
 def test_modulo_one():
   cases = [2, 1, 0, "", []]
   for i in cases:
-    assert luna_remainder(i, 1) == luna_void(i)
+    assert luna_remainder(i, 1) == luna_to_falsey_value(i)
   assert luna_remainder("3", 1) == "3"
   assert luna_remainder([4], 1) == [4]
 
@@ -278,12 +277,12 @@ def test_invalid_division():
     with pytest.raises(Exception):
       luna_remainder(i, False)
 
-def test_luna_void():
-  assert luna_void("asdf") == ""
-  assert luna_void(True) == False
-  assert luna_void(3) == 0
-  assert luna_void(3.5) == 0
-  assert luna_void([1,2,3]) == []
+def test_luna_to_falsey_value():
+  assert luna_to_falsey_value("asdf") == ""
+  assert luna_to_falsey_value(True) == False
+  assert luna_to_falsey_value(3) == 0
+  assert luna_to_falsey_value(3.5) == 0
+  assert luna_to_falsey_value([1,2,3]) == []
 
 def test_power():
   assert luna_power(2, 3) == 8

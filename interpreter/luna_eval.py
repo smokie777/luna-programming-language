@@ -5,7 +5,7 @@ from .typeutils import *
 from .utils import luna_throw, luna_inverse
 from .Env import Env
 from .create_default_env import create_default_env
-from .interpreter_types import EvalExpr, LvMap, LvVoid, LvUnit
+from .interpreter_types import EvalExpr, LunaVoid
 from .equals import luna_equals
 from common.mappings import EQUALITY_OP_TO_EVAL_FN, ADDITION_OP_TO_EVAL_FN, MULTIPLICATION_OP_TO_EVAL_FN
 from .accessors import luna_accessor_get, luna_accessor_set
@@ -22,7 +22,7 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
     luna_throw(f'Recursion depth of 50 exceeded!')
 
   match expr:
-    case bool() | str() | int() | float() | list() | LvMap() | LvVoid() | LvUnit() | Function() | BuiltinFunction():
+    case bool() | str() | int() | float() | list() | LunaMap() | LunaVoid() | LunaUnit() | Function() | BuiltinFunction():
       # BASE CASE:
       # - value types are already fully evaluated.
       # - function types are to be evaluated through Invoke().

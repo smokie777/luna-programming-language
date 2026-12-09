@@ -1,12 +1,10 @@
 # utils.py
 
-from .interpreter_types import Lv, LvNum, LvMap
-
 def luna_throw(message: str):
   raise Exception(f'[LUNA INTERPRETER ERROR] {message}')
 
 # Returns the inverse of a value.
-def luna_inverse(v:Lv) -> Lv:
+def luna_inverse(v):
   from .LunaMap import LunaMap
   match v:
     case str():
@@ -17,7 +15,7 @@ def luna_inverse(v:Lv) -> Lv:
       return v * -1
     case list():
       return v[::-1]
-    case LvMap():
+    case LunaMap():
       ret = LunaMap()
       for key, value in v.items():
         if ret.containskey(value):
@@ -27,33 +25,22 @@ def luna_inverse(v:Lv) -> Lv:
     case _:
       luna_throw(f'can\'t call inverse on: {v}')
 
-# Returns the falsey value associated with the given value's type
-def luna_void(v:Lv) -> Lv:
-  match v:
-    case str():
-      return ""
-    case bool():
-      return False
-    case int() | float():
-      return 0
-    case list():
-      return []
-    case _:
-      luna_throw(f'can\'t call void on: {v}')
-
 # Clamp a number between a min_val and a max_val
-def clamp(n:LvNum, min_val:LvNum, max_val:LvNum) -> LvNum:
+def clamp(n: int|float, min_val:int|float, max_val:int|float):
   if max_val < min_val:
     temp = max_val
     max_val = min_val
     min_val = temp
   return max(min_val, min(n, max_val))
 
-# modify a list of args to have an exact number of args,
+# mutate a list of args to have an exact number of args,
 # filling in missing args with None.
-def mutate_exact_num_args(args:list, exact_num_args:int, description: str) -> list:
+def mutate_exact_num_args(
+  args: list,
+  exact_num_args: int,
+  description: str
+) -> list:
   if len(args) > exact_num_args:
     luna_throw(f'{description} takes {exact_num_args} args, got: {len(args)}')
   while len(args) < exact_num_args:
     args.append(None)
-  return args

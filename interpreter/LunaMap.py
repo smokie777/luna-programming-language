@@ -1,7 +1,6 @@
 # LunaMap.py
 
 from .utils import luna_throw
-from .interpreter_types import LvMap
 from reprlib import recursive_repr
 from textwrap import indent
 
@@ -9,7 +8,7 @@ from textwrap import indent
 # - string, int, and float keys will be stored in a dict.
 # - boolean and unhashable keys will be stored in an associative array.
 #   - this avoids a python quirk where true and 1 hash to the same thing
-class LunaMap(LvMap):
+class LunaMap():
   def __init__(self, initial_items_aa=None):
     from .equals import luna_equals
     if initial_items_aa is None:

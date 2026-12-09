@@ -2,7 +2,7 @@
 
 from .utils import luna_throw
 from .expressions import Function, Expression
-from .interpreter_types import LvNum, LvMap
+from .interpreter_types import LvNum, LunaMap
 from collections.abc import Callable
 
 def eval_to_list_or_throw(e:Expression, eval_fn:Callable, env, description:str) -> list:
@@ -31,7 +31,7 @@ def eval_to_int_or_throw(e:Expression, eval_fn:Callable, env, description:str) -
 
 def eval_to_map_or_throw(e:Expression, eval_fn:Callable, env, description:str) -> list:
   ret = eval_fn(e, env)
-  if isinstance(ret, LvMap):
+  if isinstance(ret, LunaMap):
     return ret
   luna_throw(f'{description} must be a Map, got: {ret}')
 
