@@ -3,7 +3,7 @@
 from .LunaMap import LunaMap
 
 class Env:
-  def __init__(self, parent=None):
+  def __init__(self, parent: "Env | None" = None):
     self.state = LunaMap()
     self.parent = parent
-    self.depth = 0
+    self.depth: int = 0

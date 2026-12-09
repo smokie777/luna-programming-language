@@ -120,9 +120,13 @@ class All(Expression):
 class Some(Expression):
   items: list[EvalExpr]
 
-def _validate_chain(items, operators, chain_type):
+def _validate_chain(
+  items: list[EvalExpr],
+  operators: list[EqualityOp],
+  chain_description = str
+):
   if len(items) < 2 or len(operators) + 1 != len(items):
-    raise ValueError(f"{chain_type} must have n items and n - 1 operators, where n >= 2. Got: {len(items)} items, {len(operators)} operators.")
+    raise ValueError(f"{chain_description} must have n items and n - 1 operators, where n >= 2. Got: {len(items)} items, {len(operators)} operators.")
 
 @dataclass
 class EqualityChain(Expression):
@@ -165,7 +169,6 @@ class BreakSignal(Exception):
 
 # helpers to generate chain AST nodes,
 # in cases where only 1 operator type is used
-
 def Sum(l: list[EvalExpr]):
   return AdditionChain(l, [AdditionOp.PLUS] * (len(l) - 1))
 def Difference(l: list[EvalExpr]):

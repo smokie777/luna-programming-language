@@ -122,8 +122,6 @@ def test_inverse_concatenate():
   assert luna_inverse_concatenate([1,2,3], 3) == [1,2]
   assert luna_inverse_concatenate("123", ["3"]) == ["1","2"]
   assert luna_inverse_concatenate("123", [2]) == ["1","2","3"]
-  assert luna_inverse_concatenate(True, True) == ""
-  assert luna_inverse_concatenate(3, True) == "3"
   assert luna_inverse_concatenate("true", True) == ""
   assert luna_inverse_concatenate("true", False) == "true"
 

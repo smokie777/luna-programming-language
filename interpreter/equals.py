@@ -1,11 +1,12 @@
 # equals.py
 
-from .interpreter_types import Lv, LunaMap, LunaVoid
+from .interpreter_types import LunaMap, LunaVoid
+from .expressions import EvalExpr
 
 # Returns whether two values are equal, based on value equality.
 # Different types are never equal.
 # Collection data structure equality is implemented as deep equality.
-def luna_equals(a:Lv, b:Lv) -> bool:
+def luna_equals(a: EvalExpr, b: EvalExpr) -> bool:
   match a:
     case str():
       match b:
@@ -42,5 +43,5 @@ def luna_equals(a:Lv, b:Lv) -> bool:
           return True
   return False
 
-def luna_notequals(a:Lv, b:Lv) -> bool:
+def luna_notequals(a: EvalExpr, b: EvalExpr) -> bool:
   return not luna_equals(a, b)

@@ -1,4 +1,6 @@
 # utils.py
 
-def luna_throw(message: str):
+from typing import NoReturn
+
+def luna_throw(message: str) -> NoReturn:
   raise Exception(f'[LUNA PARSER ERROR] {message}')

@@ -24,7 +24,7 @@ def python_to_luna_value(value) -> Lv:
       luna_throw(f'can\'t convert non-compatible python value to a luna value.\ntype: {type(value)}\nvalue:{value}')
 
 # converts a luna value into a python json value (dict)
-def luna_to_json_value(value:Lv):
+def luna_to_json_value(value: Lv):
   match value:
     case str() | bool() | int() | float():
       return value

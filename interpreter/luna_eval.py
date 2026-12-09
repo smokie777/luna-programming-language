@@ -2,7 +2,7 @@
 
 from .expressions import *
 from .typeutils import *
-from .utils import luna_throw, luna_inverse
+from .utils import luna_throw
 from .Env import Env
 from .create_default_env import create_default_env
 from .interpreter_types import EvalExpr, LunaVoid
@@ -11,11 +11,12 @@ from common.mappings import EQUALITY_OP_TO_EVAL_FN, ADDITION_OP_TO_EVAL_FN, MULT
 from .accessors import luna_accessor_get, luna_accessor_set
 from .LunaMap import LunaMap
 from .LunaUnit import LunaUnit
-from .arithmetic import luna_power
+from .arithmetic import luna_power, luna_inverse
+from typing import cast
 
-# Evaluates an expression recursively.
-# Each function call creates a new scope.
-def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
+# Recursively traverses AST to evaluate it.
+# Each function call creates a new scope (env).
+def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
   if env is None:
     env = create_default_env()
   if env.depth > 50:
@@ -28,13 +29,14 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
       # - function types are to be evaluated through Invoke().
       return expr
     case ListExpr(l):
-      return [luna_eval(i, env) for i in l]
+      ret: list = [luna_eval(i, env) for i in l]
+      return ret
     case MapExpr(aa):
       return LunaMap([
         [luna_eval(k, env), luna_eval(v, env)] for k, v in aa
       ])
     case UnitExpr(mapexpr):
-      unit_map = luna_eval(mapexpr, env)
+      unit_map: LunaMap = cast(LunaMap, luna_eval(mapexpr, env))
       for v in unit_map.values():
         if isinstance(v, Function):
           v.binding_scope_state = unit_map
@@ -92,7 +94,7 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
       iterable = luna_eval(iterable, env)
       if iterable in (False, "", 0, []):
         return False
-      max_idx = 0
+      max_idx: int | float = 0
       match iterable:
         case str() | list():
           max_idx = len(iterable)
@@ -166,12 +168,9 @@ def luna_eval(expr:EvalExpr, env:Env|None=None) -> EvalExpr:
         acc = MULTIPLICATION_OP_TO_EVAL_FN[op](acc, luna_eval(items[idx + 1], env))
       return acc
     case Exponent(items):
-      acc = None
-      for i in items:
-        if acc is None:
-          acc = luna_eval(i, env)
-        else:
-          acc = luna_power(acc, luna_eval(i, env))
+      acc = luna_eval(items[0], env)
+      for i in items[1:]:
+        acc = luna_power(acc, luna_eval(i, env))
       return acc
     case _:
       luna_throw(f'can\'t evalute a non-expression: {expr}')

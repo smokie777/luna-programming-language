@@ -3,13 +3,14 @@
 from .interpreter_types import Lv, LvNum, LunaVoid
 from .utils import luna_throw
 import re
+from .expressions import EvalExpr
 
 # In Luna, all values can be freely converted across types.
 # Additionally, all falsey values can be freely converted between one another.
 # Falsey values are: False, 0, "", [].
 
 # Converts a runtime value into a boolean runtime value.
-def luna_to_boolean(v:Lv) -> bool:
+def luna_to_boolean(v: EvalExpr) -> bool:
   match v:
     case str():
       return v != ""
@@ -21,12 +22,11 @@ def luna_to_boolean(v:Lv) -> bool:
       return len(v) != 0 
     case LunaVoid():
       luna_throw(f'can\'t convert to boolean: {v}')
-    case _:
-      # anything else that exists that is not falsey is truthy
-      return True
+  # anything else that exists that is not falsey is truthy
+  return True
 
 # Converts a runtime value into a number (float or int) runtime value.
-def luna_to_number(v:Lv) -> LvNum:
+def luna_to_number(v: EvalExpr) -> LvNum:
   match v:
     case str():
       # rules:
@@ -45,7 +45,7 @@ def luna_to_number(v:Lv) -> LvNum:
       luna_throw(f'can\'t convert to number: {v}')
 
 # Converts a runtime value into a string runtime value.
-def luna_to_string(v:Lv) -> str:
+def luna_to_string(v: EvalExpr) -> str:
   match v:
     case str():
       return v
@@ -63,7 +63,7 @@ def luna_to_string(v:Lv) -> str:
       luna_throw(f'can\'t convert to string: {v}')
 
 # Converts a runtime value into a list.
-def luna_to_list(v:Lv) -> list:
+def luna_to_list(v: EvalExpr) -> list:
   match v:
     case str():
       return list(v) # creates a new list entry for each string char.
@@ -78,7 +78,7 @@ def luna_to_list(v:Lv) -> list:
 
 # Returns a tuple of runtime values (a, b)
 # where type of b is coerced to that of a.
-def _luna_coerce_left(a:Lv, b:Lv) -> Lv:
+def _luna_coerce_left(a: EvalExpr, b: EvalExpr) -> tuple[Lv, Lv]:
    match a:
     case str():
       return (a, luna_to_string(b))
@@ -94,7 +94,7 @@ def _luna_coerce_left(a:Lv, b:Lv) -> Lv:
   
 # Returns a tuple of runtime values (a, b)
 # where type of a is coerced to that of b.
-def _luna_coerce_right(a:Lv, b:Lv) -> Lv:
+def _luna_coerce_right(a: EvalExpr, b: EvalExpr) -> tuple[Lv, Lv]:
   match b:
     case str():
       return (luna_to_string(a), b)
@@ -115,7 +115,7 @@ def _luna_coerce_right(a:Lv, b:Lv) -> Lv:
 # 3. Number
 # 4. Boolean
 # Lower types will be converted to higher types.
-def luna_coerce(a:Lv, b:Lv) -> Lv: 
+def luna_coerce(a: EvalExpr, b: EvalExpr) -> tuple[Lv, Lv]: 
   match a:
     case str():
       match b:

@@ -9,12 +9,12 @@ from textwrap import indent
 # - boolean and unhashable keys will be stored in an associative array.
 #   - this avoids a python quirk where true and 1 hash to the same thing
 class LunaMap():
-  def __init__(self, initial_items_aa=None):
+  def __init__(self, initial_items_aa: list[list] | None = None):
     from .equals import luna_equals
     if initial_items_aa is None:
       initial_items_aa = []
-    self.aa = []
-    self.d = {}
+    self.aa: list[list] = []
+    self.d: dict = {}
     self.equals_fn = luna_equals
     for k, v in initial_items_aa:
       self.set(k, v)

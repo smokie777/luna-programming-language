@@ -3,8 +3,12 @@
 from .utils import luna_throw, clamp
 from .eval_helpers import eval_to_int_or_throw
 from .interpreter_types import LunaMap, LunaUnit
+from .expressions import AccessorGet, AccessorSet
+from .Env import Env
+from collections.abc import Callable
+from typing import Any
 
-def _resolve_scope(env, key):
+def _resolve_scope(env: Env, key) -> Env:
   scope = env
   while scope.parent is not None:
     if scope.state.containskey(key):
@@ -12,11 +16,11 @@ def _resolve_scope(env, key):
     scope = scope.parent
   return scope
 
-def luna_accessor_get(eval_fn, env, accessor_get_expr):
+def luna_accessor_get(eval_fn: Callable, env: Env, accessor_get_expr: AccessorGet):
   path = accessor_get_expr.path
   if isinstance(path, str):
     path = [path]
-  item = _resolve_scope(env, eval_fn(path[0], env)).state
+  item: Any = _resolve_scope(env, eval_fn(path[0], env)).state
   for step_idx, step in enumerate(path):
     is_terminal_step = step_idx == len(path) - 1
     match item:
@@ -38,13 +42,13 @@ def luna_accessor_get(eval_fn, env, accessor_get_expr):
       case _:
         luna_throw(f'get accessors are not supported for item: {item}')
 
-def luna_accessor_set(eval_fn, env, accessor_set_expr):
+def luna_accessor_set(eval_fn: Callable, env: Env, accessor_set_expr: AccessorSet):
   path = accessor_set_expr.path
   if isinstance(path, str):
     path = [path]
   new_value = eval_fn(accessor_set_expr.e, env)
   is_global = accessor_set_expr.is_global
-  item = _resolve_scope(env, eval_fn(path[0], env)).state if is_global else env.state
+  item: Any = _resolve_scope(env, eval_fn(path[0], env)).state if is_global else env.state
   for step_idx, step in enumerate(path):
     is_terminal_step = step_idx == len(path) - 1
     match item:
@@ -54,6 +58,8 @@ def luna_accessor_set(eval_fn, env, accessor_set_expr):
           luna_throw(f'empty list has no set accessors.')
         idx = clamp(idx, 0, len(item) - 1)
         if is_terminal_step:
+          if isinstance(item, str):
+            luna_throw(f'string is immutable: {item}')
           item[idx] = new_value
           return new_value
         item = item[idx]
