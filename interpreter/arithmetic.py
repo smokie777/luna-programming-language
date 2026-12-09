@@ -1,6 +1,6 @@
 # arithmetic.py
 
-from .luna_types import Lv, LvMap
+from .interpreter_types import Lv, LvMap
 from .typeutils import *
 from .equals import luna_equals
 from .utils import luna_throw, luna_inverse, luna_void

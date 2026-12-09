@@ -1,6 +1,6 @@
 # typeutils.py
 
-from .luna_types import Lv, LvNum, LvVoid
+from .interpreter_types import Lv, LvNum, LvVoid
 from .utils import luna_throw
 import re
 

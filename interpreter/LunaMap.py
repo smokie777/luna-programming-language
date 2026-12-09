@@ -1,7 +1,7 @@
 # LunaMap.py
 
 from .utils import luna_throw
-from .luna_types import LvMap
+from .interpreter_types import LvMap
 from reprlib import recursive_repr
 from textwrap import indent
 
@@ -32,8 +32,8 @@ class LunaMap(LvMap):
       f'{format_item(key)}: {format_item(value)}' for key, value in self.items()
     )
     if not entries:
-      return 'map``'
-    return f'map`\n{indent(entries, '  ')}\n`'
+      return '<Map>``'
+    return f'<Map>`\n{indent(entries, '  ')}\n`'
 
   def _is_hashable(self, key):
     return type(key) in (str, int, float)

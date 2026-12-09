@@ -2,7 +2,7 @@
 
 from .utils import luna_throw, clamp
 from .eval_helpers import eval_to_int_or_throw
-from .luna_types import LvMap, LvUnit
+from .interpreter_types import LvMap, LvUnit
 
 def _resolve_scope(env, key):
   scope = env

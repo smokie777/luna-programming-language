@@ -3,7 +3,7 @@
 from .LunaVoid import luna_void
 from .LunaMap import LunaMap
 from .utils import luna_throw
-from .luna_types import Lv, LvVoid
+from .interpreter_types import Lv, LvVoid
 from collections.abc import Mapping
 
 # converts a python value into a luna value

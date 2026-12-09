@@ -1,6 +1,6 @@
 # builtins_generic.py
 
-from ..luna_types import LvMap, LvType, LvTypes, LvUnit, LvVoid
+from ..interpreter_types import LvMap, LvUnit, LvVoid
 from ..typeutils import luna_to_boolean, luna_to_string, luna_to_number, luna_to_list
 from ..utils import mutate_exact_num_args, luna_throw, clamp
 from ..eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw
@@ -9,43 +9,44 @@ from common.error_handling import LunaRuntimeError, LunaTestError
 from ..LunaMap import LunaMap
 from ..adapters import python_to_luna_value, luna_to_json_value
 from ..expressions import Function, BuiltinFunction
+from ..LunaVoid import luna_void
 import requests
 
 def builtin_print(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "print")
   print_result = eval_fn(args[0], env)
-  if isinstance(print_result, str):
-    print(f'\'{print_result}\'')
-  else:
-    print(print_result)
-  return True
+  match print_result:
+    case str():
+      print(print_result.replace("\\n", "\n"))
+    case bool():
+      print('true' if print_result else 'false')
+    case _:
+      print(print_result)
+  return luna_void
 
-def builtin_type(eval_fn, env, args) -> LvType:
+def builtin_type(eval_fn, env, args) -> str:
   mutate_exact_num_args(args, 1, "type")
   item = eval_fn(args[0], env)
-  t = LvTypes.UNKNOWN
   match item:
-    case LvType():
-      t = LvTypes.TYPE
     case str():
-      t = LvTypes.STRING
+      return "string"
     case bool():
-      t = LvTypes.BOOLEAN
+      return "boolean"
     case int() | float():
-      t = LvTypes.NUMBER
+      return "number"
     case list():
-      t = LvTypes.LIST
+      return "list"
     case LunaMap():
-      t = LvTypes.MAP
+      return "map"
     case LvUnit():
-      t = LvTypes.UNIT
+      return "unit"
     case LvVoid():
-      t = LvTypes.VOID
+      return "void"
     case Function():
-      t = LvTypes.FUNCTION
+      return "function"
     case BuiltinFunction():
-      t = LvTypes.BUILTINFUNCTION
-  return LvType(set([t]))
+      return "builtinfunction"
+  return "unknown"
 
 def builtin_to_boolean(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "boolean")

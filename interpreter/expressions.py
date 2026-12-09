@@ -2,7 +2,7 @@
 
 from pydantic.dataclasses import dataclass
 from pydantic import Field
-from .luna_types import Expression, EvalExpr, LvMap
+from .interpreter_types import Expression, EvalExpr, LvMap
 from .operators import EqualityOp, AdditionOp, MultiplicationOp
 from collections.abc import Callable
 from .utils import luna_throw
@@ -59,10 +59,14 @@ class Function(Expression):
   body: Program
   # binding_scope_state to be populated during evaluation
   binding_scope_state: LvMap | None = None
+  def __str__(self):
+    return f'<Function>{self.params}'
 
 @dataclass
 class BuiltinFunction(Expression):
   python_fn: Callable
+  def __str__(self):
+    return '<BuiltinFunction>'
 
 @dataclass
 class UnitExpr(Expression):

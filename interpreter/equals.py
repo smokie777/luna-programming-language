@@ -1,8 +1,8 @@
 # equals.py
 
-from .luna_types import Lv, LvMap, LvVoid, LvType
+from .interpreter_types import Lv, LvMap, LvVoid
 
-# Returns whether two values are equal.
+# Returns whether two values are equal, based on value equality.
 # Different types are never equal.
 # Collection data structure equality is implemented as deep equality.
 def luna_equals(a:Lv, b:Lv) -> bool:
@@ -40,12 +40,6 @@ def luna_equals(a:Lv, b:Lv) -> bool:
       match b:
         case LvVoid():
           return True
-    case LvType():
-      match b:
-        case LvType():
-          # two types are equal if
-          # a's types are a subset of b's types.
-          return a.types <= b.types
   return False
 
 def luna_notequals(a:Lv, b:Lv) -> bool:

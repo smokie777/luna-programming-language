@@ -1,7 +1,7 @@
 # luna_void.py
 
 from pydantic.dataclasses import dataclass
-from .luna_types import LvVoid
+from .interpreter_types import LvVoid
 
 @dataclass
 class LunaVoid(LvVoid):

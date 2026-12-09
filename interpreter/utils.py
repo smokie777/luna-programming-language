@@ -1,6 +1,6 @@
 # utils.py
 
-from .luna_types import Lv, LvNum, LvMap
+from .interpreter_types import Lv, LvNum, LvMap
 
 def luna_throw(message: str):
   raise Exception(f'[LUNA INTERPRETER ERROR] {message}')
