@@ -372,27 +372,28 @@ Make a Blueprint with: `blueprint(name:string, parent:blueprint|void, map:map)`
 Make a Unit with: `blueprint_instance(map:map)`
 
 ```
--> bug_blueprint blueprint(
+-> bug blueprint(
   "bug", void, map`
     'is_bug':true,
     'name':void
   `
 )
--> silverfish_blueprint blueprint(
-  "silverfish", bug_blueprint, map`
+-> silverfish blueprint(
+  "silverfish", bug, map`
     'food':0,
     'eat_food':f(){=> food food + 1}
   `
 )
--> silverfish silverfish_blueprint(map`
+-> bob silverfish(map`
   'name':'bob'
 `)
-print(silverfish\is_bug) # true
-print(silverfish\name) # 'bob'
-print(silverfish\food) # 0
-silverfish\eat_food()
-print(silverfish\food) # 1
-
+print(bob\is_bug) # true
+print(bob\name) # 'bob'
+print(bob\food) # 0
+bob\eat_food()
+print(bob\food) # 1
+print(isinstance(bob, silverfish)) # true
+print(isinstance(bob, bug)) # true
 ```
 
 Note that the function `eat_food` is bound to the Unit, so it has access to the variable `food`. At the interpreter level, this binding creates a new binding scope (containing Unit properties) between the function scope and the function invocation scope. Only functions defined at Unit definition will be bound - functions added into the Unit later will have no binding.
