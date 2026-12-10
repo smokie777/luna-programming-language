@@ -9,13 +9,17 @@ from textwrap import indent
 # - boolean and unhashable keys will be stored in an associative array.
 #   - this avoids a python quirk where true and 1 hash to the same thing
 class LunaMap():
-  def __init__(self, initial_items_aa: list[list] | None = None):
+  def __init__(
+    self,
+    initial_items_aa: list[list] | None = None
+  ):
     from .equals import luna_equals
     if initial_items_aa is None:
       initial_items_aa = []
     self.aa: list[list] = []
     self.d: dict = {}
     self.equals_fn = luna_equals
+    self._can_add_or_delete_keys = True
     for k, v in initial_items_aa:
       self.set(k, v)
 
@@ -44,6 +48,12 @@ class LunaMap():
     ret = [kvp for kvp in self.aa]
     for k, v in self.d.items():
       ret.append([k, v])
+    return ret
+
+  def shallow_copy(self):
+    ret = LunaMap()
+    for k, v in self.items():
+      ret.set(k, v)
     return ret
   
   def containskey(self, target_key):
@@ -82,6 +92,8 @@ class LunaMap():
     luna_throw(f'Could not access non-existent Map key: {target_key}')
 
   def set(self, k, v):
+    if not self._can_add_or_delete_keys and not self.containskey(k):
+      luna_throw(f'This specific Map does not allow adding new keys. Key: {k}')
     if self._is_hashable(k):
       self.d[k] = v
       return v
@@ -93,6 +105,8 @@ class LunaMap():
     return v
 
   def delete(self, target_key):
+    if not self._can_add_or_delete_keys:
+      luna_throw(f'This specific Map does not allow deleting keys. Key: {target_key}')
     if self._is_hashable(target_key):
       if target_key in self.d:
         del self.d[target_key]

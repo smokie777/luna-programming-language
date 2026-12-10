@@ -357,40 +357,47 @@ b()
 
 Invoking a non-invokable, non-frozen expression is allowed - the expression will simply be evaluated normally.
 
-
 One eventual goal is to implement composable Programs - for example, combining two Programs by concatenating their lists of expressions.
 
+# UNITS, BLUEPRINTS
 
-# UNITS
+A Unit, Luna's equivalent of a "class", is a data structure that encapsulates data, functions, types, inheritance, and function bindings.
 
-A Unit, Luna's equivalent of a "class" or "struct", is a self-contained key-value pair collection where each Unit function has its scope bound to that of the Unit itself.
+A Unit is constructed by invoking a Blueprint, which describes which properties are allowed on the Unit. Blueprints may inherit from other blueprints.
 
-```
-unit`
-  property1: value1,
-  function1: value2,
-`
-```
+A Unit will have all, and only, properties listed on the Blueprint and its inheritances. A Unit may not delete its properties.
 
-Accessing properties (and functions) of a Unit is the same as accessing properties on a Map. 
+Make a Blueprint with: `blueprint(name:string, parent:blueprint|void, map:map)`
+
+Make a Unit with: `blueprint_instance(map:map)`
 
 ```
--> my_unit unit`
-  'foo':1,
-  'add_foo':f(val){
-    => foo foo+val
-  }
-`
-print(u\foo) # 1
-u\add_foo(3)
-print(u\foo) # 4
-u\bar = 'bar'
-print(u\bar) # 'bar'
+-> bug_blueprint blueprint(
+  "bug", void, map`
+    'is_bug':true,
+    'name':void
+  `
+)
+-> silverfish_blueprint blueprint(
+  "silverfish", bug_blueprint, map`
+    'food':0,
+    'eat_food':f(){=> food food + 1}
+  `
+)
+-> silverfish silverfish_blueprint(map`
+  'name':'bob'
+`)
+print(silverfish\is_bug) # true
+print(silverfish\name) # 'bob'
+print(silverfish\food) # 0
+silverfish\eat_food()
+print(silverfish\food) # 1
+
 ```
 
-Note that the function `add_foo` is bound to the Unit, so it has access to the variable `foo`. At the interpreter level, this binding creates a new binding scope in between the function scope and the scope in which the function was invoked. Only functions defined at Unit definition will be bound - functions added into the Unit later will have no binding.
+Note that the function `eat_food` is bound to the Unit, so it has access to the variable `food`. At the interpreter level, this binding creates a new binding scope (containing Unit properties) between the function scope and the function invocation scope. Only functions defined at Unit definition will be bound - functions added into the Unit later will have no binding.
 
-Eventually, more advanced Unit functionality will be added, like triggering effects when a Unit property changes.
+Eventually, more Unit functionality will be added, like triggering effects when a Unit property changes.
 
 # FROZEN EXPRESSIONS
 
@@ -482,6 +489,10 @@ lowercase(str) -> str               make every char lowercase
 max(list) -> number                 maximum of a list of numbers
 min(list) -> number                 minimum of a list of numbers
 round(number, digits) -> number     round a number to digits decimals
+
+# Unit built-ins:
+blueprint(str, parent, map) -> b    create a new blueprint
+isinstance(a, blueprint)            whether a is an instance of blueprint
 ```
 
 # LUNA STANDARD LIBRARY

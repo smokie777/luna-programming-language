@@ -100,3 +100,11 @@ def test_map_arithmetic():
   assert luna_minus(a, b).items() == LunaMap([
     ["b", 2]
   ]).items()
+
+def test_map_shallow_copy():
+  a = LunaMap([["a", 1], [["b"], 2]])
+  b = a.shallow_copy()
+  b.set("a", 99)
+  b.set(["b"], 100)
+  assert a.get("a") == 1
+  assert a.get(["b"]) == 2

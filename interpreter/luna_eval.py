@@ -2,17 +2,20 @@
 
 from .expressions import *
 from .typeutils import luna_to_boolean
-from .utils import luna_throw
+from .utils import luna_throw, mutate_exact_num_args
 from .Env import Env
 from .create_default_env import create_default_env
-from .interpreter_types import EvalExpr, LunaVoid
+from .interpreter_types import EvalExpr
 from .equals import luna_equals
 from common.mappings import EQUALITY_OP_TO_EVAL_FN, ADDITION_OP_TO_EVAL_FN, MULTIPLICATION_OP_TO_EVAL_FN
 from .accessors import luna_accessor_get, luna_accessor_set
 from .LunaMap import LunaMap
+from .LunaBlueprint import LunaBlueprint
 from .LunaUnit import LunaUnit
 from .arithmetic import luna_power, luna_inverse
 from typing import overload
+from .LunaVoid import LunaVoid
+from .eval_helpers import eval_to_map_or_throw
 
 # Recursively traverses AST to evaluate it.
 # Each function call creates a new scope (env).
@@ -27,10 +30,10 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
     luna_throw(f'Recursion depth of 50 exceeded!')
 
   match expr:
-    case bool() | str() | int() | float() | list() | LunaMap() | LunaVoid() | LunaUnit() | Function() | BuiltinFunction():
+    case bool() | str() | int() | float() | list() | LunaMap() | LunaVoid() | LunaUnit() | Function() | BuiltinFunction() | LunaBlueprint():
       # BASE CASE:
       # - value types are already fully evaluated.
-      # - function types are to be evaluated through Invoke().
+      # - invokables are to be evaluated through Invoke().
       return expr
     case ListExpr(l):
       ret: list = [luna_eval(i, env) for i in l]
@@ -39,12 +42,6 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
       return LunaMap([
         [luna_eval(k, env), luna_eval(v, env)] for k, v in aa
       ])
-    case UnitExpr(mapexpr):
-      unit_map: LunaMap = luna_eval(mapexpr, env)
-      for v in unit_map.values():
-        if isinstance(v, Function):
-          v.binding_scope_state = unit_map
-      return LunaUnit(unit_map)
     case Frozen(e):
       return e
     case Program(l):
@@ -77,8 +74,14 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
             luna_throw('Can\'t Continue a loop in scope outside current Function scope.')
         case BuiltinFunction(python_fn):
           return python_fn(luna_eval, env, args)
+        case LunaBlueprint():
+          mutate_exact_num_args(args, 1, "unit")
+          args_map = LunaMap() if args[0] is None else (
+            eval_to_map_or_throw(args[0], luna_eval, env, "unit arg 1")
+          )
+          return LunaUnit(args_map, invokable)
         case _:
-          # invoking anything else behaves like eval()
+          # invoking a non-invokable simply evaluates as usual
           return luna_eval(invokable, env)
     case IfThenElse(condition, if_branch, else_branch):
       if luna_to_boolean(luna_eval(condition, env)):

@@ -66,10 +66,6 @@ class BuiltinFunction(Expression):
     return '<BuiltinFunction>'
 
 @dataclass
-class UnitExpr(Expression):
-  mapexpr: MapExpr
-
-@dataclass
 class Switch(Expression):
   condition: EvalExpr
   cases: list[EvalExpr]

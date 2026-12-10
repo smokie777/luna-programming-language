@@ -5,6 +5,7 @@ from .expressions import Function, EvalExpr
 from .interpreter_types import LvNum, LunaMap
 from collections.abc import Callable
 from .Env import Env
+from .LunaBlueprint import LunaBlueprint
 
 def eval_to_list_or_throw(e: EvalExpr, eval_fn: Callable, env: Env, description: str) -> list:
   ret = eval_fn(e, env)
@@ -41,3 +42,9 @@ def eval_to_string_or_throw(e: EvalExpr, eval_fn: Callable, env: Env, descriptio
   if isinstance(ret, str):
     return ret
   luna_throw(f'{description} must be a String, got: {ret}')
+
+def eval_to_blueprint_or_throw(e: EvalExpr, eval_fn: Callable, env: Env, description: str) -> LunaBlueprint:
+  ret = eval_fn(e, env)
+  if isinstance(ret, LunaBlueprint):
+    return ret
+  luna_throw(f'{description} must be a Blueprint, got: {ret}')

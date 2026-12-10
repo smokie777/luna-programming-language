@@ -10,6 +10,7 @@ from ..LunaMap import LunaMap
 from ..adapters import python_to_luna_value, luna_to_json_value
 from ..expressions import Function, BuiltinFunction
 from ..LunaVoid import luna_void
+from ..LunaBlueprint import LunaBlueprint
 import requests
 
 def builtin_print(eval_fn, env, args):
@@ -38,6 +39,8 @@ def builtin_type(eval_fn, env, args) -> str:
       return "list"
     case LunaMap():
       return "map"
+    case LunaBlueprint():
+      return "blueprint"
     case LunaUnit():
       return "unit"
     case LunaVoid():
