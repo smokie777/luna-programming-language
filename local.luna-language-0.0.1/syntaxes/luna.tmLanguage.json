@@ -41,10 +41,6 @@
       "match": "\\bmap\\b"
     },
     {
-      "name": "storage.type.unit.luna",
-      "match": "\\bunit\\b"
-    },
-    {
       "name": "keyword.operator.assignment.luna",
       "match": "- *>|= *>"
     },
@@ -102,6 +98,10 @@
     {
       "name": "support.function.number.luna",
       "match": "\\b(max|min|round)\\b(?= *\\()"
+    },
+    {
+      "name": "support.function.unit.luna",
+      "match": "\\b(blueprint|isinstance)\\b(?=\\s*\\()"
     },
     {
       "name": "constant.language.default.luna",
