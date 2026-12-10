@@ -427,6 +427,7 @@ A list of all built-in functions:
 ```
 # Generic built-ins:
 print(expr) -> False                print to console
+type(expr) -> string                get an expression's evaluated type
 test(expr1, expr2) -> bool          test if expr1 = expr2
 boolean(expr) -> boolean            convert to boolean
 string(expr) -> string              convert to string
