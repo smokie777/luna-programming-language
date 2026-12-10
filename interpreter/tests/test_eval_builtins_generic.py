@@ -4,7 +4,6 @@ from ..expressions import *
 from .test_utils import assert_builtin_fn_call
 from ..LunaMap import LunaMap
 from ..LunaVoid import luna_void
-import pytest
 
 def make_num_two_node():
   return Sum([1, 1])

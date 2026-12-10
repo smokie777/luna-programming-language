@@ -1,8 +1,10 @@
 # luna_parse.py
 
-from interpreter.expressions import *
-from interpreter.LunaVoid import luna_void
+from collections.abc import Callable
 from tokenizer.Token import *
+from interpreter.expressions import *
+from interpreter.interpreter_types import EvalExpr
+from interpreter.LunaVoid import luna_void
 from .utils import luna_throw
 from common.mappings import TOKEN_TO_EQUALITY_OP, TOKEN_TO_ADDITION_OP, TOKEN_TO_MULTIPLICATION_OP
 from common.constants import ReservedKeywords, RESERVED_KEYWORDS_SET, BUILTIN_KEYWORDS_SET

@@ -1,6 +1,5 @@
 # test_adapters.py
 
-import pytest
 from ..LunaMap import LunaMap
 from ..LunaVoid import luna_void
 from ..equals import luna_equals

@@ -586,3 +586,5 @@ All testing commands should be run from the root directory:
 `python -m pytest parser/tests/test_parse.py` to run one specific test file
 
 `python -m pytest parser/tests/test_parse.py::test_parse_or` to run one specific test method
+
+`python -m mypy --explicit-package-bases --follow-imports=silent --exclude '(^|/)tests/' main.py tokenizer parser interpreter common` to run type checking

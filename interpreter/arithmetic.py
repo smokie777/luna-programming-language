@@ -1,13 +1,12 @@
 # arithmetic.py
 
-from .interpreter_types import Lv, LunaMap, LvPrimitive
-from .typeutils import *
+from .interpreter_types import Lv, LvNum
+from .typeutils import luna_coerce, luna_to_list, luna_to_number, luna_to_string
 from .equals import luna_equals
 from .utils import luna_throw
 from math import trunc
 from .LunaMap import LunaMap
 from .expressions import EvalExpr
-from typing import cast
 
 # Returns the falsey value associated with the given value's type
 def luna_to_falsey_value(v: EvalExpr) -> str|bool|int|list:
@@ -56,14 +55,12 @@ def luna_inverse_concatenate(a: EvalExpr, b: EvalExpr) -> str|list:
   return a[:len(a)-len(b)] if luna_equals(a[-len(b):], b) else a
 
 # Repeats a list or string count times.
-# If count is zero, the type of seq is set to its falsey value.
-# If count is negative, seq is repeated, the inverted.
+# If count is zero, returns an empty seq of the same type.
+# If count is negative, seq is inverted after being repeated.
 def luna_repeat_sequence(seq: str|list, count: int|float) -> str|list:
   count = int(count)
-  if count == 0:
-    return cast(str|list, luna_to_falsey_value(seq))
   result = seq * abs(count)
-  return cast(str|list, luna_inverse(result)) if count < 0 else result 
+  return result[::-1] if count < 0 else result
 
 # Divides a list or string by another list or string, or by a count.
 # If dividing by a count, returns the contiguous subsequence repeated exactly count times.
@@ -82,7 +79,7 @@ def luna_divide_sequence(seq: list|str, divisor: EvalExpr) -> Lv:
       count = len(seq) // len(divisor)
       if luna_equals(luna_repeat_sequence(divisor, count), seq):
         return count
-      inverse_divisor = cast(list|str, luna_inverse(divisor))
+      inverse_divisor = divisor[::-1]
       inverse_count = len(seq) // len(inverse_divisor)
       if luna_equals(luna_repeat_sequence(inverse_divisor, inverse_count), seq):
         return inverse_count * -1
@@ -96,7 +93,7 @@ def luna_divide_sequence(seq: list|str, divisor: EvalExpr) -> Lv:
         return seq
       subseq = seq[:len(seq)//abs_count_int]
       if count_int < 0:
-        subseq = cast(list|str, luna_inverse(subseq))
+        subseq = subseq[::-1]
       if luna_equals(luna_repeat_sequence(subseq, count_int), seq):
         return subseq
       return seq

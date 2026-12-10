@@ -3,7 +3,7 @@
 import pytest
 from ..luna_parse import luna_parse
 from interpreter.expressions import *
-from interpreter.operators import *
+from interpreter.operators import EqualityOp
 from tokenizer.luna_tokenize import luna_tokenize
 
 def assert_parse_expr_tokens(source, expected):

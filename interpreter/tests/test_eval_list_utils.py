@@ -4,7 +4,6 @@ from ..expressions import *
 from ..luna_eval import luna_eval
 from .test_utils import assert_builtin_fn_call
 from ..equals import luna_equals
-import pytest
 
 def assert_builtin_not_mutate(builtin_name:str, builtin_args:list):
   assert luna_eval(Program([

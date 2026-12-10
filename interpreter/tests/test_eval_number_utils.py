@@ -1,7 +1,6 @@
 # test_eval_string_utils.py
 
 from .test_utils import assert_builtin_fn_call
-import pytest
 
 def test_eval_max():
   assert_builtin_fn_call("max", [[]], False)

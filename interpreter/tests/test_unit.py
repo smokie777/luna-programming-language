@@ -5,7 +5,6 @@ from ..luna_eval import luna_eval
 from ..equals import luna_equals
 from ..LunaMap import LunaMap
 from ..LunaUnit import LunaUnit
-import pytest
 
 def assert_unit(exprs, expected):
   unit_map = LunaMap([

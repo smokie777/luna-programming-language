@@ -2,7 +2,7 @@
 
 from ..eval_helpers import eval_to_string_or_throw
 from ..utils import mutate_exact_num_args
-from ..expressions import *
+from ..expressions import BuiltinFunction
 
 def builtin_trim(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "trim")

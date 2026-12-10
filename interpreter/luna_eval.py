@@ -1,7 +1,7 @@
 # eval.py
 
 from .expressions import *
-from .typeutils import *
+from .typeutils import luna_to_boolean
 from .utils import luna_throw
 from .Env import Env
 from .create_default_env import create_default_env
@@ -12,10 +12,14 @@ from .accessors import luna_accessor_get, luna_accessor_set
 from .LunaMap import LunaMap
 from .LunaUnit import LunaUnit
 from .arithmetic import luna_power, luna_inverse
-from typing import cast
+from typing import overload
 
 # Recursively traverses AST to evaluate it.
 # Each function call creates a new scope (env).
+@overload
+def luna_eval(expr: MapExpr, env: Env | None = None) -> LunaMap: ...
+@overload
+def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr: ...
 def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
   if env is None:
     env = create_default_env()
@@ -36,7 +40,7 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
         [luna_eval(k, env), luna_eval(v, env)] for k, v in aa
       ])
     case UnitExpr(mapexpr):
-      unit_map: LunaMap = cast(LunaMap, luna_eval(mapexpr, env))
+      unit_map: LunaMap = luna_eval(mapexpr, env)
       for v in unit_map.values():
         if isinstance(v, Function):
           v.binding_scope_state = unit_map
