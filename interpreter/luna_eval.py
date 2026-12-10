@@ -150,22 +150,28 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
     case EqualityChain(items, operators):
       prev = None
       curr = luna_eval(items[0], env)
-      for idx, op in enumerate(operators):
+      for idx, equality_op in enumerate(operators):
         prev = curr
         curr = luna_eval(items[idx + 1], env)
-        result = EQUALITY_OP_TO_EVAL_FN[op](prev, curr)
+        result = EQUALITY_OP_TO_EVAL_FN[equality_op](prev, curr)
         if not result:
           return False
       return True
     case AdditionChain(items, operators):
       acc = luna_eval(items[0], env)
-      for idx, op in enumerate(operators):
-        acc = ADDITION_OP_TO_EVAL_FN[op](acc, luna_eval(items[idx + 1], env))
+      for idx, addition_op in enumerate(operators):
+        acc = ADDITION_OP_TO_EVAL_FN[addition_op](
+          acc,
+          luna_eval(items[idx + 1], env)
+        )
       return acc
     case MultiplicationChain(items, operators):
       acc = luna_eval(items[0], env)
-      for idx, op in enumerate(operators):
-        acc = MULTIPLICATION_OP_TO_EVAL_FN[op](acc, luna_eval(items[idx + 1], env))
+      for idx, multiplication_op in enumerate(operators):
+        acc = MULTIPLICATION_OP_TO_EVAL_FN[multiplication_op](
+          acc,
+          luna_eval(items[idx + 1], env)
+        )
       return acc
     case Exponent(items):
       acc = luna_eval(items[0], env)

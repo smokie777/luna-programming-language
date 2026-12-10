@@ -1,15 +1,16 @@
 # arithmetic.py
 
-from .interpreter_types import Lv, LunaMap
+from .interpreter_types import Lv, LunaMap, LvPrimitive
 from .typeutils import *
 from .equals import luna_equals
 from .utils import luna_throw
 from math import trunc
 from .LunaMap import LunaMap
 from .expressions import EvalExpr
+from typing import cast
 
 # Returns the falsey value associated with the given value's type
-def luna_to_falsey_value(v: EvalExpr) -> Lv:
+def luna_to_falsey_value(v: EvalExpr) -> str|bool|int|list:
   match v:
     case str():
       return ""
@@ -46,8 +47,10 @@ def luna_inverse(v: EvalExpr) -> Lv:
 # Returns a new list or string which is the result of
 # removing the sequence b from the end of a.
 # Returns a if a does not end with b.
-def luna_inverse_concatenate(a: str|list, b: str|list) -> str|list:
+def luna_inverse_concatenate(a: EvalExpr, b: EvalExpr) -> str|list:
   a, b = luna_coerce(a, b)
+  if not (isinstance(a, str|list) and isinstance(b, str|list)):
+    luna_throw(f'Inverse concatenate can only be performed on strings and lists, got: {a}, {b}')
   if len(a) < len(b) or len(b) == 0:
     return a
   return a[:len(a)-len(b)] if luna_equals(a[-len(b):], b) else a
@@ -55,47 +58,48 @@ def luna_inverse_concatenate(a: str|list, b: str|list) -> str|list:
 # Repeats a list or string count times.
 # If count is zero, the type of seq is set to its falsey value.
 # If count is negative, seq is repeated, the inverted.
-def luna_repeat_sequence(seq: str|list, count: int) -> str|list:
+def luna_repeat_sequence(seq: str|list, count: int|float) -> str|list:
+  count = int(count)
   if count == 0:
-    return luna_to_falsey_value(seq)
+    return cast(str|list, luna_to_falsey_value(seq))
   result = seq * abs(count)
-  return luna_inverse(result) if count < 0 else result 
+  return cast(str|list, luna_inverse(result)) if count < 0 else result 
 
 # Divides a list or string by another list or string, or by a count.
 # If dividing by a count, returns the contiguous subsequence repeated exactly count times.
 # If dividing by a list or string, returns the count that list or string is repeated.
 # Division by zero is not allowed.
 # Division must be clean - remainders or float counts are not allowed.
-def luna_divide_sequence(seq: list|str, divisor: Lv) -> Lv:
-  if luna_equals(divisor, luna_to_falsey_value(divisor)):
-    luna_throw(f'can\'t divide by a falsey value: {divisor}')
-  if isinstance(divisor, list | str):
-    if ( # different types do not divide
-      isinstance(seq, list) and isinstance(divisor, str)
-      or isinstance(seq, str) and isinstance(divisor, list)
-    ):
+def luna_divide_sequence(seq: list|str, divisor: EvalExpr) -> Lv:
+  match divisor:
+    case list() | str():
+      if type(seq) != type(divisor):
+        return seq
+      if not len(divisor):
+        luna_throw(f'can\'t divide by a falsey value: {divisor}')
+      if len(seq) % len(divisor) != 0: # must divide evenly
+        return seq
+      count = len(seq) // len(divisor)
+      if luna_equals(luna_repeat_sequence(divisor, count), seq):
+        return count
+      inverse_divisor = cast(list|str, luna_inverse(divisor))
+      inverse_count = len(seq) // len(inverse_divisor)
+      if luna_equals(luna_repeat_sequence(inverse_divisor, inverse_count), seq):
+        return inverse_count * -1
       return seq
-    if len(seq) % len(divisor) != 0:
+    case int() | float():
+      count_int = int(luna_to_number(divisor))
+      if divisor == 0:
+        luna_throw(f'can\'t divide by a falsey value: {divisor}')
+      abs_count_int = abs(count_int)
+      if len(seq) % abs_count_int != 0:
+        return seq
+      subseq = seq[:len(seq)//abs_count_int]
+      if count_int < 0:
+        subseq = cast(list|str, luna_inverse(subseq))
+      if luna_equals(luna_repeat_sequence(subseq, count_int), seq):
+        return subseq
       return seq
-    count = len(seq) // len(divisor)
-    if luna_equals(luna_repeat_sequence(divisor, count), seq):
-      return count
-    inverse_divisor = luna_inverse(divisor)
-    inverse_count = len(seq) // len(inverse_divisor)
-    if luna_equals(luna_repeat_sequence(inverse_divisor, inverse_count), seq):
-      return inverse_count * -1
-    return seq
-  elif isinstance(divisor, bool | int | float):
-    count_int = int(luna_to_number(divisor))
-    abs_count_int = abs(count_int)
-    if len(seq) % abs_count_int != 0:
-      return seq
-    subseq: Lv = seq[:len(seq)//abs_count_int]
-    if count_int < 0:
-      subseq = luna_inverse(subseq)
-    if luna_equals(luna_repeat_sequence(subseq, count_int), seq):
-      return subseq
-    return seq
   luna_throw(f'can\'t sequence divide {seq} by {divisor}.')
   
 # Returns the result of adding b to a.
@@ -254,7 +258,7 @@ def luna_remainder(a: EvalExpr, b: EvalExpr) -> Lv:
 # numbers: exponentiation
 # strings and lists: error, as sequences can only be multiplied by numbers
 # booleans: convert up hierarchy to numbers
-def luna_power(a: EvalExpr, b: EvalExpr) -> Lv:
+def luna_power(a: EvalExpr, b: EvalExpr) -> LvNum:
   match a:
     case bool() | int() | float():
       match b:
