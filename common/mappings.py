@@ -1,10 +1,11 @@
 # mappings.py
 
-from tokenizer.Token import TokenDivide, TokenEquals, TokenGt, TokenGte, TokenLt, TokenLte, TokenMinus, TokenNotEquals, TokenPercent, TokenPlus, TokenTimes
+from tokenizer.Token import TokenDivide, TokenEquals, TokenGt, TokenGte, TokenLt, TokenLte, TokenMinus, TokenNotEquals, TokenPercent, TokenPlus, TokenTimes, TokenCaret
 from interpreter.operators import EqualityOp, AdditionOp, MultiplicationOp
 from interpreter.equals import luna_equals, luna_notequals
 from interpreter.inequality import luna_lt, luna_gt, luna_lte, luna_gte
 from interpreter.arithmetic import luna_plus, luna_minus, luna_divide, luna_times, luna_remainder
+from interpreter.expressions import Sum, Difference, Product, Quotient, RemainderAll, Exponent
 
 TOKEN_TO_EQUALITY_OP = {
   TokenEquals: EqualityOp.EQUALS,
@@ -24,6 +25,15 @@ TOKEN_TO_MULTIPLICATION_OP = {
   TokenTimes: MultiplicationOp.TIMES,
   TokenDivide: MultiplicationOp.DIVIDE,
   TokenPercent: MultiplicationOp.PERCENT
+}
+
+TOKEN_TO_ARITHMETIC_EXPR = {
+  TokenPlus: Sum,
+  TokenMinus: Difference,
+  TokenTimes: Product,
+  TokenDivide: Quotient,
+  TokenPercent: RemainderAll,
+  TokenCaret: Exponent,
 }
 
 EQUALITY_OP_TO_EVAL_FN = {

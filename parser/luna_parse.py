@@ -6,7 +6,7 @@ from interpreter.expressions import *
 from interpreter.interpreter_types import EvalExpr
 from interpreter.LunaVoid import luna_void
 from .utils import luna_throw
-from common.mappings import TOKEN_TO_EQUALITY_OP, TOKEN_TO_ADDITION_OP, TOKEN_TO_MULTIPLICATION_OP
+from common.mappings import TOKEN_TO_EQUALITY_OP, TOKEN_TO_ADDITION_OP, TOKEN_TO_MULTIPLICATION_OP, TOKEN_TO_ARITHMETIC_EXPR
 from common.constants import ReservedKeywords, RESERVED_KEYWORDS_SET, BUILTIN_KEYWORDS_SET
 
 # A recursive descent parser which takes a 1-D list of tokens and returns an AST of Expressions.
@@ -394,6 +394,10 @@ def luna_parse(
   def parse_accessor_set(is_global=False):
     nonlocal idx
     consume()
+    compound_assignment_token: Token|None = None
+    if type(current()) in TOKEN_TO_ARITHMETIC_EXPR:
+      compound_assignment_token = type(current())
+      consume()
     # the accessor path is kind of the same thing as the get_accessor,
     # as get_accessor has no special syntax besides the path...
     get_accessor = parse_accessor_get()
@@ -408,7 +412,10 @@ def luna_parse(
           print(f'[WARNING] Top-level variable name "{top_lvl_path_step}" shadows a built-in function of the same name.')
         if top_lvl_path_step == 'luna':
           print(f'[WARNING] Top-level variable name "{top_lvl_path_step}" refers to the luna standard library (which is a map). Modifying the contents of "luna" may result in unexpected behavior!')
-
+    if compound_assignment_token:
+      value_expr = TOKEN_TO_ARITHMETIC_EXPR[compound_assignment_token](
+        [get_accessor, value_expr]
+      )
     return AccessorSet(get_accessor.path, value_expr, is_global)
       
   def parse_program():

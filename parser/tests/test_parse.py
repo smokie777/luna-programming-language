@@ -233,3 +233,27 @@ def test_parse_accessor_set():
     luna_parse(luna_tokenize("-> 'loop' 3"))
   assert_parse_expr_tokens("-> a\\loop 3", AccessorSet(["a", 'loop'], 3))
   assert_parse_expr_tokens("-> a\\('loop') 3", AccessorSet(["a", 'loop'], 3))
+
+def test_parse_compound_assignment():
+  assert_parse_expr_tokens("->+ a 3", AccessorSet("a", Sum(
+    [AccessorGet("a"), 3]
+  )))
+  assert_parse_expr_tokens("->- a 3", AccessorSet("a", Difference(
+    [AccessorGet("a"), 3]
+  )))
+  assert_parse_expr_tokens("->* a 3", AccessorSet("a", Product(
+    [AccessorGet("a"), 3]
+  )))
+  assert_parse_expr_tokens("->/ a 3", AccessorSet("a", Quotient(
+    [AccessorGet("a"), 3]
+  )))
+  assert_parse_expr_tokens("->% a 3", AccessorSet("a", RemainderAll(
+    [AccessorGet("a"), 3]
+  )))
+  assert_parse_expr_tokens("->^ a 3", AccessorSet("a", Exponent(
+    [AccessorGet("a"), 3]
+  )))
+  assert_parse_expr_tokens("=>+ a 3", AccessorSet("a", Sum(
+    [AccessorGet("a"), 3]
+  ), True))
+  
