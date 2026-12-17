@@ -21,7 +21,7 @@ def python_to_luna_value(value) -> Lv:
         lunamap.set(k, python_to_luna_value(v))
       return lunamap
     case _:
-      luna_throw(f'can\'t convert non-compatible python value to a luna value.\ntype: {type(value)}\nvalue:{value}')
+      luna_throw(f'can\'t convert specified python value to a luna value.\ntype: {type(value)}\nvalue:{value}')
 
 # converts a luna value into a python json value (dict)
 def luna_to_json_value(value: Lv):
@@ -42,4 +42,4 @@ def luna_to_json_value(value: Lv):
         d[k] = luna_to_json_value(v)
       return d
     case _:
-      luna_throw(f'can\'t convert non-luna value to json.\ntype: {type(value)}\nvalue:{value}')
+      luna_throw(f'can\'t convert specified luna value to json:\ntype: {type(value)}\nvalue: {value}')

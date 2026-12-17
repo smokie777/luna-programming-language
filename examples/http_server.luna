@@ -1,0 +1,21 @@
+# this example code creates and starts a new http server.
+# the server has a get endpoint "/get", which responds with the value of foo.
+# the server has a post endpoint "/add", which adds the value of "adding" to foo,
+# then responds with the value of foo.
+
+-> foo 0
+
+httpserver(
+  5000,
+  map`
+    '/get': f(){
+      map`'foo':foo`
+    }
+  `,
+  map`
+    '/add': f(body){
+      =>+ foo body\adding
+      map`'foo':foo`
+    }
+  `
+)

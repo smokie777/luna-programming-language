@@ -7,11 +7,9 @@ from ..eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw
 from ..equals import luna_equals
 from common.error_handling import LunaRuntimeError, LunaTestError
 from ..LunaMap import LunaMap
-from ..adapters import python_to_luna_value, luna_to_json_value
 from ..expressions import Function, BuiltinFunction
 from ..LunaVoid import luna_void
 from ..LunaBlueprint import LunaBlueprint
-import requests
 
 def builtin_print(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "print")
@@ -115,7 +113,7 @@ def builtin_getindexof(eval_fn, env, args):
       v = eval_to_string_or_throw(args[1], eval_fn, env, "getindexof arg 2")
       try:
         return collection.index(v)
-      except:
+      except Exception:
         return False
   luna_throw(f'builtin "getindexof" is only supported for list/str. Got: {collection}')
 
@@ -180,37 +178,6 @@ def builtin_test(eval_fn, env, args):
     raise LunaTestError(f'{expected} != {actual}')
   return True
 
-def builtin_httpget(eval_fn, env, args):
-  mutate_exact_num_args(args, 2, "httpget")
-  url = eval_to_string_or_throw(args[0], eval_fn, env, "httpget arg 0")
-  timeout = 7 if args[1] is None else eval_to_int_or_throw(args[1], eval_fn, env, "httpget arg 1")
-  if timeout <= 0:
-    raise LunaRuntimeError("httpget timeout must be > 0, if provided.")
-  response = requests.get(url, timeout=timeout)
-  ret = LunaMap()
-  ret.set('status_code', python_to_luna_value(response.status_code))
-  ret.set('headers', python_to_luna_value(response.headers))
-  ret.set('payload', python_to_luna_value(response.json()) if response.status_code == 200 else LunaMap())
-  return ret
-
-def builtin_httppost(eval_fn, env, args):
-  mutate_exact_num_args(args, 3, "httppost")
-  url = eval_to_string_or_throw(args[0], eval_fn, env, "httppost arg 0")
-  body = luna_to_json_value(eval_fn(args[1], env))
-  timeout = 7 if args[2] is None else eval_to_int_or_throw(args[2], eval_fn, env, "httpget arg 2")
-  if timeout <= 0:
-    raise LunaRuntimeError("httpget timeout must be > 0, if provided.")
-  response = requests.post(
-    url,
-    json=body, # the python dict is automatically serialized and encoded by requests
-    timeout=timeout,
-  )
-  ret = LunaMap()
-  ret.set('status_code', python_to_luna_value(response.status_code))
-  ret.set('headers', python_to_luna_value(response.headers))
-  ret.set('payload', python_to_luna_value(response.json()) if response.status_code == 200 else LunaMap())
-  return ret
-
 builtins_generic = [
   ("print", BuiltinFunction(builtin_print)),
   ("type", BuiltinFunction(builtin_type)),
@@ -229,6 +196,4 @@ builtins_generic = [
   ("slice", BuiltinFunction(builtin_slice)),
   ("replace", BuiltinFunction(builtin_replace)),
   ("error", BuiltinFunction(builtin_error)),
-  ("httpget", BuiltinFunction(builtin_httpget)),
-  ("httppost", BuiltinFunction(builtin_httppost)),
 ]

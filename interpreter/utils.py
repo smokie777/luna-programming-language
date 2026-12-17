@@ -13,8 +13,9 @@ def clamp(n: int, min_val: int, max_val: int) -> int:
     min_val = temp
   return max(min_val, min(n, max_val))
 
-# mutate a list of args to have an exact number of args,
-# filling in missing args with None.
+# mutate a list of args to have an exact number of args.
+# if too few args are provided, missing args become None.
+# if too many args are provided, throws.
 def mutate_exact_num_args(
   args: list,
   exact_num_args: int,

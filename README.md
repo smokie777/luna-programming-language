@@ -438,8 +438,6 @@ isboolean(expr) -> boolean          check if is boolean
 isstring(expr) -> boolean           check if is string
 isnumber(expr) -> boolean           check if is number
 islist(expr) -> boolean             check if is list
-httpget(url, timeout) -> map        http get request, returning json
-httppost(url, body, timeout) -> map http post request with json body, returning json
 
 # List built-ins
 getindexof(list, item) -> number    get item index from list by value
@@ -494,7 +492,13 @@ round(number, digits) -> number     round a number to digits decimals
 
 # Unit built-ins:
 blueprint(str, parent, map) -> b    create a new blueprint
-isinstance(a, blueprint)            whether a is an instance of blueprint
+isinstance(a, blueprint) -> bool    whether a is an instance of blueprint
+
+# HTTP built-ins
+httpget(url, timeout) -> map        http get request
+httppost(url, body, timeout) -> map http post request with map body
+httpserver(port, gets, posts) -> v  creates and starts an http server responding with json.
+                                    routes are maps of path:callback
 ```
 
 # LUNA STANDARD LIBRARY

@@ -1,0 +1,19 @@
+# this example code should only be run when "http_server.luna" is running.
+# this code performs some http get and post requests, and prints the responses.
+
+-> res httpget("http://127.0.0.1:5000/get")
+print(res\payload)
+
+-> res httppost("http://127.0.0.1:5000/add", map`'adding': 1`)
+print(res\payload)
+-> res httppost("http://127.0.0.1:5000/add", map`'adding': 2`)
+print(res\payload)
+
+-> res httpget("http://127.0.0.1:5000/get")
+print(res\payload)
+
+
+-> res_get_error httpget("http://127.0.0.1:5000/wrong_route")
+print(res_get_error\payload)
+-> res_post_error httppost("http://127.0.0.1:5000/wrong_route", map`'adding': 2`)
+print(res_post_error\payload)
