@@ -2,7 +2,7 @@
 
 from .LunaVoid import luna_void
 from .LunaMap import LunaMap
-from .utils import luna_throw
+from common.error_handling import LunaInterpreterError
 from .interpreter_types import Lv, LunaVoid
 from collections.abc import Mapping
 
@@ -21,7 +21,7 @@ def python_to_luna_value(value) -> Lv:
         lunamap.set(k, python_to_luna_value(v))
       return lunamap
     case _:
-      luna_throw(f'can\'t convert specified python value to a luna value.\ntype: {type(value)}\nvalue:{value}')
+      raise LunaInterpreterError(f'can\'t convert specified python value to a luna value.\ntype: {type(value)}\nvalue:{value}')
 
 # converts a luna value into a python json value (dict)
 def luna_to_json_value(value: Lv):
@@ -34,12 +34,12 @@ def luna_to_json_value(value: Lv):
       return [luna_to_json_value(i) for i in value]
     case LunaMap():
       if len(value.aa):
-        luna_throw(f'can\'t convert LunaMap with unhashable keys to json.')
+        raise LunaInterpreterError(f'can\'t convert LunaMap with unhashable keys to json.')
       d = {}
       for k, v in value.items():
         if not isinstance(k, str):
-          luna_throw(f'json object key must be a string, got: {k}')
+          raise LunaInterpreterError(f'json object key must be a string, got: {k}')
         d[k] = luna_to_json_value(v)
       return d
     case _:
-      luna_throw(f'can\'t convert specified luna value to json:\ntype: {type(value)}\nvalue: {value}')
+      raise LunaInterpreterError(f'can\'t convert specified luna value to json:\ntype: {type(value)}\nvalue: {value}')

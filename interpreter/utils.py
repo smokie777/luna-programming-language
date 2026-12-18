@@ -1,9 +1,6 @@
 # utils.py
 
-from typing import NoReturn
-
-def luna_throw(message: str) -> NoReturn:
-  raise Exception(f'[LUNA INTERPRETER ERROR] {message}')
+from common.error_handling import LunaInterpreterError
 
 # Clamp a number between a min_val and a max_val
 def clamp(n: int, min_val: int, max_val: int) -> int:
@@ -22,6 +19,6 @@ def mutate_exact_num_args(
   description: str
 ) -> None:
   if len(args) > exact_num_args:
-    luna_throw(f'{description} takes {exact_num_args} args, got: {len(args)}')
+    raise LunaInterpreterError(f'{description} takes {exact_num_args} args, got: {len(args)}')
   while len(args) < exact_num_args:
     args.append(None)

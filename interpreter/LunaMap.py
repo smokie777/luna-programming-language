@@ -1,6 +1,6 @@
 # LunaMap.py
 
-from .utils import luna_throw
+from common.error_handling import LunaInterpreterError
 from reprlib import recursive_repr
 from textwrap import indent
 
@@ -89,11 +89,11 @@ class LunaMap():
       for k, v in self.aa:
         if self.equals_fn(k, target_key):
           return v
-    luna_throw(f'Could not access non-existent Map key: {target_key}')
+    raise LunaInterpreterError(f'Could not access non-existent Map key: {target_key}')
 
   def set(self, k, v):
     if not self._can_add_or_delete_keys and not self.containskey(k):
-      luna_throw(f'This specific Map does not allow adding new keys. Key: {k}')
+      raise LunaInterpreterError(f'This specific Map does not allow adding new keys. Key: {k}')
     if self._is_hashable(k):
       self.d[k] = v
       return v
@@ -106,7 +106,7 @@ class LunaMap():
 
   def delete(self, target_key):
     if not self._can_add_or_delete_keys:
-      luna_throw(f'This specific Map does not allow deleting keys. Key: {target_key}')
+      raise LunaInterpreterError(f'This specific Map does not allow deleting keys. Key: {target_key}')
     if self._is_hashable(target_key):
       if target_key in self.d:
         del self.d[target_key]

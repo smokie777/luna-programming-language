@@ -1,7 +1,8 @@
 # builtins_string.py
 
 from ..eval_helpers import eval_to_string_or_throw, eval_to_blueprint_or_throw, eval_to_map_or_throw
-from ..utils import luna_throw, mutate_exact_num_args
+from ..utils import mutate_exact_num_args
+from common.error_handling import LunaInterpreterError
 from ..expressions import BuiltinFunction
 from ..LunaBlueprint import LunaBlueprint
 from ..LunaVoid import LunaVoid
@@ -16,7 +17,7 @@ def builtin_blueprint(eval_fn, env, args):
     and not isinstance(parent, LunaVoid)
     and not isinstance(parent, LunaBlueprint)
   ):
-    luna_throw(f'blueprint args 2 must be void or Blueprint, got: {parent}')
+    raise LunaInterpreterError(f'blueprint args 2 must be void or Blueprint, got: {parent}')
   props = eval_to_map_or_throw(args[2], eval_fn, env, "blueprint arg 3")
   return LunaBlueprint(name, parent, props)
 
@@ -26,7 +27,7 @@ def builtin_luna_isinstance(eval_fn, env, args):
   if isinstance(a, LunaUnit):
     a = a.blueprint
   elif not isinstance(a, LunaBlueprint):
-    luna_throw(f'isinstance arg 1 must be a Unit or Blueprint, got: {a}')
+    raise LunaInterpreterError(f'isinstance arg 1 must be a Unit or Blueprint, got: {a}')
   b = eval_to_blueprint_or_throw(args[1], eval_fn, env, "isinstance arg 2")
   return a.luna_isinstance(b)
 

@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from .interpreter_types import Expression, EvalExpr, LunaMap
 from .operators import EqualityOp, AdditionOp, MultiplicationOp
 from collections.abc import Callable
-from .utils import luna_throw
+from common.error_handling import LunaInterpreterError
 
 @dataclass
 class MapExpr(Expression):
@@ -12,7 +12,7 @@ class MapExpr(Expression):
   def __post_init__(self):
     for l in self.aa:
       if len(l) != 2:
-        luna_throw("All inner lists for MapExpr must have length=2")
+        raise LunaInterpreterError("All inner lists for MapExpr must have length=2")
 
 @dataclass
 class ListExpr(Expression):
@@ -39,7 +39,7 @@ class AccessorGet(Expression):
   path: list[EvalExpr] | str
   def __post_init__(self):
     if not len(self.path):
-      luna_throw(f'Accessor path must contain minimum 1 step. Got: 0')
+      raise LunaInterpreterError(f'Accessor path must contain minimum 1 step. Got: 0')
 
 @dataclass
 class AccessorSet(Expression):
@@ -48,7 +48,7 @@ class AccessorSet(Expression):
   is_global: bool = False
   def __post_init__(self):
     if not len(self.path):
-      luna_throw(f'Accessor path must contain minimum 1 step. Got: 0')
+      raise LunaInterpreterError(f'Accessor path must contain minimum 1 step. Got: 0')
 
 @dataclass
 class Function(Expression):

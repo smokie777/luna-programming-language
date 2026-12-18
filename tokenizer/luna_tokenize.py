@@ -3,7 +3,7 @@
 from .Token import *
 from .luna_lex import luna_lex
 from enum import Enum
-from .utils import luna_throw
+from common.error_handling import LunaTokenizerError
 
 # Luna's tokenizer is a small state machine with these valid states
 class State(Enum):
@@ -91,7 +91,7 @@ def luna_tokenize(s: str) -> list[Token]:
         seq += c
       else:
         if seq[0] == VALID_NUMBER_CHARS:
-          luna_throw(f"Identifer name must begin with letter or underscore, and can only contain letters, underscores, and numbers. Got: {seq}")
+          raise LunaTokenizerError(f"Identifer name must begin with letter or underscore, and can only contain letters, underscores, and numbers. Got: {seq}")
         tokens.append(TokenName(seq, line_number))
         reset_state()
         continue

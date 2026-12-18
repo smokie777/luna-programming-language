@@ -3,7 +3,7 @@
 from .equals import luna_equals
 from .interpreter_types import LunaMap
 from .expressions import EvalExpr
-from .utils import luna_throw
+from common.error_handling import LunaInterpreterError
 
 # Rules for Luna inequality:
 # List/string inequality is based on length.
@@ -36,7 +36,7 @@ def luna_lt(a: EvalExpr, b: EvalExpr) -> bool:
       match b:
         case LunaMap():
           return a.size() < b.size()
-  luna_throw(f'can\'t perform inequality check between: {b},{a}')
+  raise LunaInterpreterError(f'can\'t perform inequality check between: {b},{a}')
 
 # Returns whether a is greater than b
 def luna_gt(a: EvalExpr, b: EvalExpr) -> bool:

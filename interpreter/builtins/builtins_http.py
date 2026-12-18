@@ -1,7 +1,8 @@
 # bulitins_http.py
 
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from ..utils import mutate_exact_num_args, luna_throw
+from ..utils import mutate_exact_num_args
+from common.error_handling import LunaInterpreterError
 from ..eval_helpers import eval_to_int_or_throw, eval_to_map_or_throw, eval_to_string_or_throw
 from ..adapters import python_to_luna_value, luna_to_json_value
 from ..expressions import Function, BuiltinFunction, Invoke
@@ -16,11 +17,11 @@ def builtin_httpget(eval_fn, env, args):
   url = eval_to_string_or_throw(args[0], eval_fn, env, "httpget arg 1 (url)")
   timeout = 7 if args[1] is None else eval_to_int_or_throw(args[1], eval_fn, env, "httpget arg 2 (timeout)")
   if timeout <= 0:
-    luna_throw(f'httpget timeout must be > 0, if provided. Got: {timeout}')
+    raise LunaInterpreterError(f'httpget timeout must be > 0, if provided. Got: {timeout}')
   try:
     response = requests.get(url, timeout=timeout)
   except requests.exceptions.RequestException:
-    luna_throw(f'An unknown error occurred during GET request to {url}')
+    raise LunaInterpreterError(f'An unknown error occurred during GET request to {url}')
   ret = LunaMap()
   ret.set('status_code', python_to_luna_value(response.status_code))
   ret.set('headers', python_to_luna_value(response.headers))
@@ -36,7 +37,7 @@ def builtin_httppost(eval_fn, env, args):
   if args[2] is not None:
     timeout = eval_to_int_or_throw(args[2], eval_fn, env, "httpget arg 2 (timeout)")
   if timeout <= 0:
-    luna_throw(f'httppost timeout must be > 0, if provided. Got: {timeout}')
+    raise LunaInterpreterError(f'httppost timeout must be > 0, if provided. Got: {timeout}')
   try:
     response = requests.post(
       url,
@@ -44,7 +45,7 @@ def builtin_httppost(eval_fn, env, args):
       timeout=timeout,
     )
   except requests.exceptions.RequestException:
-    luna_throw(f'An unknown error occurred during POST request to {url}')
+    raise LunaInterpreterError(f'An unknown error occurred during POST request to {url}')
   ret = LunaMap()
   ret.set('status_code', python_to_luna_value(response.status_code))
   ret.set('headers', python_to_luna_value(response.headers))
@@ -54,9 +55,9 @@ def builtin_httppost(eval_fn, env, args):
 def _validate_httpserver_routes(routes: LunaMap):
   for k, v in routes.items():
     if not isinstance(k, str):
-      luna_throw(f'httpserver route paths must be strings. Got: {k}')
+      raise LunaInterpreterError(f'httpserver route paths must be strings. Got: {k}')
     if not isinstance(v, Function):
-      luna_throw(f'httpserver route callbacks must be functions. Got: {v}')
+      raise LunaInterpreterError(f'httpserver route callbacks must be functions. Got: {v}')
 
 # creates and starts an http server built using python's http.server.
 # the server:
@@ -70,7 +71,7 @@ def builtin_httpserver(eval_fn, env, args):
   get_routes = eval_to_map_or_throw(args[1], eval_fn, env, "httpserver arg 2 (GET routes)")
   post_routes = eval_to_map_or_throw(args[2], eval_fn, env, "httpserver arg 3 (POST routes)")
   if not 1 <= port <= 65535:
-    luna_throw(f'httpserver port must be between 1 and 65535. Got: {port}')
+    raise LunaInterpreterError(f'httpserver port must be between 1 and 65535. Got: {port}')
   _validate_httpserver_routes(get_routes)
   _validate_httpserver_routes(post_routes)
 
@@ -124,7 +125,7 @@ def builtin_httpserver(eval_fn, env, args):
     # windows will resolve ::1 before 127.0.0.1, resulting in seconds of delay
     server = HTTPServer(("127.0.0.1", port), LunaHTTPServerRoutes)
   except OSError:
-    luna_throw(f'httpserver could not start on port: {port}')
+    raise LunaInterpreterError(f'httpserver could not start on port: {port}')
   with server:
     print(f'Luna httpserver running on: http://127.0.0.1:{port}')
     try:

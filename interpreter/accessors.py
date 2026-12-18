@@ -1,6 +1,7 @@
 # accessors.py
 
-from .utils import luna_throw, clamp
+from .utils import clamp
+from common.error_handling import LunaInterpreterError
 from .eval_helpers import eval_to_int_or_throw
 from .interpreter_types import LunaMap, LunaUnit
 from .expressions import AccessorGet, AccessorSet
@@ -27,7 +28,7 @@ def luna_accessor_get(eval_fn: Callable, env: Env, accessor_get_expr: AccessorGe
       case list() | str():
         idx = eval_to_int_or_throw(step, eval_fn, env, "list/str get accessor")
         if len(item) == 0:
-          luna_throw(f'empty list has no get accessors.')
+          raise LunaInterpreterError(f'empty list has no get accessors.')
         idx = clamp(idx, 0, len(item) - 1)
         if is_terminal_step:
           return item[idx]
@@ -40,7 +41,7 @@ def luna_accessor_get(eval_fn: Callable, env: Env, accessor_get_expr: AccessorGe
           return item.get(key)
         item = item.get(key)
       case _:
-        luna_throw(f'get accessors are not supported for item: {item}')
+        raise LunaInterpreterError(f'get accessors are not supported for item: {item}')
 
 def luna_accessor_set(eval_fn: Callable, env: Env, accessor_set_expr: AccessorSet):
   path = accessor_set_expr.path
@@ -55,11 +56,11 @@ def luna_accessor_set(eval_fn: Callable, env: Env, accessor_set_expr: AccessorSe
       case list() | str():
         idx = eval_to_int_or_throw(step, eval_fn, env, "list/str set accessor")
         if len(item) == 0:
-          luna_throw(f'empty list has no set accessors.')
+          raise LunaInterpreterError(f'empty list has no set accessors.')
         idx = clamp(idx, 0, len(item) - 1)
         if is_terminal_step:
           if isinstance(item, str):
-            luna_throw(f'string is immutable: {item}')
+            raise LunaInterpreterError(f'string is immutable: {item}')
           item[idx] = new_value
           return new_value
         item = item[idx]
@@ -72,4 +73,4 @@ def luna_accessor_set(eval_fn: Callable, env: Env, accessor_set_expr: AccessorSe
           return new_value
         item = item.get(key)
       case _:
-        luna_throw(f'set accessors are not supported for item: {item}')
+        raise LunaInterpreterError(f'set accessors are not supported for item: {item}')

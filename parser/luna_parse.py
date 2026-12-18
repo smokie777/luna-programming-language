@@ -5,7 +5,7 @@ from tokenizer.Token import *
 from interpreter.expressions import *
 from interpreter.interpreter_types import EvalExpr
 from interpreter.LunaVoid import luna_void
-from .utils import luna_throw
+from common.error_handling import LunaParserError
 from common.mappings import TOKEN_TO_EQUALITY_OP, TOKEN_TO_ADDITION_OP, TOKEN_TO_MULTIPLICATION_OP, TOKEN_TO_ARITHMETIC_EXPR
 from common.constants import ReservedKeywords, RESERVED_KEYWORDS_SET, BUILTIN_KEYWORDS_SET
 
@@ -31,14 +31,14 @@ def luna_parse(
   # get the current token
   def current() -> Token:
     if idx >= len(tokens):
-      luna_throw(f'Unexpected end of file')
+      raise LunaParserError(f'Unexpected end of file')
     return tokens[idx]
 
   # consume the current token
   def consume():
     nonlocal idx
     if idx >= len(tokens):
-      luna_throw(f'Unexpected end of file')
+      raise LunaParserError(f'Unexpected end of file')
     idx += 1
 
   # consume all newlines starting at the current token
@@ -63,7 +63,7 @@ def luna_parse(
       nodes.append(parse_expr())
       if check(TokenNewline):
         continue
-      luna_throw(f'Unexpected token at end of expression in File: {current()}')
+      raise LunaParserError(f'Unexpected token at end of expression in File: {current()}')
     return Program(nodes)
 
   # parse_expr initiates descent into the operator precedence chain.
@@ -86,7 +86,7 @@ def luna_parse(
       return IfThenElse(left, mid, right)
     if mid is None and right is None:
       return left
-    luna_throw(f'Incomplete ternary - both a truthy case >> and a falsey case !> must be provided')
+    raise LunaParserError(f'Incomplete ternary - both a truthy case >> and a falsey case !> must be provided')
 
   def _parse_single_op_chain(
     next_parse_fn: Callable,
@@ -211,10 +211,10 @@ def luna_parse(
           consume()
           return node
         else:
-          luna_throw(f'Found unclosed ")": {node}')
+          raise LunaParserError(f'Found unclosed ")": {node}')
       case TokenBracketOpen():
         return parse_list()
-    luna_throw(f'Unexpected value token: {t}')  
+    raise LunaParserError(f'Unexpected value token: {t}')
 
   def parse_name():
     nonlocal idx
@@ -284,7 +284,7 @@ def luna_parse(
     if check(TokenName):
       consume()
       return token.value
-    luna_throw(f'Expected identifer. Got: {token}')
+    raise LunaParserError(f'Expected identifer. Got: {token}')
 
   def parse_params(construct_name: str):
     nonlocal idx
@@ -294,7 +294,7 @@ def luna_parse(
         consume()
         return []
     else:
-      luna_throw(f'Params for "{construct_name}" must be enclosed in ().')
+      raise LunaParserError(f'Params for "{construct_name}" must be enclosed in ().')
     params = [parse_identifier()]
     consume_newlines()
     while check(TokenComma):
@@ -304,7 +304,7 @@ def luna_parse(
     if check(TokenParenClose):
       consume()
       return params
-    luna_throw(f'Params for "{construct_name}" must be enclosed in ().')
+    raise LunaParserError(f'Params for "{construct_name}" must be enclosed in ().')
 
   def parse_arguments(
     construct_name: str,
@@ -317,9 +317,9 @@ def luna_parse(
         consume()
         if not exact_num_args:
           return []
-        luna_throw(f'"{construct_name}" must have {exact_num_args} args, got: 0')
+        raise LunaParserError(f'"{construct_name}" must have {exact_num_args} args, got: 0')
     else:
-      luna_throw(f'Arguments for "{construct_name}" must be enclosed in ().')
+      raise LunaParserError(f'Arguments for "{construct_name}" must be enclosed in ().')
     args = [parse_expr()]
     consume_newlines()
     while check(TokenComma):
@@ -330,8 +330,8 @@ def luna_parse(
       consume()
       if exact_num_args is None or len(args) in exact_num_args:
         return args
-      luna_throw(f'"{construct_name}" must have {exact_num_args} args, got: {len(args)}')
-    luna_throw(f'Arguments for "{construct_name}" must be enclosed in ().')
+      raise LunaParserError(f'"{construct_name}" must have {exact_num_args} args, got: {len(args)}')
+    raise LunaParserError(f'Arguments for "{construct_name}" must be enclosed in ().')
 
   def parse_map_body():
     nonlocal idx
@@ -341,7 +341,7 @@ def luna_parse(
         consume()
         return []
     else:
-      luna_throw(f'map body must start with backtick. Got: {current()}')
+      raise LunaParserError(f'map body must start with backtick. Got: {current()}')
     aa = []
     while True:
       key = parse_expr()
@@ -356,8 +356,8 @@ def luna_parse(
         if check(TokenBacktick):
           consume()
           return aa
-        luna_throw(f'Expected comma or backtick after map value. Got: {current()}')
-      luna_throw(f'Expected colon after map key. Got: {current()}')
+        raise LunaParserError(f'Expected comma or backtick after map value. Got: {current()}')
+      raise LunaParserError(f'Expected colon after map key. Got: {current()}')
 
   def parse_switch_body():
     nonlocal idx
@@ -367,7 +367,7 @@ def luna_parse(
         consume()
         return [], []
     else:
-      luna_throw(f'Switch body must start with backtick. Got: {current()}')
+      raise LunaParserError(f'Switch body must start with backtick. Got: {current()}')
     cases = []
     branches = []
     while True:
@@ -388,8 +388,8 @@ def luna_parse(
         if check(TokenBacktick):
           consume()
           return cases, branches
-        luna_throw(f'Expected comma or backtick after switch branch. Got: {current()}')
-      luna_throw(f'Expected colon after switch case. Got: {current()}')
+        raise LunaParserError(f'Expected comma or backtick after switch branch. Got: {current()}')
+      raise LunaParserError(f'Expected colon after switch case. Got: {current()}')
 
   def parse_accessor_set(is_global=False):
     nonlocal idx
@@ -406,7 +406,7 @@ def luna_parse(
     top_lvl_path_step = accessor_path if isinstance(accessor_path, str) else accessor_path[0]
     if isinstance(top_lvl_path_step, str):
       if top_lvl_path_step in RESERVED_KEYWORDS_SET:
-        luna_throw(f'Top-level variable name "{top_lvl_path_step}" cannot be a reserved keyword.')
+        raise LunaParserError(f'Top-level variable name "{top_lvl_path_step}" cannot be a reserved keyword.')
       if not should_suppress_warnings:
         if top_lvl_path_step in BUILTIN_KEYWORDS_SET:
           print(f'[WARNING] Top-level variable name "{top_lvl_path_step}" shadows a built-in function of the same name.')
@@ -423,7 +423,7 @@ def luna_parse(
     if check(TokenBraceOpen):
       consume_current_and_newlines()
     else:
-      luna_throw(f'Program must start with {"{"}. Got: {current()}')
+      raise LunaParserError(f'Program must start with {"{"}. Got: {current()}')
     nodes = []
     while not check(TokenBraceClose):
       if check(TokenNewline):
@@ -431,7 +431,7 @@ def luna_parse(
         continue
       nodes.append(parse_expr())
       if not check(TokenBraceClose) and not check(TokenNewline):
-        luna_throw(f'Invalid token found at end of Expr in Program: {current()}')
+        raise LunaParserError(f'Invalid token found at end of Expr in Program: {current()}')
 
     consume()
     return Program(nodes)
@@ -444,7 +444,7 @@ def luna_parse(
         consume()
         return ListExpr([])
     else:
-      luna_throw(f'List must start with [. Got: {current()}')
+      raise LunaParserError(f'List must start with [. Got: {current()}')
     nodes = [parse_expr()]
     consume_newlines()
     while check(TokenComma):
@@ -454,6 +454,6 @@ def luna_parse(
     if check(TokenBracketClose):
       consume()
       return ListExpr(nodes)
-    luna_throw(f'List must end with ]. Got: {current()}')
+    raise LunaParserError(f'List must end with ]. Got: {current()}')
 
   return parse_file()

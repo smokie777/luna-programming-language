@@ -2,10 +2,10 @@
 
 from ..interpreter_types import LunaUnit, LunaVoid, Expression
 from ..typeutils import luna_to_boolean, luna_to_string, luna_to_number, luna_to_list
-from ..utils import mutate_exact_num_args, luna_throw, clamp
+from ..utils import mutate_exact_num_args, clamp
 from ..eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw
 from ..equals import luna_equals
-from common.error_handling import LunaTestError
+from common.error_handling import LunaInterpreterError, LunaTestError
 from ..LunaMap import LunaMap
 from ..expressions import Function, BuiltinFunction
 from ..LunaVoid import luna_void
@@ -50,7 +50,7 @@ def builtin_type(eval_fn, env, args) -> str:
     case Expression():
       return "ast"
   # this should be unreachable, but just in case
-  luna_throw(f'Unknown type encountered for item: {item}')
+  raise LunaInterpreterError(f'Unknown type encountered for item: {item}')
 
 def builtin_to_boolean(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "boolean")
@@ -100,7 +100,7 @@ def builtin_size(eval_fn, env, args):
       return 1 if item is True else 0
     case int() | float():
       return item
-  luna_throw(f'incompatible input for builtin size(): {item}')
+  raise LunaInterpreterError(f'incompatible input for builtin size(): {item}')
 
 def builtin_getindexof(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "getindexof")
@@ -118,7 +118,7 @@ def builtin_getindexof(eval_fn, env, args):
         return collection.index(v)
       except Exception:
         return False
-  luna_throw(f'builtin "getindexof" is only supported for list/str. Got: {collection}')
+  raise LunaInterpreterError(f'builtin "getindexof" is only supported for list/str. Got: {collection}')
 
 def builtin_contains(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "contains")
@@ -133,14 +133,14 @@ def builtin_contains(eval_fn, env, args):
     case str():
       v = eval_to_string_or_throw(args[1], eval_fn, env, "contains arg 2")
       return v in collection
-  luna_throw(f'builtin "contains" is only supported for list/str. Got: {collection}')
+  raise LunaInterpreterError(f'builtin "contains" is only supported for list/str. Got: {collection}')
 
 def builtin_slice(eval_fn, env, args):
   # apparently, end_idx being exclusive results in interesting mathematical elegances.
   mutate_exact_num_args(args, 3, "slice")
   collection = eval_fn(args[0], env)
   if not isinstance(collection, list | str):
-    luna_throw(f'builtin "slice" is only supported for list/str. Got: {collection}')
+    raise LunaInterpreterError(f'builtin "slice" is only supported for list/str. Got: {collection}')
   start_idx = clamp(
     eval_to_int_or_throw(args[1], eval_fn, env, "slice arg 2"),
     0,
@@ -166,12 +166,12 @@ def builtin_replace(eval_fn, env, args):
       v1 = eval_to_string_or_throw(args[1], eval_fn, env, "replace arg 2")
       v2 = eval_to_string_or_throw(args[2], eval_fn, env, "replace arg 3")
       return collection.replace(v1, v2)
-  luna_throw(f'builtin "replace" is only supported for list/str. Got: {collection}')
+  raise LunaInterpreterError(f'builtin "replace" is only supported for list/str. Got: {collection}')
 
 def builtin_error(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "error")
   error_message = eval_to_string_or_throw(args[0], eval_fn, env, "error arg 1")
-  luna_throw(error_message)
+  raise LunaInterpreterError(error_message)
 
 def builtin_test(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "test")

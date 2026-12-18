@@ -3,7 +3,7 @@
 from .interpreter_types import Lv, LvNum
 from .typeutils import luna_coerce, luna_to_list, luna_to_number, luna_to_string
 from .equals import luna_equals
-from .utils import luna_throw
+from common.error_handling import LunaInterpreterError
 from math import trunc
 from .LunaMap import LunaMap
 from .expressions import EvalExpr
@@ -20,7 +20,7 @@ def luna_to_falsey_value(v: EvalExpr) -> str|bool|int|list:
     case list():
       return []
     case _:
-      luna_throw(f'no falsey value exists for: {v}')
+      raise LunaInterpreterError(f'no falsey value exists for: {v}')
 
 # Returns the inverse of a value.
 def luna_inverse(v: EvalExpr) -> Lv:
@@ -37,11 +37,11 @@ def luna_inverse(v: EvalExpr) -> Lv:
       ret = LunaMap()
       for key, value in v.items():
         if ret.containskey(value):
-          luna_throw(f'map can\'t have a duplicate key: {value}')
+          raise LunaInterpreterError(f'map can\'t have a duplicate key: {value}')
         ret.set(value, key)
       return ret
     case _:
-      luna_throw(f'can\'t call inverse on: {v}')
+      raise LunaInterpreterError(f'can\'t call inverse on: {v}')
 
 # Returns a new list or string which is the result of
 # removing the sequence b from the end of a.
@@ -49,7 +49,7 @@ def luna_inverse(v: EvalExpr) -> Lv:
 def luna_inverse_concatenate(a: EvalExpr, b: EvalExpr) -> str|list:
   a, b = luna_coerce(a, b)
   if not (isinstance(a, str|list) and isinstance(b, str|list)):
-    luna_throw(f'Inverse concatenate can only be performed on strings and lists, got: {a}, {b}')
+    raise LunaInterpreterError(f'Inverse concatenate can only be performed on strings and lists, got: {a}, {b}')
   if len(a) < len(b) or len(b) == 0:
     return a
   return a[:len(a)-len(b)] if luna_equals(a[-len(b):], b) else a
@@ -73,7 +73,7 @@ def luna_divide_sequence(seq: list|str, divisor: EvalExpr) -> Lv:
       if type(seq) != type(divisor):
         return seq
       if not len(divisor):
-        luna_throw(f'can\'t divide by a falsey value: {divisor}')
+        raise LunaInterpreterError(f'can\'t divide by a falsey value: {divisor}')
       if len(seq) % len(divisor) != 0: # must divide evenly
         return seq
       count = len(seq) // len(divisor)
@@ -87,7 +87,7 @@ def luna_divide_sequence(seq: list|str, divisor: EvalExpr) -> Lv:
     case int() | float():
       count_int = int(luna_to_number(divisor))
       if divisor == 0:
-        luna_throw(f'can\'t divide by a falsey value: {divisor}')
+        raise LunaInterpreterError(f'can\'t divide by a falsey value: {divisor}')
       abs_count_int = abs(count_int)
       if len(seq) % abs_count_int != 0:
         return seq
@@ -97,7 +97,7 @@ def luna_divide_sequence(seq: list|str, divisor: EvalExpr) -> Lv:
       if luna_equals(luna_repeat_sequence(subseq, count_int), seq):
         return subseq
       return seq
-  luna_throw(f'can\'t sequence divide {seq} by {divisor}.')
+  raise LunaInterpreterError(f'can\'t sequence divide {seq} by {divisor}.')
   
 # Returns the result of adding b to a.
 # Plus is intended to be the inverse of Minus.
@@ -146,7 +146,7 @@ def luna_plus(a: EvalExpr, b: EvalExpr) -> Lv:
           for k, v in b.items():
             ret.set(k, v)
           return ret
-  luna_throw(f'can\'t add {b} to {a}.')
+  raise LunaInterpreterError(f'can\'t add {b} to {a}.')
 
 # Returns the result of subtracting b from a.
 # Minus is intended to be the inverse of Plus.
@@ -180,7 +180,7 @@ def luna_minus(a: EvalExpr, b: EvalExpr) -> Lv:
             if ret.containskvp(k, v):
               ret.delete(k)
           return ret
-  luna_throw(f'can\'t subtract {b} from {a}.')
+  raise LunaInterpreterError(f'can\'t subtract {b} from {a}.')
 
 # Returns the result of multiplying a with b.
 # Times is intended to be the inverse of Divide.
@@ -192,7 +192,7 @@ def luna_times(a: EvalExpr, b: EvalExpr) -> Lv:
     case str() | list():
       match b:
         case str() | list():
-          luna_throw(f'can\'t multiply strings and lists together. Got: {a}*{b}')
+          raise LunaInterpreterError(f'can\'t multiply strings and lists together. Got: {a}*{b}')
         case bool() | int() | float():
           return luna_repeat_sequence(a, b)
     case bool():
@@ -207,7 +207,7 @@ def luna_times(a: EvalExpr, b: EvalExpr) -> Lv:
           return luna_repeat_sequence(b, a)
         case bool() | int() | float():
           return luna_to_number(a) * luna_to_number(b)
-  luna_throw(f'can\'t multiply {a} with {b}.')
+  raise LunaInterpreterError(f'can\'t multiply {a} with {b}.')
 
 # Returns the result of dividing a by b
 # Divide is intended to be the inverse of Times.
@@ -216,19 +216,19 @@ def luna_times(a: EvalExpr, b: EvalExpr) -> Lv:
 # booleans: error, as Times cannot produce a boolean.
 def luna_divide(a: EvalExpr, b: EvalExpr) -> Lv:
   if luna_equals(b, luna_to_falsey_value(b)):
-    luna_throw(f'falsey divisor is not allowed: {b}')
+    raise LunaInterpreterError(f'falsey divisor is not allowed: {b}')
   match a:
     case str() | list():
       return luna_divide_sequence(a, b)
     case bool():
-      luna_throw(f'a boolean cannot be divided. Got: {a}')
+      raise LunaInterpreterError(f'a boolean cannot be divided. Got: {a}')
     case int() | float():
       match b:
         case str() | list() | bool():
           return a
         case int() | float():
           return a / b
-  luna_throw(f'can\'t divide {a} by {b}.')
+  raise LunaInterpreterError(f'can\'t divide {a} by {b}.')
 
 # Returns the result of a remainder b
 # numbers: remainder
@@ -236,20 +236,20 @@ def luna_divide(a: EvalExpr, b: EvalExpr) -> Lv:
 # booleans: error, as Times cannot produce a boolean.
 def luna_remainder(a: EvalExpr, b: EvalExpr) -> Lv:
   if luna_equals(b, luna_to_falsey_value(b)):
-    luna_throw(f'falsey divisor is not allowed: {b}')
+    raise LunaInterpreterError(f'falsey divisor is not allowed: {b}')
   match a:
     case str() | list():
       division_result = luna_divide_sequence(a, b)
       return a if luna_equals(division_result, a) else luna_to_falsey_value(a)
     case bool():
-      luna_throw(f'a boolean cannot be divided. Got: {a}')
+      raise LunaInterpreterError(f'a boolean cannot be divided. Got: {a}')
     case int() | float():
       match b:
         case str() | list() | bool():
           return a
         case int() | float():
           return a - b * trunc(a / b)
-  luna_throw(f'can\'t divide {a} by {b}.')
+  raise LunaInterpreterError(f'can\'t divide {a} by {b}.')
 
 # Returns the result of a to the power of b
 # numbers: exponentiation
@@ -261,4 +261,4 @@ def luna_power(a: EvalExpr, b: EvalExpr) -> LvNum:
       match b:
         case bool() | int() | float():
           return luna_to_number(a) ** luna_to_number(b)
-  luna_throw(f'can\'t raise {a} to the power {b}.')
+  raise LunaInterpreterError(f'can\'t raise {a} to the power {b}.')

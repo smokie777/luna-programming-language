@@ -2,7 +2,8 @@
 
 from .expressions import *
 from .typeutils import luna_to_boolean
-from .utils import luna_throw, mutate_exact_num_args
+from .utils import mutate_exact_num_args
+from common.error_handling import LunaInterpreterError
 from .Env import Env
 from .create_default_env import create_default_env
 from .interpreter_types import EvalExpr
@@ -27,7 +28,7 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
   if env is None:
     env = create_default_env()
   if env.depth > 50:
-    luna_throw(f'Recursion depth of 50 exceeded!')
+    raise LunaInterpreterError(f'Recursion depth of 50 exceeded!')
 
   match expr:
     case bool() | str() | int() | float() | list() | LunaMap() | LunaVoid() | LunaUnit() | Function() | BuiltinFunction() | LunaBlueprint():
@@ -51,7 +52,7 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
       match invokable:
         case Function(params, body, binding_scope_state):
           if len(params) != len(args):
-            luna_throw(f'Function expected {len(params)} args. Got: {len(args)}')
+            raise LunaInterpreterError(f'Function expected {len(params)} args. Got: {len(args)}')
           scope = None
           if binding_scope_state:
             binding_scope = Env(env)
@@ -69,9 +70,9 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
           except ReturnSignal as signal:
             return signal.e
           except BreakSignal:
-            luna_throw('Can\'t Break a loop in scope outside current Function scope.')
+            raise LunaInterpreterError('Can\'t Break a loop in scope outside current Function scope.')
           except ContinueSignal:
-            luna_throw('Can\'t Continue a loop in scope outside current Function scope.')
+            raise LunaInterpreterError('Can\'t Continue a loop in scope outside current Function scope.')
         case BuiltinFunction(python_fn):
           return python_fn(luna_eval, env, args)
         case LunaBlueprint():
@@ -110,10 +111,10 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
         case int() | float():
           iterable_int = int(iterable)
           if iterable_int < 0:
-            luna_throw(f'Iterable number must be >= 0. Got: {iterable_int}')
+            raise LunaInterpreterError(f'Iterable number must be >= 0. Got: {iterable_int}')
           max_idx = iterable_int
         case _:
-          luna_throw(f'Iterable must be int/float/str/list/bool. Got: {iterable}')
+          raise LunaInterpreterError(f'Iterable must be int/float/str/list/bool. Got: {iterable}')
       idx = 0
       item = None
       scope = Env(env)
@@ -186,4 +187,4 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
         acc = luna_power(acc, luna_eval(i, env))
       return acc
     case _:
-      luna_throw(f'can\'t evalute a non-expression: {expr}')
+      raise LunaInterpreterError(f'can\'t evalute a non-expression: {expr}')

@@ -2,7 +2,7 @@
 
 from .LunaMap import LunaMap
 from .LunaBlueprint import LunaBlueprint
-from .utils import luna_throw
+from common.error_handling import LunaInterpreterError
 from dataclasses import replace
 
 # Unit is a data structure encapsulating values, methods, types, inheritance.
@@ -15,7 +15,7 @@ class LunaUnit():
     m = blueprint.to_map()
     for k, v in map.items():
       if not m.containskey(k):
-        luna_throw(f'Can\'t construct Unit with property not on Blueprint: {k}')
+        raise LunaInterpreterError(f'Can\'t construct Unit with property not on Blueprint: {k}')
       m.set(k, v)
     for k, v in m.items():
       if isinstance(v, Function):

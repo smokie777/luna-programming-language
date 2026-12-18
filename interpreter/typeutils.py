@@ -1,7 +1,7 @@
 # typeutils.py
 
 from .interpreter_types import Lv, LvNum, LunaVoid
-from .utils import luna_throw
+from common.error_handling import LunaInterpreterError
 import re
 from .expressions import EvalExpr
 
@@ -21,7 +21,7 @@ def luna_to_boolean(v: EvalExpr) -> bool:
     case list():
       return len(v) != 0 
     case LunaVoid():
-      luna_throw(f'can\'t convert to boolean: {v}')
+      raise LunaInterpreterError(f'can\'t convert to boolean: {v}')
   # anything else that exists that is not falsey is truthy
   return True
 
@@ -42,7 +42,7 @@ def luna_to_number(v: EvalExpr) -> LvNum:
     case list():
       return 1 if len(v) else 0
     case _:
-      luna_throw(f'can\'t convert to number: {v}')
+      raise LunaInterpreterError(f'can\'t convert to number: {v}')
 
 # Converts a runtime value into a string runtime value.
 def luna_to_string(v: EvalExpr) -> str:
@@ -60,7 +60,7 @@ def luna_to_string(v: EvalExpr) -> str:
         acc += luna_to_string(i)
       return acc
     case _:
-      luna_throw(f'can\'t convert to string: {v}')
+      raise LunaInterpreterError(f'can\'t convert to string: {v}')
 
 # Converts a runtime value into a list.
 def luna_to_list(v: EvalExpr) -> list:
@@ -74,7 +74,7 @@ def luna_to_list(v: EvalExpr) -> list:
     case list():
       return v
     case _:
-      luna_throw(f'can\'t convert to list: {v}')
+      raise LunaInterpreterError(f'can\'t convert to list: {v}')
 
 # Returns a tuple of runtime values (a, b)
 # where type of b is coerced to that of a.
@@ -89,7 +89,7 @@ def _luna_coerce_left(a: EvalExpr, b: EvalExpr) -> tuple[Lv, Lv]:
     case list():
       return (a, b) if isinstance(b, list) else (a, luna_to_list(b))
     case _:
-      luna_throw(f'can\'t call coerce_left on: {a}, {b}')
+      raise LunaInterpreterError(f'can\'t call coerce_left on: {a}, {b}')
 
   
 # Returns a tuple of runtime values (a, b)
@@ -105,7 +105,7 @@ def _luna_coerce_right(a: EvalExpr, b: EvalExpr) -> tuple[Lv, Lv]:
     case list():
       return (a, b) if isinstance(a, list) else (luna_to_list(a), b)
     case _:
-      luna_throw(f'can\'t call coerce_right on: {a}, {b}')
+      raise LunaInterpreterError(f'can\'t call coerce_right on: {a}, {b}')
 
 # Returns a tuple (a, b) where both runtime values are
 # converted to the same type.
@@ -124,7 +124,7 @@ def luna_coerce(a: EvalExpr, b: EvalExpr) -> tuple[Lv, Lv]:
         case list():
           return _luna_coerce_right(a, b)
         case _:
-          luna_throw(f'can\'t coerce types of: {a} and {b}.')
+          raise LunaInterpreterError(f'can\'t coerce types of: {a} and {b}.')
     case bool():
       return _luna_coerce_right(a, b)
     case int() | float():
@@ -134,8 +134,8 @@ def luna_coerce(a: EvalExpr, b: EvalExpr) -> tuple[Lv, Lv]:
         case bool() | int() | float():
           return _luna_coerce_left(a, b)
         case _:
-          luna_throw(f'can\'t coerce types of: {a} and {b}.')
+          raise LunaInterpreterError(f'can\'t coerce types of: {a} and {b}.')
     case list():
       return _luna_coerce_left(a, b)
     case _:
-      luna_throw(f'can\'t coerce types of: {a}, {b}')
+      raise LunaInterpreterError(f'can\'t coerce types of: {a}, {b}')
