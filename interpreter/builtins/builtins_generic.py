@@ -5,7 +5,7 @@ from ..typeutils import luna_to_boolean, luna_to_string, luna_to_number, luna_to
 from ..utils import mutate_exact_num_args, luna_throw, clamp
 from ..eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw
 from ..equals import luna_equals
-from common.error_handling import LunaRuntimeError, LunaTestError
+from common.error_handling import LunaTestError
 from ..LunaMap import LunaMap
 from ..expressions import Function, BuiltinFunction
 from ..LunaVoid import luna_void
@@ -50,7 +50,7 @@ def builtin_type(eval_fn, env, args) -> str:
     case Expression():
       return "ast"
   # this should be unreachable, but just in case
-  raise LunaRuntimeError(f'Unknown type encountered for item: {item}')
+  luna_throw(f'Unknown type encountered for item: {item}')
 
 def builtin_to_boolean(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "boolean")
@@ -171,7 +171,7 @@ def builtin_replace(eval_fn, env, args):
 def builtin_error(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "error")
   error_message = eval_to_string_or_throw(args[0], eval_fn, env, "error arg 1")
-  raise LunaRuntimeError(error_message)
+  luna_throw(error_message)
 
 def builtin_test(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "test")

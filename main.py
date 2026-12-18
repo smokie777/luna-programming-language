@@ -7,7 +7,7 @@ from tokenizer.luna_tokenize import luna_tokenize
 from parser.luna_parse import luna_parse
 from interpreter.luna_eval import luna_eval
 from interpreter.create_default_env import create_default_env
-from common.error_handling import LunaRuntimeError, LunaTestError
+from common.error_handling import LunaRuntimeError, LunaTestError, LunaInterpreterError, LunaParserError, LunaTokenizerError
 from common.luna_print import print_red
 from interpreter.LunaMap import LunaMap
 from interpreter.expressions import EvalExpr
@@ -26,6 +26,12 @@ def luna_eval_with_error_handling(ast: EvalExpr, env: Env):
     print_red(f'[LUNA RUNTIME ERROR] {e}')
   except LunaTestError as e:
     print_red(f'[LUNA TEST ERROR] {e}')
+  except LunaInterpreterError as e:
+    print_red(f'[LUNA INTERPRETER ERROR] {e}')
+  except LunaParserError as e:
+    print_red(f'[LUNA PARSER ERROR] {e}')
+  except LunaTokenizerError as e:
+    print_red(f'[LUNA TOKENIZER ERROR] {e}')
 
 def main():
   should_show_time = "-t" in sys.argv
