@@ -1,6 +1,6 @@
 # builtins_generic.py
 
-from ..interpreter_types import LunaUnit, LunaVoid
+from ..interpreter_types import LunaUnit, LunaVoid, Expression
 from ..typeutils import luna_to_boolean, luna_to_string, luna_to_number, luna_to_list
 from ..utils import mutate_exact_num_args, luna_throw, clamp
 from ..eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw
@@ -47,7 +47,10 @@ def builtin_type(eval_fn, env, args) -> str:
       return "function"
     case BuiltinFunction():
       return "builtinfunction"
-  return "unknown"
+    case Expression():
+      return "ast"
+  # this should be unreachable, but just in case
+  raise LunaRuntimeError(f'Unknown type encountered for item: {item}')
 
 def builtin_to_boolean(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "boolean")

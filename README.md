@@ -62,22 +62,45 @@ Commonly used syntax:
                     newlines in an incomplete expression are ignored.
 ```
 
-# HIERARCHICAL TYPES
+# TYPE SYSTEM
 
-1. List
-2. String
-3. Number
-4. Boolean
+Luna is dynamically typed. Value types can be one of the following:
 
-Types are hierarchical, with List at the top and Boolean at the bottom. In operations between incompatible types, lower types will generally be coerced into higher types. Implicit type coercion into lower types is avoided. String, Number, and Boolean are immutable; List is mutable. Other data structure types such as `map` exist outside of the type hierarchy.
+```
+string
+boolean
+number
+list
+map
+blueprint
+unit
+void
+function
+builtinfunction
+ast
+```
 
-Variables of these types can be created as follows:
+Primitive types are hierarchical:
+
+```
+HIGHEST
+list
+string
+number
+boolean
+LOWEST
+```
+
+In operations between incompatible types, lower types may be coerced into higher types where appropriate. While builtin functions are provided to convert between primitive types, implicit type coercion into lower types is avoided.
+
+Values with primitive types can be defined as follows:
 
 ```
 true     # boolean true
 false    # boolean false
 void     # nothingness
 123      # a number
+123.4    # a number
 'abc'    # a string
 "abc"    # a string
 [1,2,3]  # a list of numbers
@@ -85,7 +108,11 @@ void     # nothingness
 
 There is one falsey value for each type: `[]`, `""`, `0`, `false`.
 
-Note: `void` does not interact with any other language elements, other than `void = void` is `true`. `void` is neither truthy nor falsey - it's nothing at all!
+`void` is neither falsey nor truthy; it is an object that represents nothingness.
+
+In the runtime, a `type()` builtin function is available to evaluate an expression and print a string describing the type of the evaluated value. 
+
+At the interpreter level, type checking is handled using Python type matching.
 
 # POLYMORPHISM
 
@@ -329,7 +356,7 @@ Functions are defined using the `function` keyword, a comma-separated sequence o
 
 `function(params)Program`
 
-Each Function invocation creates a new scope, which holds local variable definitions and other scope-related information. 
+Each function invocation creates a new dynamic scope, which holds local variable definitions and other scope-related information. Currently, only functions can create new scopes.
 
 ```
 -> my_func function(a, b){
