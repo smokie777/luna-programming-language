@@ -9,7 +9,7 @@ from .create_default_env import create_default_env
 from .interpreter_types import EvalExpr
 from .equals import luna_equals
 from common.mappings import EQUALITY_OP_TO_EVAL_FN, ADDITION_OP_TO_EVAL_FN, MULTIPLICATION_OP_TO_EVAL_FN
-from .accessors import luna_accessor_get, luna_accessor_set
+from .accessors import luna_accessor_get, luna_accessor_set, luna_import
 from .LunaMap import LunaMap
 from .LunaBlueprint import LunaBlueprint
 from .LunaUnit import LunaUnit
@@ -143,6 +143,8 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
       return luna_accessor_get(luna_eval, env, expr)
     case AccessorSet():
       return luna_accessor_set(luna_eval, env, expr)
+    case Import():
+      return luna_import(luna_eval, env, expr)
     case Return(e):
       raise ReturnSignal(luna_eval(e, env))
     case Continue():

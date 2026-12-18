@@ -19,6 +19,8 @@ class ReservedKeywords(StrEnum):
   ELSE = "else"
   MAP = "map"
   UNIT = "unit"
+  FROM = "from"
+  IMPORT = "import"
 RESERVED_KEYWORDS_SET = frozenset(e.value for e in ReservedKeywords)
 
 # these keywords describe built-in function names, and can be used as variable names,

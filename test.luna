@@ -1,1 +1,3 @@
-print(1/0)
+from b import k, m, l
+
+-> 3 4

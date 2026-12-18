@@ -275,6 +275,31 @@ def luna_parse(
         condition = parse_arguments(t.value, [1])[0]
         cases, branches = parse_switch_body()
         return Switch(condition, cases, branches)
+      case ReservedKeywords.FROM:
+        consume()
+        if check(TokenName) and current().value != "":
+          file_rel_path = current().value
+          consume()
+        else:
+          raise LunaParserError("'from' must specify a valid path")
+        if check(TokenName) and current().value == ReservedKeywords.IMPORT:
+          consume()
+        else:
+          raise LunaParserError("'from' must be followed by 'import'")
+        accessor_paths = []
+        while not check(TokenNewline):
+          if check(TokenName) and current().value != "":
+            accessor_paths.append(current().value)
+            consume()
+          else:
+            raise LunaParserError("'import' must specify at least one valid value to import")
+          if check(TokenNewline):
+            break
+          if check(TokenComma):
+            consume()
+          else:
+            raise LunaParserError("'import' values must be separated by commas")
+        return Import(file_rel_path, accessor_paths)
       case _:
         # there is no consume() here because getting a single variable name has no special syntax
         return AccessorGet(parse_identifier())

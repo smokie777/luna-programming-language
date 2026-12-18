@@ -51,6 +51,11 @@ class AccessorSet(Expression):
       raise LunaInterpreterError(f'Accessor path must contain minimum 1 step. Got: 0')
 
 @dataclass
+class Import(Expression):
+  file_rel_path: str
+  accessor_paths: list[str]
+
+@dataclass
 class Function(Expression):
   params: list[str]
   body: Program

@@ -2,12 +2,15 @@
 
 from .utils import clamp
 from common.error_handling import LunaInterpreterError
+from common.luna_filesystem import luna_readfile
 from .eval_helpers import eval_to_int_or_throw
-from .interpreter_types import LunaMap, LunaUnit
-from .expressions import AccessorGet, AccessorSet
+from .interpreter_types import LunaMap, LunaUnit, LunaVoid
+from .expressions import AccessorGet, AccessorSet, Import
 from .Env import Env
 from collections.abc import Callable
 from typing import Any
+from .create_default_env import create_default_env
+from .LunaVoid import luna_void
 
 def _resolve_scope(env: Env, key) -> Env:
   scope = env
@@ -74,3 +77,13 @@ def luna_accessor_set(eval_fn: Callable, env: Env, accessor_set_expr: AccessorSe
         item = item.get(key)
       case _:
         raise LunaInterpreterError(f'set accessors are not supported for item: {item}')
+
+def luna_import(eval_fn: Callable, env: Env, import_expr: Import) -> LunaVoid:
+  file_rel_path = import_expr.file_rel_path
+  accessor_path = import_expr.accessor_path
+  imported_file_contents = luna_readfile(file_rel_path)
+  import_env = create_default_env()
+  from ..main import main
+  main(imported_file_contents, import_env)
+  print(import_env)
+  return luna_void
