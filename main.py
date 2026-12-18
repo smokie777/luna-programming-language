@@ -23,15 +23,15 @@ def luna_eval_with_error_handling(ast: EvalExpr, env: Env):
   try:
     luna_eval(ast, env)
   except LunaRuntimeError as e:
-    print_red(f'[LUNA RUNTIME ERROR] {e}')
+    print_red(f'[LUNA RUNTIME ERROR 😂] {e}')
   except LunaTestError as e:
-    print_red(f'[LUNA TEST ERROR] {e}')
+    print_red(f'[LUNA TEST ERROR 😂] {e}')
   except LunaInterpreterError as e:
-    print_red(f'[LUNA INTERPRETER ERROR] {e}')
+    print_red(f'[LUNA INTERPRETER ERROR 😂] {e}')
   except LunaParserError as e:
-    print_red(f'[LUNA PARSER ERROR] {e}')
+    print_red(f'[LUNA PARSER ERROR 😂] {e}')
   except LunaTokenizerError as e:
-    print_red(f'[LUNA TOKENIZER ERROR] {e}')
+    print_red(f'[LUNA TOKENIZER ERROR 😂] {e}')
 
 def main():
   should_show_time = "-t" in sys.argv
