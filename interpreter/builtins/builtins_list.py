@@ -7,39 +7,39 @@ from ..expressions import *
 
 def builtin_lmap(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "lmap")
-  l = eval_to_list_or_throw(args[0], eval_fn, env, "lmap arg 1")
-  fn = eval_to_function_or_throw(args[1], eval_fn, env, "lmap arg 2")
+  l = eval_to_list_or_throw(args[0], eval_fn, env, "lmap arg 1 (candidate)")
+  fn = eval_to_function_or_throw(args[1], eval_fn, env, "lmap arg 2 (callback)")
   return [eval_fn(Invoke(fn, [i]), env) for i in l]
 
 def builtin_filter(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "filter")
-  l = eval_to_list_or_throw(args[0], eval_fn, env, "filter arg 1")
-  fn = eval_to_function_or_throw(args[1], eval_fn, env, "filter arg 2")
+  l = eval_to_list_or_throw(args[0], eval_fn, env, "filter arg 1 (candidate)")
+  fn = eval_to_function_or_throw(args[1], eval_fn, env, "filter arg 2 (callback)")
   return [i for i in l if luna_to_boolean(eval_fn(Invoke(fn, [i]), env))]
 
 def builtin_insert(eval_fn, env, args):
   mutate_exact_num_args(args, 3, "insert")
-  l = eval_to_list_or_throw(args[0], eval_fn, env, "insert arg 1")
+  l = eval_to_list_or_throw(args[0], eval_fn, env, "insert arg 1 (candidate)")
   v = eval_fn(args[1], env)
   if args[2] is None:
     l.append(v)
   else:
-    idx = eval_to_int_or_throw(args[2], eval_fn, env, "insert arg 3")
+    idx = eval_to_int_or_throw(args[2], eval_fn, env, "insert arg 3 (index)")
     l.insert(clamp(idx, 0, len(l)), v)
   return v
 
 def builtin_pop(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "pop")
-  l = eval_to_list_or_throw(args[0], eval_fn, env, "pop arg 1")
+  l = eval_to_list_or_throw(args[0], eval_fn, env, "pop arg 1 (candidate)")
   if args[1] is None:
     return l.pop()
-  idx = eval_to_int_or_throw(args[1], eval_fn, env, "pop arg 2")
+  idx = eval_to_int_or_throw(args[1], eval_fn, env, "pop arg 2 (index)")
   return l.pop(clamp(idx, 0, len(l)-1))
 
 def builtin_find(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "find")
-  l = eval_to_list_or_throw(args[0], eval_fn, env, "find arg 1")
-  fn = eval_to_function_or_throw(args[1], eval_fn, env, "find arg 2")
+  l = eval_to_list_or_throw(args[0], eval_fn, env, "find arg 1 (candidate)")
+  fn = eval_to_function_or_throw(args[1], eval_fn, env, "find arg 2 (callback)")
   for i in l:
     if luna_to_boolean(eval_fn(Invoke(fn, [i]), env)):
       return i
@@ -47,8 +47,8 @@ def builtin_find(eval_fn, env, args):
 
 def builtin_findindexof(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "findindexof")
-  l = eval_to_list_or_throw(args[0], eval_fn, env, "findindexof arg 1")
-  fn = eval_to_function_or_throw(args[1], eval_fn, env, "findindexof arg 2")
+  l = eval_to_list_or_throw(args[0], eval_fn, env, "findindexof arg 1 (candidate)")
+  fn = eval_to_function_or_throw(args[1], eval_fn, env, "findindexof arg 2 (callback)")
   for index, item in enumerate(l):
     if luna_to_boolean(eval_fn(Invoke(fn, [item]), env)):
       return index

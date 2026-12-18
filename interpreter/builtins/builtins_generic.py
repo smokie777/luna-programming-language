@@ -113,7 +113,7 @@ def builtin_getindexof(eval_fn, env, args):
           return idx
       return False
     case str():
-      v = eval_to_string_or_throw(args[1], eval_fn, env, "getindexof arg 2")
+      v = eval_to_string_or_throw(args[1], eval_fn, env, "getindexof arg 2 (target)")
       try:
         return collection.index(v)
       except Exception:
@@ -131,7 +131,7 @@ def builtin_contains(eval_fn, env, args):
           return True
       return False
     case str():
-      v = eval_to_string_or_throw(args[1], eval_fn, env, "contains arg 2")
+      v = eval_to_string_or_throw(args[1], eval_fn, env, "contains arg 2 (target)")
       return v in collection
   raise LunaInterpreterError(f'builtin "contains" is only supported for list/str. Got: {collection}')
 
@@ -142,12 +142,12 @@ def builtin_slice(eval_fn, env, args):
   if not isinstance(collection, list | str):
     raise LunaInterpreterError(f'builtin "slice" is only supported for list/str. Got: {collection}')
   start_idx = clamp(
-    eval_to_int_or_throw(args[1], eval_fn, env, "slice arg 2"),
+    eval_to_int_or_throw(args[1], eval_fn, env, "slice arg 2 (start index)"),
     0,
     max(0, len(collection) - 1)
   )
   end_idx = len(collection) if args[2] is None else (
-    clamp(eval_to_int_or_throw(args[2], eval_fn, env, "slice arg 3"), 0, len(collection))
+    clamp(eval_to_int_or_throw(args[2], eval_fn, env, "slice arg 3 (end index)"), 0, len(collection))
   )
   return collection[start_idx:end_idx]
 
@@ -163,14 +163,14 @@ def builtin_replace(eval_fn, env, args):
           collection[idx] = v2
       return collection
     case str():
-      v1 = eval_to_string_or_throw(args[1], eval_fn, env, "replace arg 2")
-      v2 = eval_to_string_or_throw(args[2], eval_fn, env, "replace arg 3")
+      v1 = eval_to_string_or_throw(args[1], eval_fn, env, "replace arg 2 (candidate)")
+      v2 = eval_to_string_or_throw(args[2], eval_fn, env, "replace arg 3 (target)")
       return collection.replace(v1, v2)
   raise LunaInterpreterError(f'builtin "replace" is only supported for list/str. Got: {collection}')
 
 def builtin_error(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "error")
-  error_message = eval_to_string_or_throw(args[0], eval_fn, env, "error arg 1")
+  error_message = eval_to_string_or_throw(args[0], eval_fn, env, "error arg 1 (error message)")
   raise LunaInterpreterError(error_message)
 
 def builtin_test(eval_fn, env, args):

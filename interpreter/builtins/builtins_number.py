@@ -7,7 +7,7 @@ from ..inequality import luna_gt, luna_lt
 
 def builtin_max(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "max")
-  l = eval_to_list_or_throw(args[0], eval_fn, env, "max arg 1")
+  l = eval_to_list_or_throw(args[0], eval_fn, env, "max arg 1 (candidate)")
   if len(l) == 0:
     return False
   max = None
@@ -20,7 +20,7 @@ def builtin_max(eval_fn, env, args):
 
 def builtin_min(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "min")
-  l = eval_to_list_or_throw(args[0], eval_fn, env, "min arg 1")
+  l = eval_to_list_or_throw(args[0], eval_fn, env, "min arg 1 (candidate)")
   if len(l) == 0:
     return False
   min = None
@@ -33,8 +33,8 @@ def builtin_min(eval_fn, env, args):
 
 def builtin_round(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "round")
-  num = eval_to_number_or_throw(args[0], eval_fn, env, "round arg 1")
-  round_digits = eval_to_int_or_throw(args[1], eval_fn, env, "round arg 2")
+  num = eval_to_number_or_throw(args[0], eval_fn, env, "round arg 1 (candidate)")
+  round_digits = eval_to_int_or_throw(args[1], eval_fn, env, "round arg 2 (round digits)")
   if round_digits <= 0:
     return int(num)
   return round(num, round_digits)

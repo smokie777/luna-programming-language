@@ -78,7 +78,7 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
         case LunaBlueprint():
           mutate_exact_num_args(args, 1, "unit")
           args_map = LunaMap() if args[0] is None else (
-            eval_to_map_or_throw(args[0], luna_eval, env, "unit arg 1")
+            eval_to_map_or_throw(args[0], luna_eval, env, "unit arg 1 (default props)")
           )
           return LunaUnit(args_map, invokable)
         case _:
