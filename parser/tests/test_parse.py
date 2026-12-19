@@ -263,6 +263,10 @@ def test_parse_import():
     Import("filename", ["a"])
   )
   assert_parse_expr_tokens(
+    "from \"filename\" import a",
+    Import("filename", ["a"])
+  )
+  assert_parse_expr_tokens(
     "from 'filename' import a, b",
     Import("filename", ["a", "b"])
   )
@@ -278,3 +282,16 @@ def test_parse_import():
     "from 'a/b/file.name_123' import a, b",
     Import("a/b/file.name_123", ["a", "b"])
   )
+  assert_parse_expr_tokens(
+    "# from 'filename' import a\n3",
+    3
+  )
+  assert_parse_expr_tokens(
+    "\"from 'filename' import a\"",
+    "from 'filename' import a"
+  )
+  assert_parse_expr_tokens(
+    "fromvarname",
+    AccessorGet("fromvarname")
+  )
+  

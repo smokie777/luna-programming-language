@@ -17,7 +17,8 @@ from common.constants import ReservedKeywords, RESERVED_KEYWORDS_SET, BUILTIN_KE
 #    in other words, \n following a valid expr on the same line should not change the expr's meaning.
 def luna_parse(
   tokens: list[Token],
-  should_suppress_warnings: bool=False
+  should_suppress_warnings: bool=False,
+  on_import: Callable[[str], None] | None = None
 ) -> EvalExpr:
   if len(tokens) == 0:
     return Program([])
@@ -296,6 +297,8 @@ def luna_parse(
             break
           else:
             raise LunaParserError("'import' values must be separated by commas")
+        if on_import is not None:
+          on_import(file_rel_path)
         return Import(file_rel_path, accessor_paths)
       case _:
         # there is no consume() here because getting a single variable name has no special syntax

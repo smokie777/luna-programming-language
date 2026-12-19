@@ -1,69 +1,20 @@
 # find_import_loop.py
 
-from tokenizer.Token import VALID_WHITESPACE_CHARS
 from pathlib import Path
-from common.luna_filesystem import luna_readfile, LunaFilesystemError
-from enum import Enum
+from common.luna_filesystem import luna_readfile
+from tokenizer.luna_tokenize import luna_tokenize
+from parser.luna_parse import luna_parse
 
 # get a list of all relative import paths
 # from a given string of luna code.
-# this algorithm is implemented as a small state machine.
-# it accepts any string as a valid import path for the sake
-# of detecting import loops.
-# proper path validation is handled during luna_parse.
 def get_import_paths(s: str) -> list[str]:
-  class State(Enum):
-    DEFAULT = "DEFAULT"
-    IN_IMPORT_PATH = "IN_IMPORT_PATH"
-    IN_IMPORT_PATH_STRING = "IN_IMPORT_PATH_STRING"
-
-  s += " "
-  import_paths: list[str] = []
-  seq = ""
-  import_path_string_quote_type = None
-  state = State.DEFAULT
-
-  i = 0
-
-  while i < len(s):
-    c = s[i]
-
-    if state == State.IN_IMPORT_PATH:
-      # in an import path, look only for the start of a string
-      if seq == "" and c == " ":
-        pass
-      elif c == "'" or c == '"':
-        state = state.IN_IMPORT_PATH_STRING
-        import_path_string_quote_type = c
-      else:
-        raise LunaFilesystemError(f'Import path must be a string. Got unexpected character at start of string: {c}')
-    elif state == State.IN_IMPORT_PATH_STRING:
-      # in an import path, capture all characters
-      if c == import_path_string_quote_type:
-        if seq == "":
-          raise LunaFilesystemError('Import path cannot be empty.')
-        import_paths.append(seq)
-        seq = ""
-        import_path_string_quote_type = None
-        state = state.DEFAULT
-      else:
-        seq += c
-    elif state == State.DEFAULT:
-      # in default state, look only for an import
-      if c in VALID_WHITESPACE_CHARS:
-        seq = ""
-      else:
-        seq += c
-        if seq == "from":
-          state = State.IN_IMPORT_PATH
-          seq = ""
-
-    i += 1
-  
-  if state != State.DEFAULT:
-    raise LunaFilesystemError(f'Invalid import sequence found at end of file: {seq}')
-
-  return import_paths
+  paths: list[str] = []
+  luna_parse(
+    luna_tokenize(s),
+    should_suppress_warnings=True,
+    on_import=paths.append
+  )
+  return paths
 
 # return any cycle in graph where the traversal begins at node.
 # the cycle must be reachable from node, but may or may not include node.
