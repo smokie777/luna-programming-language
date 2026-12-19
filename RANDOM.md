@@ -41,6 +41,7 @@ todo:
 2. import a path system, file reading system
 3. figure out a way to import luna library functions 
 4. prevent circular import
+5. optimize imports such that any one imported file is only evaluated once
 
 questions:
 
