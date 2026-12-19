@@ -2,6 +2,12 @@
 
 from pathlib import Path
 from common.error_handling import LunaFilesystemError
+import luna_standard_library
+
+LUNA_STANDARD_LIBRARY_DIR = Path(luna_standard_library.__file__).resolve().parent
+LUNA_STANDARD_LIBRARY_FILENAMES: dict[str, Path] = {
+  "luna": LUNA_STANDARD_LIBRARY_DIR / "luna",
+}
 
 # read the contents of a file.
 # returns the file's contents as a string, and also its absolute path

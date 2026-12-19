@@ -8,6 +8,7 @@ from interpreter.LunaVoid import luna_void
 from common.error_handling import LunaParserError
 from common.mappings import TOKEN_TO_EQUALITY_OP, TOKEN_TO_ADDITION_OP, TOKEN_TO_MULTIPLICATION_OP, TOKEN_TO_ARITHMETIC_EXPR
 from common.constants import ReservedKeywords, RESERVED_KEYWORDS_SET, BUILTIN_KEYWORDS_SET
+from common.luna_filesystem import LUNA_STANDARD_LIBRARY_FILENAMES
 
 # A recursive descent parser which takes a 1-D list of tokens and returns an AST of Expressions.
 # invariants:
@@ -281,8 +282,14 @@ def luna_parse(
         if check(TokenString) and current().value != "":
           file_rel_path = current().value
           consume()
+        elif check(TokenName):
+          module_name = current().value
+          if module_name not in LUNA_STANDARD_LIBRARY_FILENAMES:
+            raise LunaParserError(f"Can\'t import unknown luna standard library module: {module_name}")
+          file_rel_path = str(LUNA_STANDARD_LIBRARY_FILENAMES[module_name])
+          consume()
         else:
-          raise LunaParserError("'from' must specify a valid path, such as a/b/filename")
+          raise LunaParserError("'from' must specify a valid path string leading to a .luna file such as 'a/b/filename', or a valid luna standard library module name such as luna (no quotes).")
         if check(TokenName) and current().value == ReservedKeywords.IMPORT:
           consume()
         else:

@@ -1,7 +1,7 @@
 # find_import_loop.py
 
 from pathlib import Path
-from common.luna_filesystem import luna_readfile
+from common.luna_filesystem import luna_readfile, LUNA_STANDARD_LIBRARY_DIR
 from tokenizer.luna_tokenize import luna_tokenize
 from parser.luna_parse import luna_parse
 
@@ -71,6 +71,9 @@ def find_import_loop(root_rel_path: str, root_base_path: Path) -> list[str]:
     new_nodes = []
     for p_rel_path in import_rel_paths:
       p_abs_path = (abs_path.parent / (p_rel_path + ".luna")).resolve()
+      # exclude luna standard library files from import loop detection
+      if p_abs_path.is_relative_to(LUNA_STANDARD_LIBRARY_DIR):
+        continue
       edges.append((str(abs_path), str(p_abs_path)))
       cycle = find_graph_cycle_from_node(edges, str(abs_path))
       if cycle:
