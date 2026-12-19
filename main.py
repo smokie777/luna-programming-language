@@ -1,9 +1,9 @@
 # main.py
 
 import sys
-from runner import run_luna_code
 from pathlib import Path
-from commmon.find_import_loop import find_import_loop
+from runner import run_luna_code
+from common.find_import_loop import find_import_loop
 
 # main() is the main entry point to running luna code.
 # when the user runs "luna filename.luna", main() executes.
@@ -26,18 +26,22 @@ Usage: python main.py [-t] [-s] <filename>
 """)
     sys.exit(1)
 
-  with open(args[0], "r", encoding="utf-8") as file:
+  root_rel_path = Path(args[0]).resolve()
+  root_base_path = root_rel_path.parent
+
+  with open(root_rel_path, "r", encoding="utf-8") as file:
     source = file.read()
 
-  import_loop = find_import_loop(args[0])
+  import_loop = find_import_loop(root_rel_path.stem, root_base_path)
 
   if import_loop:
-    print(f'Unable to run {args[0]}, import loop detected: {import_loop}')
+    print(f'Import loop detected! Unable to run file: "{root_rel_path.relative_to(root_base_path).as_posix()}"\nfile: {"\nimports file: ".join([f'"{i}"' for i in import_loop])}')
+    sys.exit(1)
 
   run_luna_code(
     source,
     None,
-    Path(args[0]).resolve().parent,
+    root_base_path,
     True,
     should_show_time,
     should_suppress_warnings,

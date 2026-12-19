@@ -1,0 +1,3 @@
+# do not modify this file! tests depend on it!
+
+from 'import_no_loop_c' import increment

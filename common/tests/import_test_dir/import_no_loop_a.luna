@@ -1,0 +1,6 @@
+# do not modify this file! tests depend on it!
+
+from 'import_no_loop_b' import increment
+
+print("if imports are working correctly, the below should print 4!")
+print(increment(3))
