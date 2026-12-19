@@ -15,6 +15,7 @@ TODO:
 - expr chain helpers like Sum don't work if l is AccessorGet, only works if L is already evaluated to a list
 - extend httpserver to also handle non json read and response
 - add testing for http builtins
+- improve the space complexity of get_import_paths()
 
 # IMPORTS
 
@@ -39,7 +40,7 @@ todo:
 
 1. move lib imports to somewhere where imports can use it
 2. import a path system, file reading system
-3. figure out a way to import luna library functions 
+3. figure out a way to import luna library functions
 4. prevent circular import
 5. optimize imports such that any one imported file is only evaluated once
 
