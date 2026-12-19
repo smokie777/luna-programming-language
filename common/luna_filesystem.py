@@ -3,15 +3,16 @@
 from pathlib import Path
 from common.error_handling import LunaFilesystemError
 
-BASE_PATH = Path(__file__).resolve().parent
-
-def luna_readfile(rel_path: str, base_path: Path = BASE_PATH) -> str:
+# read the contents of a file.
+# returns the file's contents as a string, and also its absolute path
+def luna_readfile(rel_path: str, base_path: Path) -> tuple[str, Path]:
+  rel_path += '.luna'
   try:
-    target = (base / rel_path).resolve()
+    target = (base_path / rel_path).resolve()
   except Exception:
-    raise LunaFilesystemError(f'could not resolve file path for readfile: {target}')
+    raise LunaFilesystemError(f'could not resolve relative file path for readfile: {rel_path}')
   try:
-    return target.read_text(encoding="utf-8")
+    return (target.read_text(encoding="utf-8"), target)
   except Exception:
     raise LunaFilesystemError(f'could not read file: {target}')
 

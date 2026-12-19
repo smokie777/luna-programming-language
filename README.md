@@ -356,7 +356,7 @@ Functions are defined using the `function` keyword, a comma-separated sequence o
 
 `function(params)Program`
 
-Each function invocation creates a new dynamic scope, which holds local variable definitions and other scope-related information. Currently, only functions can create new scopes.
+Each function invocation creates a new dynamic scope, which holds local variable definitions and other scope-related information.
 
 ```
 -> my_func function(a, b){

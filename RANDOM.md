@@ -39,6 +39,8 @@ todo:
 
 1. move lib imports to somewhere where imports can use it
 2. import a path system, file reading system
+3. figure out a way to import luna library functions 
+4. prevent circular import
 
 questions:
 

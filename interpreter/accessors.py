@@ -3,6 +3,8 @@
 from .utils import clamp
 from common.error_handling import LunaInterpreterError
 from common.luna_filesystem import luna_readfile
+from tokenizer.luna_tokenize import luna_tokenize
+from parser.luna_parse import luna_parse
 from .eval_helpers import eval_to_int_or_throw
 from .interpreter_types import LunaMap, LunaUnit, LunaVoid
 from .expressions import AccessorGet, AccessorSet, Import
@@ -80,10 +82,16 @@ def luna_accessor_set(eval_fn: Callable, env: Env, accessor_set_expr: AccessorSe
 
 def luna_import(eval_fn: Callable, env: Env, import_expr: Import) -> LunaVoid:
   file_rel_path = import_expr.file_rel_path
-  accessor_path = import_expr.accessor_path
-  imported_file_contents = luna_readfile(file_rel_path)
-  import_env = create_default_env()
-  from ..main import main
-  main(imported_file_contents, import_env)
-  print(import_env)
+  accessor_paths = import_expr.accessor_paths
+  imported_file_contents, imported_file_abs_path = luna_readfile(
+    file_rel_path, env.base_path
+  )
+  import_env = create_default_env(imported_file_abs_path.parent)
+  ast = luna_parse(luna_tokenize(imported_file_contents))
+  eval_fn(ast, import_env)
+  for identifier in accessor_paths:
+    if import_env.state.containskey(identifier):
+      env.state.set(identifier, import_env.state.get(identifier))
+    else:
+      raise LunaInterpreterError(f'imported file {file_rel_path} does not contain top-level accessor: {identifier}')
   return luna_void

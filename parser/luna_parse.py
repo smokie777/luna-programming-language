@@ -277,26 +277,23 @@ def luna_parse(
         return Switch(condition, cases, branches)
       case ReservedKeywords.FROM:
         consume()
-        if check(TokenName) and current().value != "":
+        if check(TokenString) and current().value != "":
           file_rel_path = current().value
           consume()
         else:
-          raise LunaParserError("'from' must specify a valid path")
+          raise LunaParserError("'from' must specify a valid path, such as a/b/filename")
         if check(TokenName) and current().value == ReservedKeywords.IMPORT:
           consume()
         else:
           raise LunaParserError("'from' must be followed by 'import'")
         accessor_paths = []
-        while not check(TokenNewline):
-          if check(TokenName) and current().value != "":
-            accessor_paths.append(current().value)
-            consume()
-          else:
-            raise LunaParserError("'import' must specify at least one valid value to import")
-          if check(TokenNewline):
-            break
+        while True:
+          accessor_paths.append(parse_identifier())
           if check(TokenComma):
             consume()
+            continue
+          elif check(TokenNewline):
+            break
           else:
             raise LunaParserError("'import' values must be separated by commas")
         return Import(file_rel_path, accessor_paths)
@@ -435,8 +432,6 @@ def luna_parse(
       if not should_suppress_warnings:
         if top_lvl_path_step in BUILTIN_KEYWORDS_SET:
           print(f'[WARNING] Top-level variable name "{top_lvl_path_step}" shadows a built-in function of the same name.')
-        if top_lvl_path_step == 'luna':
-          print(f'[WARNING] Top-level variable name "{top_lvl_path_step}" refers to the luna standard library (which is a map). Modifying the contents of "luna" may result in unexpected behavior!')
     if compound_assignment_token:
       value_expr = TOKEN_TO_ARITHMETIC_EXPR[compound_assignment_token](
         [get_accessor, value_expr]

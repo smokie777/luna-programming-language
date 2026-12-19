@@ -256,4 +256,25 @@ def test_parse_compound_assignment():
   assert_parse_expr_tokens("=>+ a 3", AccessorSet("a", Sum(
     [AccessorGet("a"), 3]
   ), True))
-  
+
+def test_parse_import():
+  assert_parse_expr_tokens(
+    "from 'filename' import a",
+    Import("filename", ["a"])
+  )
+  assert_parse_expr_tokens(
+    "from 'filename' import a, b",
+    Import("filename", ["a", "b"])
+  )
+  assert_parse_expr_tokens(
+    "from 'a/b/filename' import a, b",
+    Import("a/b/filename", ["a", "b"])
+  )
+  assert_parse_expr_tokens(
+    "from 'a/b/filename' import a, b",
+    Import("a/b/filename", ["a", "b"])
+  )
+  assert_parse_expr_tokens(
+    "from 'a/b/file.name_123' import a, b",
+    Import("a/b/file.name_123", ["a", "b"])
+  )

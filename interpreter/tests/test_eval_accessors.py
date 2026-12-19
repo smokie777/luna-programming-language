@@ -135,4 +135,3 @@ def test_accessor_set_return_value():
     AccessorSet(["my_num"], 3),
   ]))
   assert result == 3
-  
