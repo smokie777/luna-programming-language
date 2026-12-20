@@ -17,3 +17,4 @@ TODO:
 - add testing for http builtins
 - optimize imports such that any one imported file is only evaluated once
 - improve algorithm efficiency of import loop checker
+- implement file writes

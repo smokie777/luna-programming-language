@@ -10,10 +10,6 @@ from common.error_handling import LunaRuntimeError, LunaTestError, LunaInterpret
 from common.luna_print import print_red
 from pathlib import Path
 
-LIB_FILENAMES = [
-  'data_structures.luna'
-]
-
 # tokenizes, parses, and interprets a string of luna code.
 def run_luna_code(
   luna_code: str,
