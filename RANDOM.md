@@ -18,3 +18,11 @@ TODO:
 - optimize imports such that any one imported file is only evaluated once
 - improve algorithm efficiency of import loop checker
 - implement file writes
+- fix "Imports inside imported functions resolve against the wrong directory"
+- implement more import tests:
+    - Imports inside imported functions.
+    - Circular dependencies spanning parent directories.
+    - Importing a nonexistent variable from an existing file.
+    - Standard library imports through a clean package installation.
+    - Repeated imports involving mutable state and side effects.
+    - Diamond-shaped dependency graphs.

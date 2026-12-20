@@ -20,9 +20,9 @@ luna = "main:main"
 py-modules = ["main", "runner"]
 
 [tool.setuptools.packages.find]
-include = ["tokenizer*", "parser*", "interpreter*", "common*", "lib"]
+include = ["tokenizer*", "parser*", "interpreter*", "common*", "luna_standard_library"]
 exclude = ["*.tests", "*.tests.*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-lib = ["*.luna"]
+luna_standard_library = ["*.luna"]
