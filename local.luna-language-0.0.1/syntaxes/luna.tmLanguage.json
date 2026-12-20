@@ -30,7 +30,7 @@
     },
     {
       "name": "keyword.control.luna",
-      "match": "\\b(if|else|loop|continue|break|return|switch)\\b"
+      "match": "\\b(if|else|loop|continue|break|return|switch|from|import)\\b"
     },
     {
       "name": "storage.type.function.luna",
