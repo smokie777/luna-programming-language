@@ -9,15 +9,19 @@ LUNA_STANDARD_LIBRARY_FILENAMES: dict[str, Path] = {
   "luna": LUNA_STANDARD_LIBRARY_DIR / "luna",
 }
 
-# read the contents of a file.
-# returns the file's contents as a string, and also its absolute path
-def luna_readfile(rel_path: str, base_path: Path) -> tuple[str, Path]:
+# takes a relative path such as "a"
+# and a base path such as C:\projects
+# and returns an abs path such as C:\projects\a.luna
+def get_abs_path(rel_path: str, base_path: Path) -> Path:
   rel_path += '.luna'
   try:
-    target = (base_path / rel_path).resolve()
+    return (base_path / rel_path).resolve()
   except Exception:
-    raise LunaFilesystemError(f'could not resolve relative file path for readfile: {rel_path}')
+    raise LunaFilesystemError(f'could not resolve relative path {rel_path} and base path {base_path} into an absolute path.')
+
+# get the text contents of a file by abs path
+def luna_readfile(abs_path: Path) -> str:
   try:
-    return (target.read_text(encoding="utf-8"), target)
+    return abs_path.read_text(encoding="utf-8")
   except Exception:
-    raise LunaFilesystemError(f'could not read file: {target}')
+    raise LunaFilesystemError(f'could not read file at absolute path: {abs_path}')

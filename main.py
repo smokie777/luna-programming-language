@@ -4,7 +4,6 @@ import sys
 from pathlib import Path
 from runner import run_luna_code
 
-
 # main() is the main entry point to running luna code.
 # when the user runs "luna filename.luna", main() executes.
 def main():
@@ -26,17 +25,8 @@ Usage: python main.py [-t] [-s] <filename>
 """)
     sys.exit(1)
 
-  root_rel_path = Path(args[0]).resolve()
-  root_base_path = root_rel_path.parent
-
-  with open(root_rel_path, "r", encoding="utf-8") as file:
-    source = file.read()
-
   run_luna_code(
-    source,
-    None,
-    root_rel_path,
-    root_base_path,
+    Path(args[0]).resolve(),
     should_show_time,
     should_suppress_warnings,
     should_show_tokens,

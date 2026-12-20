@@ -106,7 +106,7 @@ def builtin_some(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "some")
   return eval_fn(Some(args[0]), env)
 
-builtins_list = [
+builtins_list = (
   ("lmap", BuiltinFunction(builtin_lmap)),
   ("filter", BuiltinFunction(builtin_filter)),
   ("insert", BuiltinFunction(builtin_insert)),
@@ -126,4 +126,4 @@ builtins_list = [
   ("notequals", BuiltinFunction(builtin_notequals)),
   ("all", BuiltinFunction(builtin_all)),
   ("some", BuiltinFunction(builtin_some)),
-]
+)

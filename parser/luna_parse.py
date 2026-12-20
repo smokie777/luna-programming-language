@@ -279,6 +279,7 @@ def luna_parse(
         return Switch(condition, cases, branches)
       case ReservedKeywords.FROM:
         consume()
+        is_luna_standard_library_import = False
         if check(TokenString) and current().value != "":
           file_rel_path = current().value
           consume()
@@ -287,6 +288,7 @@ def luna_parse(
           if module_name not in LUNA_STANDARD_LIBRARY_FILENAMES:
             raise LunaParserError(f"Can\'t import unknown luna standard library module: {module_name}")
           file_rel_path = str(LUNA_STANDARD_LIBRARY_FILENAMES[module_name])
+          is_luna_standard_library_import = True
           consume()
         else:
           raise LunaParserError("'from' must specify a valid path string leading to a .luna file such as 'a/b/filename', or a valid luna standard library module name such as luna (no quotes).")
@@ -304,7 +306,8 @@ def luna_parse(
             break
           else:
             raise LunaParserError("'import' values must be separated by commas")
-        if on_import is not None:
+        if on_import is not None and not is_luna_standard_library_import:
+          # we trust that the luna standard library works
           on_import(file_rel_path)
         return Import(file_rel_path, accessor_paths)
       case _:

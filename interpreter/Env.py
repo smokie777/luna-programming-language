@@ -4,18 +4,26 @@ from .LunaMap import LunaMap
 from pathlib import Path
 from common.error_handling import LunaFilesystemError
 
+# Env is a runtime environment, also called a scope.
 class Env:
   def __init__(
     self,
     parent: "Env | None" = None,
     base_path: Path | None = None
   ):
+    # holds variables defined in the scope
     self.state = LunaMap()
+
+    # pointer to parent scope
     self.parent = parent
+
+    # scope depth, for managing recursion limit
     self.depth: int = parent.depth + 1 if parent else 0
+
     _base_path: Path | None = base_path if base_path else (
       parent.base_path if parent else None
     )
     if _base_path is None:
       raise LunaFilesystemError("Env base_path cannot be None")
+    # abs path of the directory from which luna code was run
     self.base_path: Path = _base_path

@@ -181,7 +181,7 @@ def builtin_test(eval_fn, env, args):
     raise LunaTestError(f'{expected} != {actual}')
   return True
 
-builtins_generic = [
+builtins_generic = (
   ("print", BuiltinFunction(builtin_print)),
   ("type", BuiltinFunction(builtin_type)),
   ("test", BuiltinFunction(builtin_test)),
@@ -199,4 +199,4 @@ builtins_generic = [
   ("slice", BuiltinFunction(builtin_slice)),
   ("replace", BuiltinFunction(builtin_replace)),
   ("error", BuiltinFunction(builtin_error)),
-]
+)

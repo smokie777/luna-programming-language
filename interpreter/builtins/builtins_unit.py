@@ -31,7 +31,7 @@ def builtin_luna_isinstance(eval_fn, env, args):
   b = eval_to_blueprint_or_throw(args[1], eval_fn, env, "isinstance arg 2 (blueprint)")
   return a.luna_isinstance(b)
 
-builtins_unit = [
+builtins_unit = (
   ("blueprint", BuiltinFunction(builtin_blueprint)),
   ("isinstance", BuiltinFunction(builtin_luna_isinstance)),
-]
+)

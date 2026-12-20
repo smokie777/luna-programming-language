@@ -135,8 +135,8 @@ def builtin_httpserver(eval_fn, env, args):
 
   return luna_void
 
-builtins_http = [
+builtins_http = (
   ("httpget", BuiltinFunction(builtin_httpget)),
   ("httppost", BuiltinFunction(builtin_httppost)),
   ("httpserver", BuiltinFunction(builtin_httpserver)),
-]
+)

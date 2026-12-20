@@ -34,11 +34,11 @@ def builtin_delete(eval_fn, env, args):
   m = eval_to_map_or_throw(args[0], eval_fn, env, "delete arg 1 (candidate)")
   return m.delete(eval_fn(args[1], env))
 
-builtins_map = [
+builtins_map = (
   ("keys", BuiltinFunction(builtin_keys)),
   ("values", BuiltinFunction(builtin_values)),
   ("pairs", BuiltinFunction(builtin_pairs)),
   ("containskey", BuiltinFunction(builtin_containskey)),
   ("containsvalue", BuiltinFunction(builtin_containsvalue)),
   ("delete", BuiltinFunction(builtin_delete)),
-]
+)

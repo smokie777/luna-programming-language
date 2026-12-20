@@ -25,7 +25,8 @@ def luna_eval(expr: MapExpr, env: Env | None = None) -> LunaMap: ...
 @overload
 def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr: ...
 def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
-  # env should only be None during testing
+  # env should only be None during testing.
+  # in normal runtime, an Env with a valid base_path will be supplied.
   if env is None:
     env = create_default_env(Path(__file__).resolve().parent)
   if env.depth > 50:

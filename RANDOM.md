@@ -16,7 +16,7 @@ TODO:
 - extend httpserver to also handle non json read and response
 - add testing for http builtins
 - optimize imports such that any one imported file is only evaluated once
-- improve algorithm efficiency of import loop checker
+    - note that this will also mean that multiple imports will share the same imported object in memory. need to decide if i want this. or we could deepclone imported obj as well maybe. 
 - implement file writes
 - fix "Imports inside imported functions resolve against the wrong directory"
 - implement more import tests:
