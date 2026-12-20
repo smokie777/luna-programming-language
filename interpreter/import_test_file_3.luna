@@ -1,0 +1,5 @@
+# do not modify this file! tests depend on it!
+
+-> increment f(x){
+  x + 1
+}

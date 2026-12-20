@@ -16,3 +16,6 @@ class LunaParserError(Exception):
 
 class LunaTokenizerError(Exception):
   pass
+
+class LunaFilesystemError(Exception):
+  pass

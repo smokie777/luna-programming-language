@@ -2,12 +2,17 @@
 
 from .utils import clamp
 from common.error_handling import LunaInterpreterError
+from common.luna_filesystem import luna_readfile
+from tokenizer.luna_tokenize import luna_tokenize
+from parser.luna_parse import luna_parse
 from .eval_helpers import eval_to_int_or_throw
-from .interpreter_types import LunaMap, LunaUnit
-from .expressions import AccessorGet, AccessorSet
+from .interpreter_types import LunaMap, LunaUnit, LunaVoid
+from .expressions import AccessorGet, AccessorSet, Import
 from .Env import Env
 from collections.abc import Callable
 from typing import Any
+from .create_default_env import create_default_env
+from .LunaVoid import luna_void
 
 def _resolve_scope(env: Env, key) -> Env:
   scope = env
@@ -74,3 +79,19 @@ def luna_accessor_set(eval_fn: Callable, env: Env, accessor_set_expr: AccessorSe
         item = item.get(key)
       case _:
         raise LunaInterpreterError(f'set accessors are not supported for item: {item}')
+
+def luna_import(eval_fn: Callable, env: Env, import_expr: Import) -> LunaVoid:
+  file_rel_path = import_expr.file_rel_path
+  accessor_paths = import_expr.accessor_paths
+  imported_file_contents, imported_file_abs_path = luna_readfile(
+    file_rel_path, env.base_path
+  )
+  import_env = create_default_env(imported_file_abs_path.parent)
+  ast = luna_parse(luna_tokenize(imported_file_contents))
+  eval_fn(ast, import_env)
+  for identifier in accessor_paths:
+    if import_env.state.containskey(identifier):
+      env.state.set(identifier, import_env.state.get(identifier))
+    else:
+      raise LunaInterpreterError(f'imported file {file_rel_path} does not contain top-level accessor: {identifier}')
+  return luna_void

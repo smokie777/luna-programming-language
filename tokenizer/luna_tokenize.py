@@ -38,7 +38,7 @@ def luna_tokenize(s: str) -> list[Token]:
 
     # .luna files may only contain "keyboard chracters".
     if c not in VALID_CHARS:
-      raise SyntaxError(f'Invalid character: {c}')
+      raise LunaTokenizerError(f'Invalid character: {c}')
 
     if state == State.IN_SINGLE_QUOTE_STRING:
       if c == "'":
@@ -61,10 +61,10 @@ def luna_tokenize(s: str) -> list[Token]:
       # "." can only occur one time, and there must be a digit before and after it.
       # "-" will be tokenized separately.
       if c in VALID_ALPHA_CHARS:
-        raise SyntaxError(f'Number cannot end with a letter: {seq}{c}')
+        raise LunaTokenizerError(f'Number cannot end with a letter: {seq}{c}')
       elif c not in VALID_NUMBER_CHARS_WITH_PERIOD:
         if seq.endswith("."):
-          raise SyntaxError(f'Number cannot end with ".": {seq}')
+          raise LunaTokenizerError(f'Number cannot end with ".": {seq}')
         tokens.append(TokenNumber(
           float(seq) if state == State.IN_NUMBER_AND_IS_FLOAT else int(seq),
           line_number
@@ -73,7 +73,7 @@ def luna_tokenize(s: str) -> list[Token]:
         continue
       elif c == ".":
         if state == State.IN_NUMBER_AND_IS_FLOAT:
-          raise SyntaxError(f'Number cannot contain two ".": {seq + "."}')
+          raise LunaTokenizerError(f'Number cannot contain two ".": {seq + "."}')
         seq += c
         state = State.IN_NUMBER_AND_IS_FLOAT
       else:
@@ -112,7 +112,7 @@ def luna_tokenize(s: str) -> list[Token]:
         state = State.IN_KEYWORD
         seq += c
       else:
-        raise SyntaxError(f'Invalid character outside of string: {c}')
+        raise LunaTokenizerError(f'Invalid character outside of string: {c}')
 
     # "\n" increments line number
     if c == "\n":
@@ -123,6 +123,6 @@ def luna_tokenize(s: str) -> list[Token]:
     i += 1
 
   if state not in (State.DEFAULT, State.IN_COMMENT):
-    raise SyntaxError(f'Invalid sequence found at end of file: {seq}')
+    raise LunaTokenizerError(f'Invalid sequence found at end of file: {seq}')
 
   return luna_lex(tokens)

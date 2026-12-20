@@ -8,6 +8,7 @@ from interpreter.LunaVoid import luna_void
 from common.error_handling import LunaParserError
 from common.mappings import TOKEN_TO_EQUALITY_OP, TOKEN_TO_ADDITION_OP, TOKEN_TO_MULTIPLICATION_OP, TOKEN_TO_ARITHMETIC_EXPR
 from common.constants import ReservedKeywords, RESERVED_KEYWORDS_SET, BUILTIN_KEYWORDS_SET
+from common.luna_filesystem import LUNA_STANDARD_LIBRARY_FILENAMES
 
 # A recursive descent parser which takes a 1-D list of tokens and returns an AST of Expressions.
 # invariants:
@@ -17,7 +18,8 @@ from common.constants import ReservedKeywords, RESERVED_KEYWORDS_SET, BUILTIN_KE
 #    in other words, \n following a valid expr on the same line should not change the expr's meaning.
 def luna_parse(
   tokens: list[Token],
-  should_suppress_warnings: bool=False
+  should_suppress_warnings: bool=False,
+  on_import: Callable[[str], None] | None = None
 ) -> EvalExpr:
   if len(tokens) == 0:
     return Program([])
@@ -275,6 +277,36 @@ def luna_parse(
         condition = parse_arguments(t.value, [1])[0]
         cases, branches = parse_switch_body()
         return Switch(condition, cases, branches)
+      case ReservedKeywords.FROM:
+        consume()
+        if check(TokenString) and current().value != "":
+          file_rel_path = current().value
+          consume()
+        elif check(TokenName):
+          module_name = current().value
+          if module_name not in LUNA_STANDARD_LIBRARY_FILENAMES:
+            raise LunaParserError(f"Can\'t import unknown luna standard library module: {module_name}")
+          file_rel_path = str(LUNA_STANDARD_LIBRARY_FILENAMES[module_name])
+          consume()
+        else:
+          raise LunaParserError("'from' must specify a valid path string leading to a .luna file such as 'a/b/filename', or a valid luna standard library module name such as luna (no quotes).")
+        if check(TokenName) and current().value == ReservedKeywords.IMPORT:
+          consume()
+        else:
+          raise LunaParserError("'from' must be followed by 'import'")
+        accessor_paths = []
+        while True:
+          accessor_paths.append(parse_identifier())
+          if check(TokenComma):
+            consume()
+            continue
+          elif check(TokenNewline):
+            break
+          else:
+            raise LunaParserError("'import' values must be separated by commas")
+        if on_import is not None:
+          on_import(file_rel_path)
+        return Import(file_rel_path, accessor_paths)
       case _:
         # there is no consume() here because getting a single variable name has no special syntax
         return AccessorGet(parse_identifier())
@@ -410,8 +442,6 @@ def luna_parse(
       if not should_suppress_warnings:
         if top_lvl_path_step in BUILTIN_KEYWORDS_SET:
           print(f'[WARNING] Top-level variable name "{top_lvl_path_step}" shadows a built-in function of the same name.')
-        if top_lvl_path_step == 'luna':
-          print(f'[WARNING] Top-level variable name "{top_lvl_path_step}" refers to the luna standard library (which is a map). Modifying the contents of "luna" may result in unexpected behavior!')
     if compound_assignment_token:
       value_expr = TOKEN_TO_ARITHMETIC_EXPR[compound_assignment_token](
         [get_accessor, value_expr]

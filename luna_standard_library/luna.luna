@@ -1,6 +1,6 @@
--> luna\freqmap f(l){
+-> freqmap f(l){
   if(-islist(l)){
-    error('luna.freqmap must take a list')
+    error('freqmap must take a list')
   }
   -> fm map``
   loop(l, item){
@@ -13,6 +13,6 @@
   fm
 }
 
-test(luna\freqmap([]), map``)
-test(luna\freqmap([1]), map`1:1`)
-test(luna\freqmap([1, 1, 2]), map`1:2,2:1`)
+test(freqmap([]), map``)
+test(freqmap([1]), map`1:1`)
+test(freqmap([1, 1, 2]), map`1:2,2:1`)

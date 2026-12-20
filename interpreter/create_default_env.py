@@ -2,9 +2,11 @@
 
 from .Env import Env
 from .builtins.index import builtins
+from pathlib import Path
 
-def create_default_env():
-  env = Env()
+# create a fresh top-level env (scope) and populate it with builtins
+def create_default_env(base_path: Path):
+  env = Env(None, base_path)
   for k, v in builtins:
     env.state.set(k, v)
   return env

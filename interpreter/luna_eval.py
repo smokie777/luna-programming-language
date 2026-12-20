@@ -9,7 +9,7 @@ from .create_default_env import create_default_env
 from .interpreter_types import EvalExpr
 from .equals import luna_equals
 from common.mappings import EQUALITY_OP_TO_EVAL_FN, ADDITION_OP_TO_EVAL_FN, MULTIPLICATION_OP_TO_EVAL_FN
-from .accessors import luna_accessor_get, luna_accessor_set
+from .accessors import luna_accessor_get, luna_accessor_set, luna_import
 from .LunaMap import LunaMap
 from .LunaBlueprint import LunaBlueprint
 from .LunaUnit import LunaUnit
@@ -17,16 +17,17 @@ from .arithmetic import luna_power, luna_inverse
 from typing import overload
 from .LunaVoid import LunaVoid
 from .eval_helpers import eval_to_map_or_throw
+from pathlib import Path
 
-# Recursively traverses AST to evaluate it.
-# Each function call creates a new scope (env).
+# Recursively traverses AST to evaluate it
 @overload
 def luna_eval(expr: MapExpr, env: Env | None = None) -> LunaMap: ...
 @overload
 def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr: ...
 def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
+  # env should only be None during testing
   if env is None:
-    env = create_default_env()
+    env = create_default_env(Path(__file__).resolve().parent)
   if env.depth > 50:
     raise LunaInterpreterError(f'Recursion depth of 50 exceeded!')
 
@@ -56,13 +57,10 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
           scope = None
           if binding_scope_state:
             binding_scope = Env(env)
-            binding_scope.depth = env.depth + 1
             binding_scope.state = binding_scope_state
             scope = Env(binding_scope)
-            scope.depth = binding_scope.depth + 1
           else:
             scope = Env(env)
-            scope.depth = env.depth + 1
           for param, arg in zip(params, args):
             scope.state.set(param, luna_eval(arg, env))
           try:
@@ -118,7 +116,6 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
       idx = 0
       item = None
       scope = Env(env)
-      scope.depth = env.depth + 1
       while idx < max_idx:
         match iterable:
           case str() | list():
@@ -143,6 +140,8 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
       return luna_accessor_get(luna_eval, env, expr)
     case AccessorSet():
       return luna_accessor_set(luna_eval, env, expr)
+    case Import():
+      return luna_import(luna_eval, env, expr)
     case Return(e):
       raise ReturnSignal(luna_eval(e, env))
     case Continue():

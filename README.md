@@ -356,7 +356,7 @@ Functions are defined using the `function` keyword, a comma-separated sequence o
 
 `function(params)Program`
 
-Each function invocation creates a new dynamic scope, which holds local variable definitions and other scope-related information. Currently, only functions can create new scopes.
+Each function invocation creates a new dynamic scope, which holds local variable definitions and other scope-related information.
 
 ```
 -> my_func function(a, b){
@@ -528,9 +528,25 @@ httpserver(port, gets, posts) -> v  creates and starts an http server responding
                                     routes are maps of path:callback
 ```
 
+# IMPORT SYSTEM
+
+Any top level variable in a .luna file can be imported by another .luna file using the syntax:
+
+`from 'target_file' import target_variable`
+
+`'target_file'` is a string describing the relative path of the imported file (relative to the file doing the importing). The import path may also be a Luna Standard Library name (see next section).
+
+`target_variable` is an identifier describing the top level variable to be imported.
+
+Importing variables will evaluate the imported file in a fresh import scope with nothing in it except builtins, find the variable to import, and set that variable in the current active scope of the runtime doing the importing. Thus, if multiple files import the same variable, each file will have a different copy of the variable.
+
+Imports are treated as AST nodes and are evaluated by the interpreter, and thus are allowed not just at the top of a file, but anywhere in a file!
+
+Circular imports are determined using import paths rather than imported variables. They are not allowed, and will be detected before a file is run. If a circular import is found, it will be printed to the console, and luna code execution will not occur.
+
 # LUNA STANDARD LIBRARY
 
-The Luna Standard Library refers to a collection of language features, such as helper functions, stored in the "luna" map on the global scope. They can be accessed with `luna\fn_name`. A warning will be printed if the user tries to modify the contents of this "luna" map.
+The Luna Standard Library refers to a collection of functions written in the Luna programming language itself. These functions can be imported using `from luna import fuction_name` (note that `luna` is an identifier name without quotes, rather than a string).
 
 A list of all built-in functions:
 

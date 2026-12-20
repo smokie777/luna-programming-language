@@ -1,0 +1,9 @@
+# do not modify this file! tests depend on it!
+
+-> increment f(x){
+  x + 1
+}
+
+-> add_three f(x){
+  x + 3
+}
