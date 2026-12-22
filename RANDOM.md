@@ -8,7 +8,7 @@ TODO:
 - multiplying programs
 - function doc highlights
 - help method?
-- better error handling - implement stack trace, etc.
+- better language error handling - implement stack trace, etc.
 - handle parse comma after last item in comma-separated seq
 - allow evaluation in first item of accessor path instead of always treating it as a key on global state
 - importing modules like "http" to avoid namespace pollution with excessive builtin names
@@ -22,7 +22,5 @@ TODO:
 - implement more import tests:
     - Imports inside imported functions.
     - Circular dependencies spanning parent directories.
-    - Importing a nonexistent variable from an existing file.
-    - Standard library imports through a clean package installation.
-    - Repeated imports involving mutable state and side effects.
-    - Diamond-shaped dependency graphs.
+- implement luna code error handling: try/except, etc.
+- allow printing multiple colors using print()

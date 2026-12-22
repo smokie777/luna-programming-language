@@ -5,7 +5,7 @@ from ..typeutils import luna_to_boolean, luna_to_string, luna_to_number, luna_to
 from ..utils import mutate_exact_num_args, clamp
 from ..eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw
 from ..equals import luna_equals
-from common.error_handling import LunaInterpreterError, LunaTestError
+from common.error_handling import LunaInterpreterError, LunaTestError, LunaCustomError
 from ..LunaMap import LunaMap
 from ..expressions import Function, BuiltinFunction
 from ..LunaVoid import luna_void
@@ -171,20 +171,36 @@ def builtin_replace(eval_fn, env, args):
 def builtin_error(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "error")
   error_message = eval_to_string_or_throw(args[0], eval_fn, env, "error arg 1 (error message)")
-  raise LunaInterpreterError(error_message)
+  raise LunaCustomError(error_message)
 
 def builtin_test(eval_fn, env, args):
-  mutate_exact_num_args(args, 2, "test")
+  mutate_exact_num_args(args, 3, "test")
   expected = eval_fn(args[0], env)
   actual = eval_fn(args[1], env)
+  description = "" if args[2] is None else (
+    eval_to_string_or_throw(args[2], eval_fn, env, "test arg 3 (description)")
+  )
   if not luna_equals(expected, actual):
-    raise LunaTestError(f'{expected} != {actual}')
+    description = f'\nDescription: {description}\n' if description else ""
+    raise LunaTestError(f'{description}Result: {expected} != {actual}')
+  return True
+
+def builtin_testthrows(eval_fn, env, args):
+  mutate_exact_num_args(args, 2, "testthrows")
+  description = "" if args[1] is None else (
+    eval_to_string_or_throw(args[1], eval_fn, env, "testthrows arg 2 (description)")
+  )
+  try:
+    eval_fn(args[0], env)
+    description = f'\nDescription: {description}\n' if description else ""
+    raise LunaTestError(f'{description}Result: did not error as expected')
+  except Exception:
+    pass
   return True
 
 builtins_generic = (
   ("print", BuiltinFunction(builtin_print)),
   ("type", BuiltinFunction(builtin_type)),
-  ("test", BuiltinFunction(builtin_test)),
   ("boolean", BuiltinFunction(builtin_to_boolean)),
   ("string", BuiltinFunction(builtin_to_string)),
   ("number", BuiltinFunction(builtin_to_number)),
@@ -199,4 +215,6 @@ builtins_generic = (
   ("slice", BuiltinFunction(builtin_slice)),
   ("replace", BuiltinFunction(builtin_replace)),
   ("error", BuiltinFunction(builtin_error)),
+  ("test", BuiltinFunction(builtin_test)),
+  ("testthrows", BuiltinFunction(builtin_testthrows)),
 )

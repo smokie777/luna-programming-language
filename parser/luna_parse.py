@@ -297,15 +297,19 @@ def luna_parse(
         else:
           raise LunaParserError("'from' must be followed by 'import'")
         accessor_paths = []
-        while True:
-          accessor_paths.append(parse_identifier())
-          if check(TokenComma):
-            consume()
-            continue
-          elif check(TokenNewline):
-            break
-          else:
-            raise LunaParserError("'import' values must be separated by commas")
+        # empty import is allowed to execute the file but not import anything
+        if check(TokenName) and current().value == "void":
+          consume()
+        else:
+          while True:
+            accessor_paths.append(parse_identifier())
+            if check(TokenComma):
+              consume()
+              continue
+            elif check(TokenNewline):
+              break
+            else:
+              raise LunaParserError("'import' values must be separated by commas")
         if on_import is not None and not is_luna_standard_library_import:
           # we trust that the luna standard library works
           on_import(file_rel_path)

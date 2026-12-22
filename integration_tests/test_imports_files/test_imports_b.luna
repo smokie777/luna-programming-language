@@ -1,0 +1,4 @@
+from 'test_imports_c' import x, l
+
+->+ x 1
+insert(l, 1)

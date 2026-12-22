@@ -28,6 +28,9 @@ class Env:
       raise LunaFilesystemError("Env base_path cannot be None")
     self.base_path: Path = _base_path
 
+    # maps imported file abs path to imported file top-level env
+    self.import_cache: dict[Path, Env] = parent.import_cache if parent else {}
+
     # root env stores builtins
     if self.parent is None:
       from .builtins.index import builtins

@@ -6,7 +6,7 @@ from tokenizer.luna_tokenize import luna_tokenize
 from parser.luna_parse import luna_parse
 from interpreter.luna_eval import luna_eval
 from interpreter.Env import Env
-from common.error_handling import LunaRuntimeError, LunaTestError, LunaInterpreterError, LunaParserError, LunaTokenizerError, LunaFilesystemError
+from common.error_handling import LunaCustomError, LunaTestError, LunaInterpreterError, LunaParserError, LunaTokenizerError, LunaFilesystemError
 from common.luna_print import print_red
 from pathlib import Path
 from common.find_import_loop import find_import_loop
@@ -41,8 +41,8 @@ def run_luna_code(
       print(ast)
 
     luna_eval(ast, Env(None, base_path))
-  except LunaRuntimeError as e:
-    print_red(f'[LUNA RUNTIME ERROR 😂] {e}')
+  except LunaCustomError as e:
+    print_red(f'[LUNA CUSTOM ERROR 😂] {e}')
   except LunaTestError as e:
     print_red(f'[LUNA TEST ERROR 😂] {e}')
   except LunaInterpreterError as e:

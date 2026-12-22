@@ -1,7 +1,7 @@
 # error_handling.py
 
 # thrown by the builtin function "error"
-class LunaRuntimeError(Exception):
+class LunaCustomError(Exception):
   pass
 
 # thrown by the builtin function "test"

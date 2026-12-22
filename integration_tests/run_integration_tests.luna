@@ -1,0 +1,4 @@
+# run all specified test files by importing them.
+
+from 'test_imports' import void
+print('test_imports passed!')

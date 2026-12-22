@@ -455,7 +455,6 @@ A list of all built-in functions:
 # Generic built-ins:
 print(expr) -> False                print to console
 type(expr) -> string                get an expression's evaluated type
-test(expr1, expr2) -> bool          test if expr1 = expr2
 boolean(expr) -> boolean            convert to boolean
 string(expr) -> string              convert to string
 number(expr) -> number              convert to number
@@ -465,6 +464,9 @@ isboolean(expr) -> boolean          check if is boolean
 isstring(expr) -> boolean           check if is string
 isnumber(expr) -> boolean           check if is number
 islist(expr) -> boolean             check if is list
+error(str)                          throw an error
+test(expr1, expr2, str) -> bool     test if expr1 = expr2
+testthrows(expr1, str) -> bool      test if expr1 throws error
 
 # List built-ins
 getindexof(list, item) -> number    get item index from list by value
@@ -528,7 +530,7 @@ httpserver(port, gets, posts) -> v  creates and starts an http server responding
                                     routes are maps of path:callback
 ```
 
-# IMPORT SYSTEM
+# IMPORTs
 
 Any top level variable in a .luna file can be imported by another .luna file using the syntax:
 
@@ -538,11 +540,17 @@ Any top level variable in a .luna file can be imported by another .luna file usi
 
 `target_variable` is an identifier describing the top level variable to be imported.
 
-Importing variables will evaluate the imported file in a fresh import scope with nothing in it except builtins, find the variable to import, and set that variable in the current active scope of the runtime doing the importing. Thus, if multiple files import the same variable, each file will have a different copy of the variable.
+Importing variables will evaluate the imported file in a fresh import scope with nothing in it except builtins, find the variable to import, and set that variable in the current active scope of the runtime doing the importing.
+
+Imported top-level scopes are cached based on the imported file's absolute path. Thus, multiple files importing the same variable all share the same imported variable by reference.
 
 Imports are treated as AST nodes and are evaluated by the interpreter, and thus are allowed not just at the top of a file, but anywhere in a file!
 
 Circular imports are determined using import paths rather than imported variables. They are not allowed, and will be detected before a file is run. If a circular import is found, it will be printed to the console, and luna code execution will not occur.
+
+Importing a file without specifying any variables to import is allowed, and will simply run the file:
+
+`from 'target_file' import void`
 
 # LUNA STANDARD LIBRARY
 
@@ -648,3 +656,5 @@ All testing commands should be run from the root directory:
 `python -m pytest parser/tests/test_parse.py::test_parse_or` to run one specific test method
 
 `python -m mypy --explicit-package-bases --follow-imports=silent --exclude '(^|/)tests/' main.py tokenizer parser interpreter common` to run type checking
+
+`luna integration_tests/run_integration_tests.luna` to run the integration test suite, written in Luna itself!

@@ -1,0 +1,20 @@
+from 'test_imports_files/test_imports_a' import x, l
+
+test(x, 5, 'import chain works')
+test(l, [1,1,1,1,1], 'multiple files importing same object all reference the same object in memory')
+
+-> import_y f(){
+  from 'test_imports_files/test_imports_a' import y
+  return(y)
+}
+test(import_y(), 1, 'can import from within function')
+
+-> import_nonexistent_var f(){
+  from 'test_imports_files/test_imports_a' import z
+}
+testthrows(import_nonexistent_var(), 'cant import nonexistent variable')
+
+-> import_empty f(){
+  from 'test_imports_files/test_imports_a' import void
+}
+test(import_empty(), void, 'empty import works')
