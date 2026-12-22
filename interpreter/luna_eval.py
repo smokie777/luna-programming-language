@@ -5,7 +5,6 @@ from .typeutils import luna_to_boolean
 from .utils import mutate_exact_num_args
 from common.error_handling import LunaInterpreterError
 from .Env import Env
-from .create_default_env import create_default_env
 from .interpreter_types import EvalExpr
 from .equals import luna_equals
 from common.mappings import EQUALITY_OP_TO_EVAL_FN, ADDITION_OP_TO_EVAL_FN, MULTIPLICATION_OP_TO_EVAL_FN
@@ -28,7 +27,7 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
   # env should only be None during testing.
   # in normal runtime, an Env with a valid base_path will be supplied.
   if env is None:
-    env = create_default_env(Path(__file__).resolve().parent)
+    env = Env(None, Path(__file__).resolve().parent)
   if env.depth > 50:
     raise LunaInterpreterError(f'Recursion depth of 50 exceeded!')
 

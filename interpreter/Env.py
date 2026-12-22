@@ -20,10 +20,16 @@ class Env:
     # scope depth, for managing recursion limit
     self.depth: int = parent.depth + 1 if parent else 0
 
+    # abs path of the directory from which luna code was run
     _base_path: Path | None = base_path if base_path else (
       parent.base_path if parent else None
     )
     if _base_path is None:
       raise LunaFilesystemError("Env base_path cannot be None")
-    # abs path of the directory from which luna code was run
     self.base_path: Path = _base_path
+
+    # root env stores builtins
+    if self.parent is None:
+      from .builtins.index import builtins
+      for k, v in builtins:
+        self.state.set(k, v)

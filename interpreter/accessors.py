@@ -11,7 +11,6 @@ from .expressions import AccessorGet, AccessorSet, Import
 from .Env import Env
 from collections.abc import Callable
 from typing import Any
-from .create_default_env import create_default_env
 from .LunaVoid import luna_void
 
 def _resolve_scope(env: Env, key) -> Env:
@@ -85,7 +84,7 @@ def luna_import(eval_fn: Callable, env: Env, import_expr: Import) -> LunaVoid:
   accessor_paths = import_expr.accessor_paths
   import_abs_path = get_abs_path(import_rel_path, env.base_path)
   import_source = luna_readfile(import_abs_path)
-  import_env = create_default_env(import_abs_path.parent)
+  import_env = Env(None, import_abs_path.parent)
   ast = luna_parse(luna_tokenize(import_source))
   eval_fn(ast, import_env)
   for identifier in accessor_paths:
