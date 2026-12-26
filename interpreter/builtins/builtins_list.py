@@ -1,9 +1,10 @@
 # builtins_list.py
 
-from ..eval_helpers import eval_to_list_or_throw, eval_to_function_or_throw, eval_to_int_or_throw
+from ..eval_helpers import eval_to_list_or_throw, eval_to_function_or_throw, eval_to_int_or_throw, eval_equality_chain, eval_addition_chain, eval_multiplication_chain
 from ..typeutils import luna_to_boolean
 from ..utils import clamp, mutate_exact_num_args
-from ..expressions import *
+from ..expressions import Invoke, BuiltinFunction
+from ..operators import EqualityOp, AdditionOp, MultiplicationOp
 
 def builtin_lmap(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "lmap")
@@ -56,55 +57,79 @@ def builtin_findindexof(eval_fn, env, args):
 
 def builtin_sum(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "sum")
-  return eval_fn(Sum(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "sum arg 1")
+  ops = [AdditionOp.PLUS] * (len(items) - 1)
+  return eval_addition_chain(items, ops, False, eval_fn, env)
 
 def builtin_difference(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "difference")
-  return eval_fn(Difference(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "difference arg 1")
+  ops = [AdditionOp.MINUS] * (len(items) - 1)
+  return eval_addition_chain(items, ops, False, eval_fn, env)
 
 def builtin_product(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "product")
-  return eval_fn(Product(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "product arg 1")
+  ops = [MultiplicationOp.TIMES] * (len(items) - 1)
+  return eval_multiplication_chain(items, ops, False, eval_fn, env)
 
 def builtin_quotient(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "quotient")
-  return eval_fn(Quotient(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "quotient arg 1")
+  ops = [MultiplicationOp.DIVIDE] * (len(items) - 1)
+  return eval_multiplication_chain(items, ops, False, eval_fn, env)
 
 def builtin_remainderall(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "remainderall")
-  return eval_fn(RemainderAll(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "remainderall arg 1")
+  ops = [MultiplicationOp.PERCENT] * (len(items) - 1)
+  return eval_multiplication_chain(items, ops, False, eval_fn, env)
 
 def builtin_lt(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "lt")
-  return eval_fn(Lt(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "lt arg 1")
+  ops = [EqualityOp.LT] * (len(items) - 1)
+  return eval_equality_chain(items, ops, False, eval_fn, env)
 
 def builtin_lte(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "lte")
-  return eval_fn(Lte(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "lte arg 1")
+  ops = [EqualityOp.LTE] * (len(items) - 1)
+  return eval_equality_chain(items, ops, False, eval_fn, env)
 
 def builtin_gt(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "gt")
-  return eval_fn(Gt(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "gt arg 1")
+  ops = [EqualityOp.GT] * (len(items) - 1)
+  return eval_equality_chain(items, ops, False, eval_fn, env)
 
 def builtin_gte(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "gte")
-  return eval_fn(Gte(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "gte arg 1")
+  ops = [EqualityOp.GTE] * (len(items) - 1)
+  return eval_equality_chain(items, ops, False, eval_fn, env)
 
 def builtin_equals(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "equals")
-  return eval_fn(Equals(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "equals arg 1")
+  ops = [EqualityOp.EQUALS] * (len(items) - 1)
+  return eval_equality_chain(items, ops, False, eval_fn, env)
 
 def builtin_notequals(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "notequals")
-  return eval_fn(NotEquals(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "notequals arg 1")
+  ops = [EqualityOp.NOTEQUALS] * (len(items) - 1)
+  return eval_equality_chain(items, ops, False, eval_fn, env)
 
 def builtin_all(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "all")
-  return eval_fn(All(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "all arg 1")
+  return all(luna_to_boolean(i) for i in items)
 
 def builtin_some(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "some")
-  return eval_fn(Some(args[0]), env)
+  items = eval_to_list_or_throw(args[0], eval_fn, env, "some arg 1")
+  return any(luna_to_boolean(i) for i in items)
 
 builtins_list = (
   ("lmap", BuiltinFunction(builtin_lmap)),

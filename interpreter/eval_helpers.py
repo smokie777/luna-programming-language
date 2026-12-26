@@ -1,11 +1,13 @@
 # eval_helpers.py
 
 from common.error_handling import LunaInterpreterError
-from .expressions import Function, EvalExpr
-from .interpreter_types import LvNum, LunaMap
+from .expressions import Function, EvalExpr, validate_chain
+from .interpreter_types import LvNum, LunaMap, Lv
 from collections.abc import Callable
 from .Env import Env
 from .LunaBlueprint import LunaBlueprint
+from .operators import EqualityOp, AdditionOp, MultiplicationOp
+from common.mappings import EQUALITY_OP_TO_EVAL_FN, ADDITION_OP_TO_EVAL_FN, MULTIPLICATION_OP_TO_EVAL_FN
 
 def eval_to_list_or_throw(e: EvalExpr, eval_fn: Callable, env: Env, description: str) -> list:
   ret = eval_fn(e, env)
@@ -48,3 +50,59 @@ def eval_to_blueprint_or_throw(e: EvalExpr, eval_fn: Callable, env: Env, descrip
   if isinstance(ret, LunaBlueprint):
     return ret
   raise LunaInterpreterError(f'{description} must be a Blueprint, got: {ret}')
+
+def eval_equality_chain(
+  items: list,
+  operators: list[EqualityOp],
+  should_eval_items: bool,
+  eval_fn: Callable,
+  env: Env,
+) -> bool:
+  validate_chain(items, operators, "EqualityChain")
+  def resolve_item(item):
+    return eval_fn(item, env) if should_eval_items else item
+  prev = None
+  curr = resolve_item(items[0])
+  for idx, equality_op in enumerate(operators):
+    prev = curr
+    curr = resolve_item(items[idx + 1])
+    result = EQUALITY_OP_TO_EVAL_FN[equality_op](prev, curr)
+    if not result:
+      return False
+  return True
+
+def eval_addition_chain(
+  items: list,
+  operators: list[AdditionOp],
+  should_eval_items: bool,
+  eval_fn: Callable,
+  env: Env,
+) -> Lv:
+  validate_chain(items, operators, "AdditionChain")
+  def resolve_item(item):
+    return eval_fn(item, env) if should_eval_items else item
+  acc = resolve_item(items[0])
+  for idx, addition_op in enumerate(operators):
+    acc = ADDITION_OP_TO_EVAL_FN[addition_op](
+      acc,
+      resolve_item(items[idx + 1])
+    )
+  return acc
+
+def eval_multiplication_chain(
+  items: list,
+  operators: list[MultiplicationOp],
+  should_eval_items: bool,
+  eval_fn: Callable,
+  env: Env,
+) -> Lv:
+  validate_chain(items, operators, "MultiplicationChain")
+  def resolve_item(item):
+    return eval_fn(item, env) if should_eval_items else item
+  acc = resolve_item(items[0])
+  for idx, multiplication_op in enumerate(operators):
+    acc = MULTIPLICATION_OP_TO_EVAL_FN[multiplication_op](
+      acc,
+      resolve_item(items[idx + 1])
+    )
+  return acc

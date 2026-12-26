@@ -27,7 +27,7 @@ class Frozen(Expression):
   e: EvalExpr
   def __post_init__(self):
     if isinstance(self.e, Frozen):
-      raise ValueError(f'Cannot Freeze an Expression that is already Frozen: {self.e}')
+      raise LunaInterpreterError(f'Cannot Freeze an Expression that is already Frozen: {self.e}')
 
 @dataclass
 class Invoke(Expression):
@@ -78,7 +78,7 @@ class Switch(Expression):
   default_branch: EvalExpr | None = None
   def __post_init__(self):
     if len(self.cases) != len(self.branches):
-      raise ValueError(f'Switch number of cases and branches must be equal. Got: {len(self.cases)} cases, {len(self.branches)} branches')
+      raise LunaInterpreterError(f'Switch number of cases and branches must be equal. Got: {len(self.cases)} cases, {len(self.branches)} branches')
 
 @dataclass
 class SwitchCatchAllCase(Expression):
@@ -121,34 +121,34 @@ class All(Expression):
 class Some(Expression):
   items: list[EvalExpr]
 
-def _validate_chain(
+def validate_chain(
   items: list[EvalExpr],
-  operators: list[EqualityOp],
+  operators: list[EqualityOp] | list[AdditionOp] | list[MultiplicationOp],
   chain_description = str
 ):
   if len(items) < 2 or len(operators) + 1 != len(items):
-    raise ValueError(f"{chain_description} must have n items and n - 1 operators, where n >= 2. Got: {len(items)} items, {len(operators)} operators.")
+    raise LunaInterpreterError(f"{chain_description} must have n items and n - 1 operators, where n >= 2. Got: {len(items)} items, {len(operators)} operators.")
 
 @dataclass
 class EqualityChain(Expression):
   items: list[EvalExpr]
   operators: list[EqualityOp]
   def __post_init__(self):
-    _validate_chain(self.items, self.operators, "EqualityChain")
+    validate_chain(self.items, self.operators, "EqualityChain")
 
 @dataclass
 class AdditionChain(Expression):
   items: list[EvalExpr]
   operators: list[AdditionOp]
   def __post_init__(self):
-    _validate_chain(self.items, self.operators, "AdditionChain")
+    validate_chain(self.items, self.operators, "AdditionChain")
 
 @dataclass
 class MultiplicationChain(Expression):
   items: list[EvalExpr]
   operators: list[MultiplicationOp]
   def __post_init__(self):
-    _validate_chain(self.items, self.operators, "MultiplicationChain")
+    validate_chain(self.items, self.operators, "MultiplicationChain")
 
 @dataclass
 class Exponent(Expression):

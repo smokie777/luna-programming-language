@@ -7,7 +7,6 @@ from common.error_handling import LunaInterpreterError
 from .Env import Env
 from .interpreter_types import EvalExpr
 from .equals import luna_equals
-from common.mappings import EQUALITY_OP_TO_EVAL_FN, ADDITION_OP_TO_EVAL_FN, MULTIPLICATION_OP_TO_EVAL_FN
 from .accessors import luna_accessor_get, luna_accessor_set, luna_import
 from .LunaMap import LunaMap
 from .LunaBlueprint import LunaBlueprint
@@ -15,7 +14,7 @@ from .LunaUnit import LunaUnit
 from .arithmetic import luna_power, luna_inverse
 from typing import overload
 from .LunaVoid import LunaVoid
-from .eval_helpers import eval_to_map_or_throw
+from .eval_helpers import eval_to_map_or_throw, eval_equality_chain, eval_addition_chain, eval_multiplication_chain
 from pathlib import Path
 
 # Recursively traverses AST to evaluate it
@@ -155,31 +154,11 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
     case Some(items):
       return any(luna_to_boolean(luna_eval(i, env)) for i in items)
     case EqualityChain(items, operators):
-      prev = None
-      curr = luna_eval(items[0], env)
-      for idx, equality_op in enumerate(operators):
-        prev = curr
-        curr = luna_eval(items[idx + 1], env)
-        result = EQUALITY_OP_TO_EVAL_FN[equality_op](prev, curr)
-        if not result:
-          return False
-      return True
+      return eval_equality_chain(items, operators, True, luna_eval, env)
     case AdditionChain(items, operators):
-      acc = luna_eval(items[0], env)
-      for idx, addition_op in enumerate(operators):
-        acc = ADDITION_OP_TO_EVAL_FN[addition_op](
-          acc,
-          luna_eval(items[idx + 1], env)
-        )
-      return acc
+      return eval_addition_chain(items, operators, True, luna_eval, env)
     case MultiplicationChain(items, operators):
-      acc = luna_eval(items[0], env)
-      for idx, multiplication_op in enumerate(operators):
-        acc = MULTIPLICATION_OP_TO_EVAL_FN[multiplication_op](
-          acc,
-          luna_eval(items[idx + 1], env)
-        )
-      return acc
+      return eval_multiplication_chain(items, operators, True, luna_eval, env)
     case Exponent(items):
       acc = luna_eval(items[0], env)
       for i in items[1:]:

@@ -157,4 +157,14 @@ def test_eval_builtin_chains():
   assert_builtin_fn_call("notequals", [[1,2,3]], True)
   assert_builtin_fn_call("all", [[True, True, True]], True)
   assert_builtin_fn_call("some", [[False, True, False]], True)
+
+def test_eval_builtin_chain_accessor_arg():
+  p = Program([
+    AccessorSet("a", [1, 2, 3]),
+    Invoke(
+      AccessorGet("sum"),
+      [AccessorGet("a")]
+    ),
+  ])
+  assert luna_eval(p) == 6
   

@@ -175,14 +175,14 @@ def builtin_error(eval_fn, env, args):
 
 def builtin_test(eval_fn, env, args):
   mutate_exact_num_args(args, 3, "test")
-  expected = eval_fn(args[0], env)
-  actual = eval_fn(args[1], env)
+  actual = eval_fn(args[0], env)
+  expected = True if args[1] is None else eval_fn(args[1], env)
   description = "" if args[2] is None else (
     eval_to_string_or_throw(args[2], eval_fn, env, "test arg 3 (description)")
   )
-  if not luna_equals(expected, actual):
+  if not luna_equals(actual, expected):
     description = f'\nDescription: {description}\n' if description else ""
-    raise LunaTestError(f'{description}Result: {expected} != {actual}')
+    raise LunaTestError(f'{description}Result: {actual} != {expected}')
   return True
 
 def builtin_testthrows(eval_fn, env, args):

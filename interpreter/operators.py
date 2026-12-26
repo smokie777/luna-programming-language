@@ -18,4 +18,3 @@ class MultiplicationOp(StrEnum):
   TIMES = "*"
   DIVIDE = "/"
   PERCENT = "%"
-  

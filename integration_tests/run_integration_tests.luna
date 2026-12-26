@@ -2,3 +2,6 @@
 
 from 'test_imports' import void
 print('test_imports passed!')
+
+from 'test_op_chains' import void
+print('test_op_chains passed!')
