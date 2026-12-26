@@ -3,9 +3,9 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from ..utils import mutate_exact_num_args
 from common.error_handling import LunaInterpreterError
-from ..eval_helpers import eval_to_int_or_throw, eval_to_map_or_throw, eval_to_string_or_throw
+from ..eval_helpers import eval_to_int_or_throw, eval_to_map_or_throw, eval_to_string_or_throw, eval_invoke_function
 from ..adapters import python_to_luna_value, luna_to_json_value
-from ..expressions import Function, BuiltinFunction, Invoke
+from ..expressions import Function, BuiltinFunction
 from ..LunaVoid import luna_void
 from ..interpreter_types import LunaMap
 from ..adapters import python_to_luna_value, luna_to_json_value
@@ -90,7 +90,7 @@ def builtin_httpserver(eval_fn, env, args):
       if get_routes.containskey(self.path):
         cb = get_routes.get(self.path)
         try:
-          payload = luna_to_json_value(eval_fn(Invoke(cb), env))
+          payload = luna_to_json_value(eval_invoke_function(cb, [], eval_fn, env))
         except Exception:
           payload = { "error": f'GET route {self.path} threw an exception while executing the route callback.' }
           status_code = 500
@@ -111,7 +111,7 @@ def builtin_httpserver(eval_fn, env, args):
           status_code = 400
         cb = post_routes.get(self.path)
         try:
-          payload = luna_to_json_value(eval_fn(Invoke(cb, [data]), env))
+          payload = luna_to_json_value(eval_invoke_function(cb, [data], eval_fn, env))
         except Exception:
           payload = { "error": f'POST route {self.path} threw an exception while executing the route callback.' }
           status_code = 500

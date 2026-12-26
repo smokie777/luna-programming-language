@@ -1,22 +1,22 @@
 # builtins_list.py
 
-from ..eval_helpers import eval_to_list_or_throw, eval_to_function_or_throw, eval_to_int_or_throw, eval_equality_chain, eval_addition_chain, eval_multiplication_chain
+from ..eval_helpers import eval_to_list_or_throw, eval_to_function_or_throw, eval_to_int_or_throw, eval_equality_chain, eval_addition_chain, eval_multiplication_chain, eval_invoke_function
 from ..typeutils import luna_to_boolean
 from ..utils import clamp, mutate_exact_num_args
-from ..expressions import Invoke, BuiltinFunction
+from ..expressions import BuiltinFunction
 from ..operators import EqualityOp, AdditionOp, MultiplicationOp
 
 def builtin_lmap(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "lmap")
   l = eval_to_list_or_throw(args[0], eval_fn, env, "lmap arg 1 (candidate)")
   fn = eval_to_function_or_throw(args[1], eval_fn, env, "lmap arg 2 (callback)")
-  return [eval_fn(Invoke(fn, [i]), env) for i in l]
+  return [eval_invoke_function(fn, [i], eval_fn, env) for i in l]
 
 def builtin_filter(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "filter")
   l = eval_to_list_or_throw(args[0], eval_fn, env, "filter arg 1 (candidate)")
   fn = eval_to_function_or_throw(args[1], eval_fn, env, "filter arg 2 (callback)")
-  return [i for i in l if luna_to_boolean(eval_fn(Invoke(fn, [i]), env))]
+  return [i for i in l if luna_to_boolean(eval_invoke_function(fn, [i], eval_fn, env))]
 
 def builtin_insert(eval_fn, env, args):
   mutate_exact_num_args(args, 3, "insert")
@@ -42,7 +42,7 @@ def builtin_find(eval_fn, env, args):
   l = eval_to_list_or_throw(args[0], eval_fn, env, "find arg 1 (candidate)")
   fn = eval_to_function_or_throw(args[1], eval_fn, env, "find arg 2 (callback)")
   for i in l:
-    if luna_to_boolean(eval_fn(Invoke(fn, [i]), env)):
+    if luna_to_boolean(eval_invoke_function(fn, [i], eval_fn, env)):
       return i
   return False
 
@@ -50,8 +50,8 @@ def builtin_findindexof(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "findindexof")
   l = eval_to_list_or_throw(args[0], eval_fn, env, "findindexof arg 1 (candidate)")
   fn = eval_to_function_or_throw(args[1], eval_fn, env, "findindexof arg 2 (callback)")
-  for index, item in enumerate(l):
-    if luna_to_boolean(eval_fn(Invoke(fn, [item]), env)):
+  for index, i in enumerate(l):
+    if luna_to_boolean(eval_invoke_function(fn, [i], eval_fn, env)):
       return index
   return False
 

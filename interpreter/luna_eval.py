@@ -14,10 +14,15 @@ from .LunaUnit import LunaUnit
 from .arithmetic import luna_power, luna_inverse
 from typing import overload
 from .LunaVoid import LunaVoid
-from .eval_helpers import eval_to_map_or_throw, eval_equality_chain, eval_addition_chain, eval_multiplication_chain
+from .eval_helpers import eval_to_map_or_throw, eval_equality_chain, eval_addition_chain, eval_multiplication_chain, eval_invoke_function
 from pathlib import Path
 
-# Recursively traverses AST to evaluate it
+# Recursively traverses AST to evaluate it.
+# luna_eval may return AST nodes,
+# but it should not create new ones,
+# except in special circumstances:
+#   - copying a Function when making a Unit with new binding scope
+#   - making a new root AST during dynamic Import
 @overload
 def luna_eval(expr: MapExpr, env: Env | None = None) -> LunaMap: ...
 @overload
@@ -50,26 +55,8 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
     case Invoke(e, args):
       invokable = luna_eval(e, env)
       match invokable:
-        case Function(params, body, binding_scope_state):
-          if len(params) != len(args):
-            raise LunaInterpreterError(f'Function expected {len(params)} args. Got: {len(args)}')
-          scope = None
-          if binding_scope_state:
-            binding_scope = Env(env)
-            binding_scope.state = binding_scope_state
-            scope = Env(binding_scope)
-          else:
-            scope = Env(env)
-          for param, arg in zip(params, args):
-            scope.state.set(param, luna_eval(arg, env))
-          try:
-            return luna_eval(body, scope)
-          except ReturnSignal as signal:
-            return signal.e
-          except BreakSignal:
-            raise LunaInterpreterError('Can\'t Break a loop in scope outside current Function scope.')
-          except ContinueSignal:
-            raise LunaInterpreterError('Can\'t Continue a loop in scope outside current Function scope.')
+        case Function(_, _, _):
+          return eval_invoke_function(invokable, args, luna_eval, env)
         case BuiltinFunction(python_fn):
           return python_fn(luna_eval, env, args)
         case LunaBlueprint():

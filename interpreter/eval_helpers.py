@@ -1,7 +1,7 @@
 # eval_helpers.py
 
 from common.error_handling import LunaInterpreterError
-from .expressions import Function, EvalExpr, validate_chain
+from .expressions import Function, EvalExpr, validate_chain, BreakSignal, ReturnSignal, ContinueSignal
 from .interpreter_types import LvNum, LunaMap, Lv
 from collections.abc import Callable
 from .Env import Env
@@ -106,3 +106,30 @@ def eval_multiplication_chain(
       resolve_item(items[idx + 1])
     )
   return acc
+
+def eval_invoke_function(
+  fn: Function,
+  args: list[EvalExpr],
+  eval_fn: Callable,
+  env: Env,
+) -> EvalExpr:
+  if len(fn.params) != len(args):
+    raise LunaInterpreterError(f'Function expected {len(fn.params)} args. Got: {len(args)}')
+  scope = None
+  if fn.binding_scope_state:
+    binding_scope = Env(env)
+    binding_scope.state = fn.binding_scope_state
+    scope = Env(binding_scope)
+  else:
+    scope = Env(env)
+  for param, arg in zip(fn.params, args):
+    scope.state.set(param, eval_fn(arg, env))
+  try:
+    return eval_fn(fn.body, scope)
+  except ReturnSignal as signal:
+    return signal.e
+  except BreakSignal:
+    raise LunaInterpreterError('Can\'t Break a loop in scope outside current Function scope.')
+  except ContinueSignal:
+    raise LunaInterpreterError('Can\'t Continue a loop in scope outside current Function scope.')
+  
