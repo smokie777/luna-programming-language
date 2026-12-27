@@ -207,11 +207,15 @@ def test_parse_list_and_parse_comma_separated_seq():
 def test_parse_switch():
   assert_parse_expr_tokens(
     "switch(3+4)`6:'six',7:'seven'`",
-    Switch(Sum([3, 4]), [6, 7], ["six", "seven"])
+    Switch(Sum([3, 4]), [(6, "six"), (7, "seven")])
   )
   assert_parse_expr_tokens(
     "switch(3+4)`6:'six',7:'seven',_:'default_branch'`",
-    Switch(Sum([3, 4]), [6, 7, SwitchCatchAllCase()], ["six", "seven", "default_branch"])
+    Switch(Sum([3, 4]), [
+      (6, "six"),
+      (7, "seven"),
+      (SwitchCatchAllCase(), "default_branch")
+    ])
   )
   assert_parse_expr_tokens(
     """
@@ -221,7 +225,11 @@ def test_parse_switch():
       _:'default_branch'
     `
     """,
-    Switch(Sum([3, 4]), [6, 7, SwitchCatchAllCase()], ["six", "seven", "default_branch"])
+    Switch(Sum([3, 4]), [
+      (6, "six"),
+      (7, "seven"),
+      (SwitchCatchAllCase(), "default_branch")
+    ])
   )
   
 def test_parse_map():

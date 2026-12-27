@@ -180,6 +180,9 @@ CHAR_TO_TOKEN: dict[str, type[Token]] = {
   ":": TokenColon,
   "\\": TokenAccess,
 }
+TOKEN_TO_CHAR: dict[type[Token], str] = {
+  v: k for k, v in CHAR_TO_TOKEN.items()
+}
 
 # a mapping of all multi-token sequences that compile to a single token.
 TOKEN_COMBO_TO_TOKEN: dict[tuple[type[Token], ...], type[Token]] = {

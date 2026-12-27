@@ -73,12 +73,8 @@ class BuiltinFunction(Expression):
 @dataclass
 class Switch(Expression):
   condition: EvalExpr
-  cases: list[EvalExpr]
-  branches: list[EvalExpr]
+  body: list[tuple[EvalExpr, EvalExpr]]
   default_branch: EvalExpr | None = None
-  def __post_init__(self):
-    if len(self.cases) != len(self.branches):
-      raise LunaInterpreterError(f'Switch number of cases and branches must be equal. Got: {len(self.cases)} cases, {len(self.branches)} branches')
 
 @dataclass
 class SwitchCatchAllCase(Expression):

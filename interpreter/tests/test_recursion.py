@@ -9,14 +9,13 @@ def test_recursion_factorial_switch():
     Program([
       Switch(
         Lte([AccessorGet("n"), 2]),
-        [True, False],
         [
-          Return(AccessorGet("n")),
-          Return(Product([
+          (True, Return(AccessorGet("n"))),
+          (False, Return(Product([
             AccessorGet("n"),
             Invoke(AccessorGet("fact"), [Difference([AccessorGet("n"), 1])])
-          ]))
-        ],
+          ])))
+        ]
       )
     ])
   )

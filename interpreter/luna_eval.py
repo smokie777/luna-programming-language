@@ -73,9 +73,9 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
         return False if if_branch is None else luna_eval(if_branch, env)
       else:
         return False if else_branch is None else luna_eval(else_branch, env)
-    case Switch(condition, cases, branches):
+    case Switch(condition, body):
       condition = luna_eval(condition, env)
-      for c, b in zip(cases, branches):
+      for c, b in body:
         if (
           isinstance(c, SwitchCatchAllCase)
           or luna_equals(luna_eval(c, env), condition)

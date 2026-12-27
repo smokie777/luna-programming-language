@@ -18,24 +18,21 @@ def test_if_then_else():
 def test_switch_basic():
   sc = Switch(
     2,
-    [1,2,3],
-    ["one","two","three"]
+    [(1, "one"), (2, "two"), (3, "three")]
   )
   assert luna_eval(sc) == "two"
 
 def test_switch_default():
   sc = Switch(
     4,
-    [1,SwitchCatchAllCase(),3],
-    ["one","two","three"]
+    [(1, "one"), (SwitchCatchAllCase(), "two"), (3, "three")]
   )
   assert luna_eval(sc) == "two"
 
 def test_switch_multi_case_match_first_wins():
   sc = Switch(
     4,
-    [3,4,4],
-    ["one","two","three"]
+    [(3, "one"), (4, "two"), (4, "three")]
   )
   assert luna_eval(sc) == "two"
 
@@ -44,11 +41,10 @@ def test_switch_non_visited_cases_no_eval():
     AccessorSet("a", 0),
     Switch(
       4,
-      [3,4,AccessorSet("a", Sum([AccessorGet("a"), 100]))],
       [
-        "three",
-        "four",
-        "AccessorSet"
+        (3, "three"),
+        (4, "four"),
+        (AccessorSet("a", Sum([AccessorGet("a"), 100])), "AccessorSet")
       ]
     ),
     AccessorGet("a")
@@ -60,11 +56,10 @@ def test_switch_non_visited_branches_no_eval():
     AccessorSet("a", 0),
     Switch(
       4,
-      [3,4,5],
       [
-        AccessorSet("a", Sum([AccessorGet("a"), 1])),
-        AccessorSet("a", Sum([AccessorGet("a"), 10])),
-        AccessorSet("a", Sum([AccessorGet("a"), 100]))
+        (3, AccessorSet("a", Sum([AccessorGet("a"), 1]))),
+        (4, AccessorSet("a", Sum([AccessorGet("a"), 10]))),
+        (5, AccessorSet("a", Sum([AccessorGet("a"), 100])))
       ]
     ),
     AccessorGet("a")
@@ -75,12 +70,13 @@ def test_switch_nesting():
   sc = Switch(
     Switch(
       2,
-      [1,2,3],
-      ["one","two","three"],
-      "default"
+      [
+        (1, "one"),
+        (2, "two"),
+        (3, "three"),
+      ]
     ),
-    ["one","two","three"],
-    ["fail","success","fail"]
+    [("one", "fail"), ("two", "success"), ("three", "fail")]
   )
   assert luna_eval(sc) == "success"
 
@@ -88,8 +84,7 @@ def test_switch_composition():
   assert luna_eval(Program([
     AccessorSet("my_switch", Frozen(Switch(
       2,
-      [1,2,3],
-      ["one","two","three"]
+      [(1, "one"), (2, "two"), (3, "three")]
     ))),
     AccessorSet("two_variable", AccessorGet("my_switch")),
     Invoke(AccessorGet("two_variable"))
@@ -100,8 +95,7 @@ def test_switch_variable_lookup_context():
     AccessorSet("a", 1),
     AccessorSet("my_switch", Frozen(Switch(
       AccessorGet("a"),
-      [1,2,3,99],
-      ["one","two","three","ninetynine"]
+      [(1, "one"), (2, "two"), (3, "three"), (99, "ninetynine")]
     ))),
     AccessorSet("a", 99),
     AccessorSet("result", AccessorGet("my_switch")),
