@@ -127,6 +127,8 @@ def test_parse_keyword_with_args():
 def test_parse_args():
   # enable once we can make fn with no args
   # assert_parse_expr_tokens("print(\n\n\n)", Print(Sum([3, 4])))
+  result = Invoke(AccessorGet('print'), [3, 4])
+  assert_parse_expr_tokens("print(3, 4)", result)
   with pytest.raises(Exception):
     luna_parse(luna_tokenize("print(3 4)"))
   with pytest.raises(Exception):
@@ -168,10 +170,39 @@ def test_parse_invalid_chars_after_expr():
   with pytest.raises(Exception):
     luna_parse(luna_tokenize("3 3"))
 
-def test_parse_list():
+def test_parse_comma_separated_seq():
+  result = Invoke(AccessorGet('print'), [3, 4])
+  assert_parse_expr_tokens("print(3, 4)", result)
+  assert_parse_expr_tokens("print(3, 4,)", result)
+  assert_parse_expr_tokens("print(3,\n4)", result)
+  assert_parse_expr_tokens("print(\n3,\n4\n)", result)
+  assert_parse_expr_tokens("print(\n\n3,\n\n4\n\n)", result)
+  assert_parse_expr_tokens("print(\n3,\n4,\n)", result)
+  with pytest.raises(Exception):
+    luna_parse(luna_tokenize("[,]"))
+  assert_parse_expr_tokens("[ \n ]", ListExpr([]))
+  assert_parse_expr_tokens("[1,2,3,]", ListExpr([1,2,3]))
+  with pytest.raises(Exception):
+    luna_parse(luna_tokenize("[1,2,3,,]"))
+  with pytest.raises(Exception):
+    luna_parse(luna_tokenize("[,1,2,3,]"))
+  with pytest.raises(Exception):
+    luna_parse(luna_tokenize("[1,2,,3,]"))
+  assert_parse_expr_tokens("[1,2,3+4]", ListExpr([1,2,Sum([3,4])]))
+  assert_parse_expr_tokens("[\n1,\n2,\n3,\n]", ListExpr([1,2,3]))
+  assert_parse_expr_tokens("[\n1,\n2,\n3\n]", ListExpr([1,2,3]))
+  with pytest.raises(Exception):
+    luna_parse(luna_tokenize("[1,2\n,3,]"))
+
+def test_parse_list_and_parse_comma_separated_seq():
   assert_parse_expr_tokens("[]", ListExpr([]))
   assert_parse_expr_tokens("[1,2,3]", ListExpr([1,2,3]))
-  assert_parse_expr_tokens("[1,2,3+4]", ListExpr([1,2,Sum([3,4])]))
+  with pytest.raises(Exception):
+    luna_parse(luna_tokenize("[1 2]"))
+  with pytest.raises(Exception):
+    luna_parse(luna_tokenize("[1,2"))
+  with pytest.raises(Exception):
+    luna_parse(luna_tokenize("1,2]"))
 
 def test_parse_switch():
   assert_parse_expr_tokens(
@@ -206,7 +237,7 @@ def test_parse_map():
 def test_parse_invocation():
   assert_parse_expr_tokens("x()", Invoke(AccessorGet("x"), []))
   assert_parse_expr_tokens("x(1, 2, 3)", Invoke(AccessorGet("x"), [1, 2, 3]))
-  assert_parse_expr_tokens("x(\n1,\n2,\n3\n)", Invoke(AccessorGet("x"), [1, 2, 3]))
+  assert_parse_expr_tokens("x(\n1,\n2,\n3)", Invoke(AccessorGet("x"), [1, 2, 3]))
   assert_parse_expr_tokens("function(arg){4}()", Invoke(Function(["arg"], Program([4]))))
   assert_parse_expr_tokens("x()()()", Invoke(Invoke(Invoke(AccessorGet("x"), []), []), []))
 
@@ -294,4 +325,13 @@ def test_parse_import():
     "fromvarname",
     AccessorGet("fromvarname")
   )
-  
+
+def test_parse_comma_sep_seq_newline_termination():
+  assert_parse_expr_tokens(
+    "from 'filename' import a,",
+    Import("filename", ["a"])
+  )
+  luna_parse(luna_tokenize("from 'filename' import a,\nb")) == Program([
+    Import("filename", ["a"]),
+    AccessorGet(["b"])
+  ])

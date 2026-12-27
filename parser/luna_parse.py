@@ -296,20 +296,12 @@ def luna_parse(
           consume()
         else:
           raise LunaParserError("'from' must be followed by 'import'")
-        accessor_paths = []
         # empty import is allowed to execute the file but not import anything
         if check(TokenName) and current().value == "void":
           consume()
+          accessor_paths = []
         else:
-          while True:
-            accessor_paths.append(parse_identifier())
-            if check(TokenComma):
-              consume()
-              continue
-            elif check(TokenNewline):
-              break
-            else:
-              raise LunaParserError("'import' values must be separated by commas")
+          accessor_paths = parse_comma_sep_seq(parse_identifier, TokenNewline)
         if on_import is not None and not is_luna_standard_library_import:
           # we trust that the luna standard library works
           on_import(file_rel_path)
@@ -326,52 +318,25 @@ def luna_parse(
     raise LunaParserError(f'Expected identifer. Got: {token}')
 
   def parse_params(construct_name: str):
-    nonlocal idx
     if check(TokenParenOpen):
       consume_current_and_newlines()
-      if check(TokenParenClose):
-        consume()
-        return []
+      return parse_comma_sep_seq(parse_identifier, TokenParenClose)
     else:
       raise LunaParserError(f'Params for "{construct_name}" must be enclosed in ().')
-    params = [parse_identifier()]
-    consume_newlines()
-    while check(TokenComma):
-      consume_current_and_newlines()
-      params.append(parse_identifier())
-      consume_newlines()
-    if check(TokenParenClose):
-      consume()
-      return params
-    raise LunaParserError(f'Params for "{construct_name}" must be enclosed in ().')
-
+  
   def parse_arguments(
     construct_name: str,
     exact_num_args: list|None = None
   ):
-    nonlocal idx
     if check(TokenParenOpen):
       consume_current_and_newlines()
-      if check(TokenParenClose):
-        consume()
-        if not exact_num_args:
-          return []
-        raise LunaParserError(f'"{construct_name}" must have {exact_num_args} args, got: 0')
-    else:
-      raise LunaParserError(f'Arguments for "{construct_name}" must be enclosed in ().')
-    args = [parse_expr()]
-    consume_newlines()
-    while check(TokenComma):
-      consume_current_and_newlines()
-      args.append(parse_expr())
-      consume_newlines()
-    if check(TokenParenClose):
-      consume()
+      args = parse_comma_sep_seq(parse_expr, TokenParenClose)
       if exact_num_args is None or len(args) in exact_num_args:
         return args
       raise LunaParserError(f'"{construct_name}" must have {exact_num_args} args, got: {len(args)}')
-    raise LunaParserError(f'Arguments for "{construct_name}" must be enclosed in ().')
-
+    else:
+      raise LunaParserError(f'Arguments for "{construct_name}" must be enclosed in ().')
+    
   def parse_map_body():
     nonlocal idx
     if check(TokenBacktick):
@@ -477,20 +442,35 @@ def luna_parse(
     nonlocal idx
     if check(TokenBracketOpen):
       consume_current_and_newlines()
-      if check(TokenBracketClose):
-        consume()
-        return ListExpr([])
+      nodes = parse_comma_sep_seq(parse_expr, TokenBracketClose)
+      return ListExpr(nodes)
     else:
       raise LunaParserError(f'List must start with [. Got: {current()}')
-    nodes = [parse_expr()]
-    consume_newlines()
-    while check(TokenComma):
-      consume_current_and_newlines()
-      nodes.append(parse_expr())
-      consume_newlines()
-    if check(TokenBracketClose):
+
+  # parse a comma-separated sequence.
+  # returns [] if sequence is empty.
+  # trailing comma after final element is allowed.
+  # allows newlines after commas only if newline isn't termination token.
+  # newlines aren't allowed between elements and commas.
+  def parse_comma_sep_seq(
+    parse_fn: Callable,
+    termination_token_class: type[Token],
+  ) -> list[EvalExpr]:
+    nodes = []
+    while not check(termination_token_class):
+      nodes.append(parse_fn())
+      if check(TokenComma):
+        consume()
+        if not termination_token_class is TokenNewline:
+          consume_newlines()
+      else:
+        if not termination_token_class is TokenNewline:
+          consume_newlines()
+        break
+    if not check(termination_token_class):
+      raise LunaParserError(f'Unexpected token in comma-separated sequence: {current()}')
+    if not check(TokenNewline):
       consume()
-      return ListExpr(nodes)
-    raise LunaParserError(f'List must end with ]. Got: {current()}')
+    return nodes
 
   return parse_file()

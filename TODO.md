@@ -5,7 +5,6 @@
 - function doc highlights
 - help method?
 - better language error handling - implement stack trace, etc.
-- handle parse comma after last item in comma-separated seq
 - allow evaluation in first item of accessor path instead of always treating it as a key on global state
 - importing modules like "http" to avoid namespace pollution with excessive builtin names
 - extend httpserver to also handle non json read and response
@@ -17,3 +16,4 @@
     - Circular dependencies spanning parent directories.
 - implement luna code error handling: try/except, etc.
 - allow printing multiple colors using print()
+- refactor parse_map, parse_switch to have parse_map_entry, parse_switch_entry, then pass those into parse_comma_sep_seq() to complete the refactor
