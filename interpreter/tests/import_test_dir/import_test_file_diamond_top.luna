@@ -1,0 +1,5 @@
+# do not modify this file! tests depend on it!
+
+-> a void
+from 'import_test_file_diamond_left' import a
+from 'import_test_file_diamond_right' import a

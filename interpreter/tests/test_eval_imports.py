@@ -89,3 +89,13 @@ def test_import_chain():
     AccessorSet("my_num", Invoke(AccessorGet("increment"), [AccessorGet("my_num")]))
   ]), env)
   assert result == 4
+
+def test_import_cache(capsys):
+  env = Env(None, base_path)
+  result = luna_eval(Program([
+    Import("import_test_dir/import_test_file_diamond_top", ["a"]),
+    AccessorGet("a")
+  ]), env)
+  assert result == 1
+  captured = capsys.readouterr()
+  assert captured.out.split('\n').count('beep') == 1

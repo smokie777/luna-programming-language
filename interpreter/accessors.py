@@ -91,6 +91,7 @@ def luna_import(eval_fn: Callable, env: Env, import_expr: Import) -> LunaVoid:
     import_env = Env(None, import_abs_path.parent)
     import_env.import_cache = env.import_cache
     eval_fn(ast, import_env)
+    env.import_cache[import_abs_path] = import_env
   for identifier in accessor_paths:
     if import_env.state.containskey(identifier):
       env.state.set(identifier, import_env.state.get(identifier))
