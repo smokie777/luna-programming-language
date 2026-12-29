@@ -25,7 +25,8 @@ def luna_accessor_get(eval_fn: Callable, env: Env, accessor_get_expr: AccessorGe
   path = accessor_get_expr.path
   if isinstance(path, str):
     path = [path]
-  item: Any = _resolve_scope(env, eval_fn(path[0], env)).state
+  first_key = eval_fn(path[0], env)
+  item: Any = _resolve_scope(env, first_key).state
   for step_idx, step in enumerate(path):
     is_terminal_step = step_idx == len(path) - 1
     match item:
@@ -40,7 +41,7 @@ def luna_accessor_get(eval_fn: Callable, env: Env, accessor_get_expr: AccessorGe
       case LunaMap() | LunaUnit():
         if isinstance(item, LunaUnit):
           item = item.map
-        key = eval_fn(step, env)
+        key = first_key if step_idx == 0 else eval_fn(step, env)
         if is_terminal_step:
           return item.get(key)
         item = item.get(key)
@@ -53,7 +54,8 @@ def luna_accessor_set(eval_fn: Callable, env: Env, accessor_set_expr: AccessorSe
     path = [path]
   new_value = eval_fn(accessor_set_expr.e, env)
   is_global = accessor_set_expr.is_global
-  item: Any = _resolve_scope(env, eval_fn(path[0], env)).state if is_global else env.state
+  first_key = eval_fn(path[0], env)
+  item: Any = _resolve_scope(env, first_key).state if is_global else env.state
   for step_idx, step in enumerate(path):
     is_terminal_step = step_idx == len(path) - 1
     match item:
@@ -71,7 +73,7 @@ def luna_accessor_set(eval_fn: Callable, env: Env, accessor_set_expr: AccessorSe
       case LunaMap() | LunaUnit():
         if isinstance(item, LunaUnit):
           item = item.map
-        key = eval_fn(step, env)
+        key = first_key if step_idx == 0 else eval_fn(step, env)
         if is_terminal_step:
           item.set(key, new_value)
           return new_value

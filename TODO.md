@@ -1,18 +1,43 @@
 # TODO
 
+## high priority
+- fix imported function scoping
+- implement try/catch
+- better error reporting (some form of stack trace?)
+
+## medium priority
+- json parse/stringify
+- date/time
+- env vars
+- file read/writes
+
+## low priority
 - combining programs
 - multiplying programs
+- database integration
 - function doc highlights
 - help method?
-- better language error handling - implement stack trace, etc.
 - allow evaluation in first item of accessor path instead of always treating it as a key on global state
 - importing modules like "http" to avoid namespace pollution with excessive builtin names
 - extend httpserver to also handle non json read and response
 - add testing for http builtins
-- implement file writes
 - fix "Imports inside imported functions resolve against the wrong directory"
 - implement more import tests:
     - Imports inside imported functions.
     - Circular dependencies spanning parent directories.
-- implement luna code error handling: try/except, etc.
 - allow printing multiple colors using print()
+
+## ai-generated builtin ideas
+| Category | Suggested built-ins |
+|---|---|
+| Strings | split, join, startswith, endswith |
+| Lists | sort, reverse, unique, range |
+| Maps | get with default, merge |
+| JSON | jsonparse, jsonstringify |
+| Files | readfile, writefile, appendfile, fileexists |
+| Time | now, timestamp, sleep |
+| Randomness | random, randomint, uuid |
+| Configuration | getenv |
+| Type checking | ismap, isvoid, isfunction |
+| Numbers | floor, ceil, abs |
+| HTTP client | Custom headers, non-JSON responses |

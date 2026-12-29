@@ -135,3 +135,20 @@ def test_accessor_set_return_value():
     AccessorSet(["my_num"], 3),
   ]))
   assert result == 3
+
+def test_accessor_eval_path_steps_once():
+  get_key = Function(
+    [],
+    Program([
+      AccessorSet("n", Sum([AccessorGet("n"), 1]), True),
+      "x"
+    ])
+  )
+  result = luna_eval(Program([
+    AccessorSet("n", 0),
+    AccessorSet("x", [42]),
+    AccessorSet("get_key", get_key),
+    AccessorGet([Invoke(AccessorGet("get_key"), []), 0]),
+    AccessorGet("n"),
+  ]))
+  assert result == 1
