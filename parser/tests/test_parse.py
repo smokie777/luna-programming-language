@@ -4,6 +4,7 @@ import pytest
 from ..luna_parse import luna_parse
 from interpreter.expressions import *
 from interpreter.operators import EqualityOp
+from interpreter.LunaVoid import luna_void
 from tokenizer.luna_tokenize import luna_tokenize
 
 def assert_parse_expr_tokens(source, expected):
@@ -347,6 +348,11 @@ def test_parse_comma_sep_seq_newline_termination():
 def test_parse_error_coalescing():
   assert_parse_expr_tokens(
     "1 / 0 !? 0",
-    Invoke(AccessorGet("trycatch"), [Quotient([1, 0]), 0])
+    ErrorCoalescing(Quotient([1, 0]), 0)
   )
-  
+
+def test_parse_void_coalescing():
+  assert_parse_expr_tokens(
+    "void ?? 0",
+    VoidCoalescing(luna_void, 0)
+  )

@@ -29,6 +29,7 @@ HIGHEST PRECEDENCE
 &                   and
 |                   or
 >>, !>              ternary
+??                  void coalescing
 !?                  error coalescing (try/catch)
 LOWEST PRECEDENCE
 ```
@@ -465,10 +466,6 @@ isboolean(expr) -> boolean          check if is boolean
 isstring(expr) -> boolean           check if is string
 isnumber(expr) -> boolean           check if is number
 islist(expr) -> boolean             check if is list
-throw(str)                          throw an error
-trycatch(expr1, expr2)              try to eval expr1, then expr2 if expr1 throws
-test(expr1, expr2, str) -> bool     test if expr1 = expr2
-testthrows(expr1, str) -> bool      test if expr1 throws error
 
 # List built-ins
 getindexof(list, item) -> number    get item index from list by value
@@ -524,6 +521,12 @@ round(number, digits) -> number     round a number to digits decimals
 # Unit built-ins:
 blueprint(str, parent, map) -> b    create a new blueprint
 isinstance(a, blueprint) -> bool    whether a is an instance of blueprint
+
+# Error handling built-ins:
+throw(str)                          throw an error
+trycatch(expr1, expr2)              yields expr2 if expr1 throws
+test(expr1, expr2, str) -> bool     test if expr1 = expr2
+testthrows(expr1, str) -> bool      test if expr1 throws error
 
 # HTTP built-ins
 httpget(url, timeout) -> map        http get request

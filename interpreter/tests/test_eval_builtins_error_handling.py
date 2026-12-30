@@ -109,3 +109,13 @@ def test_builtin_trycatch_doesnt_brick_other_control_flow():
     AccessorGet("n")
   ])
   assert luna_eval(p) == 2
+
+def test_error_coalescing():
+  p = Program([
+    ErrorCoalescing(Quotient([1, 0]), 2)
+  ])
+  assert luna_eval(p) == 2
+  p = Program([
+    ErrorCoalescing(Quotient([1, 1]), 2)
+  ])
+  assert luna_eval(p) == 1

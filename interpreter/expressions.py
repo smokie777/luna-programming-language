@@ -150,20 +150,6 @@ class MultiplicationChain(Expression):
 class Exponent(Expression):
   items: list[EvalExpr]
 
-# custom Exceptions related to Expression evaluation
-
-@dataclass
-class ReturnSignal(Exception):
-  e: EvalExpr
-
-@dataclass
-class ContinueSignal(Exception):
-  pass
-
-@dataclass
-class BreakSignal(Exception):
-  pass
-
 # helpers to generate chain AST nodes,
 # in cases where only 1 operator type is used
 def Sum(l: list[EvalExpr]):
@@ -188,3 +174,25 @@ def Equals(l: list[EvalExpr]):
   return EqualityChain(l, [EqualityOp.EQUALS] * (len(l) - 1))
 def NotEquals(l: list[EvalExpr]):
   return EqualityChain(l, [EqualityOp.NOTEQUALS] * (len(l) - 1))
+
+@dataclass
+class ReturnSignal(Exception):
+  e: EvalExpr
+
+@dataclass
+class ContinueSignal(Exception):
+  pass
+
+@dataclass
+class BreakSignal(Exception):
+  pass
+
+@dataclass
+class ErrorCoalescing(Expression):
+  e: EvalExpr
+  coalesce_to: EvalExpr
+
+@dataclass
+class VoidCoalescing(Expression):
+  e: EvalExpr
+  coalesce_to: EvalExpr

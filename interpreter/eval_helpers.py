@@ -1,6 +1,6 @@
 # eval_helpers.py
 
-from common.error_handling import LunaInterpreterError
+from common.error_handling import LunaInterpreterError, LunaRuntimeError
 from .expressions import Function, EvalExpr, validate_chain, BreakSignal, ReturnSignal, ContinueSignal
 from .interpreter_types import LvNum, LunaMap, Lv
 from collections.abc import Callable
@@ -8,6 +8,7 @@ from .Env import Env
 from .LunaBlueprint import LunaBlueprint
 from .operators import EqualityOp, AdditionOp, MultiplicationOp
 from common.mappings import EQUALITY_OP_TO_EVAL_FN, ADDITION_OP_TO_EVAL_FN, MULTIPLICATION_OP_TO_EVAL_FN
+from .LunaVoid import luna_void
 
 def eval_to_list_or_throw(e: EvalExpr, eval_fn: Callable, env: Env, description: str) -> list:
   ret = eval_fn(e, env)
@@ -132,4 +133,17 @@ def eval_invoke_function(
     raise LunaInterpreterError('Can\'t Break a loop in scope outside current Function scope.')
   except ContinueSignal:
     raise LunaInterpreterError('Can\'t Continue a loop in scope outside current Function scope.')
-  
+
+def eval_try_catch(
+  try_expr: EvalExpr | None,
+  catch_expr: EvalExpr | None,
+  eval_fn: Callable,
+  env: Env,
+) -> EvalExpr:
+  if try_expr is not None:
+    try:
+      return eval_fn(try_expr, env)
+    except LunaRuntimeError:
+      if catch_expr is not None:
+        return eval_fn(catch_expr, env)
+  return luna_void

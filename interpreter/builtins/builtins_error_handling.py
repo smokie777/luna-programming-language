@@ -1,11 +1,10 @@
 # builtins_error_handling.py
 
 from ..utils import mutate_exact_num_args
-from ..eval_helpers import eval_to_string_or_throw
+from ..eval_helpers import eval_to_string_or_throw, eval_try_catch
 from ..equals import luna_equals
-from common.error_handling import LunaRuntimeError, LunaTestError, LunaCustomError
+from common.error_handling import LunaTestError, LunaCustomError
 from ..expressions import BuiltinFunction
-from ..LunaVoid import luna_void
 
 def builtin_throw(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "throw")
@@ -14,13 +13,7 @@ def builtin_throw(eval_fn, env, args):
 
 def builtin_trycatch(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "trycatch")
-  if args[0] is not None:
-    try:
-      return eval_fn(args[0], env)
-    except LunaRuntimeError:
-      if args[1] is not None:
-        return eval_fn(args[1], env)
-  return luna_void
+  return eval_try_catch(args[0], args[1], eval_fn, env)
 
 def builtin_test(eval_fn, env, args):
   mutate_exact_num_args(args, 3, "test")

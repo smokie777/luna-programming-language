@@ -134,6 +134,10 @@ class TokenQuestion(Token):
 @dataclass
 class TokenInterrobang(Token):
   value: None
+  
+@dataclass
+class TokenDoubleQuestion(Token):
+  value: None
 
 @dataclass
 class TokenNewline(Token):
@@ -200,6 +204,7 @@ TOKEN_COMBO_TO_TOKEN: dict[tuple[type[Token], ...], type[Token]] = {
   (TokenGt, TokenGt): TokenTernaryIf,
   (TokenExclamation, TokenGt): TokenTernaryElse,
   (TokenExclamation, TokenQuestion): TokenInterrobang,
+  (TokenQuestion, TokenQuestion): TokenDoubleQuestion,
   (TokenGt, TokenEquals): TokenGte,
   (TokenLt, TokenEquals): TokenLte,
   (TokenExclamation, TokenEquals): TokenNotEquals,

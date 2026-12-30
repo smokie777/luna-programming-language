@@ -14,7 +14,8 @@ from .LunaUnit import LunaUnit
 from .arithmetic import luna_power, luna_inverse
 from typing import overload
 from .LunaVoid import LunaVoid
-from .eval_helpers import eval_to_map_or_throw, eval_equality_chain, eval_addition_chain, eval_multiplication_chain, eval_invoke_function
+from .eval_helpers import eval_to_map_or_throw, eval_equality_chain, eval_addition_chain, eval_multiplication_chain, eval_invoke_function, eval_try_catch
+from .LunaVoid import luna_void
 from pathlib import Path
 
 # Recursively traverses AST to evaluate it.
@@ -151,5 +152,10 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
       for i in items[1:]:
         acc = luna_power(acc, luna_eval(i, env))
       return acc
+    case ErrorCoalescing(e, coalesce_to):
+      return eval_try_catch(e, coalesce_to, luna_eval, env)
+    case VoidCoalescing(e, coalesce_to):
+      result = luna_eval(e, env)
+      return luna_eval(coalesce_to, env) if luna_equals(result, luna_void) else result
     case _:
       raise LunaInterpreterError(f'can\'t evalute a non-expression: {expr}')

@@ -4,6 +4,7 @@ from ..expressions import *
 from ..luna_eval import luna_eval
 from ..LunaMap import LunaMap
 from ..equals import luna_equals
+from ..LunaVoid import luna_void
 import pytest
 
 def make_num_two_node():
@@ -222,3 +223,17 @@ def test_eval_exponent():
 
 def test_eval_invoke_random_stuff():
   assert luna_eval(Invoke(All([True, True]))) == True
+
+def test_void_coalescing():
+  p = Program([
+    VoidCoalescing(luna_void, 2)
+  ])
+  assert luna_eval(p) == 2
+  p = Program([
+    VoidCoalescing(1, 2)
+  ])
+  assert luna_eval(p) == 1
+  p = Program([
+    VoidCoalescing(False, 2)
+  ])
+  assert luna_eval(p) == False

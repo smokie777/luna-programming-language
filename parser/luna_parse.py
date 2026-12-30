@@ -46,11 +46,19 @@ def luna_parse(
     return parse_error_coalescing()
 
   def parse_error_coalescing():
-    left = parse_ternary()
+    left = parse_void_coalescing()
     if p.check(TokenInterrobang):
       p.consume_current_and_newlines()
+      right = parse_void_coalescing()
+      return ErrorCoalescing(left, right)
+    return left
+
+  def parse_void_coalescing():
+    left = parse_ternary()
+    if p.check(TokenDoubleQuestion):
+      p.consume_current_and_newlines()
       right = parse_ternary()
-      return Invoke(AccessorGet("trycatch"), [left, right])
+      return VoidCoalescing(left, right)
     return left
 
   def parse_ternary():
