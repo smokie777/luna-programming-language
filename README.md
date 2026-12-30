@@ -108,11 +108,11 @@ void     # nothingness
 [1,2,3]  # a list of numbers
 ```
 
-There is one falsey value for each type: `[]`, `""`, `0`, `false`.
+There is one falsey value for each primitive type: `[]`, `""`, `0`, `false`.
 
 `void` is neither falsey nor truthy; it is an object that represents nothingness.
 
-In the runtime, a `type()` builtin function is available to evaluate an expression and print a string describing the type of the evaluated value. 
+In the runtime, a `type()` builtin function is available to evaluate an expression and return a string describing the type of the evaluated value. 
 
 At the interpreter level, type checking is handled using Python type matching.
 
@@ -535,7 +535,7 @@ httpserver(port, gets, posts) -> v  creates and starts an http server responding
                                     routes are maps of path:callback
 ```
 
-# IMPORTs
+# IMPORTS
 
 Any top level variable in a .luna file can be imported by another .luna file using the syntax:
 
@@ -553,7 +553,7 @@ Imports are treated as AST nodes and are evaluated by the interpreter, and thus 
 
 Circular imports are determined using import paths rather than imported variables. They are not allowed, and will be detected before a file is run. If a circular import is found, it will be printed to the console, and luna code execution will not occur.
 
-Importing a file without specifying any variables to import is allowed, and will simply run the file:
+Importing a file without specifying any variables to import is allowed, and will simply run the file without actually importing anything:
 
 `from 'target_file' import void`
 
