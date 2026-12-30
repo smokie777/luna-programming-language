@@ -1,6 +1,6 @@
 -> freqmap f(l){
   if(-islist(l)){
-    error('freqmap must take a list')
+    throw('freqmap must take a list')
   }
   -> fm map``
   loop(l, item){

@@ -2,7 +2,6 @@
 
 ## high priority
 - fix imported function scoping
-- implement try/catch
 - better error reporting (some form of stack trace?)
 
 ## medium priority
@@ -26,6 +25,7 @@
     - Imports inside imported functions.
     - Circular dependencies spanning parent directories.
 - allow printing multiple colors using print()
+- add error objects in luna code
 
 ## ai-generated builtin ideas
 | Category | Suggested built-ins |

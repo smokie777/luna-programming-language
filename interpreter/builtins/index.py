@@ -7,6 +7,7 @@ from .builtins_string import builtins_string
 from .builtins_number import builtins_number
 from .builtins_unit import builtins_unit
 from .builtins_http import builtins_http
+from .builtins_error_handling import builtins_error_handling
 
 builtins = (
   builtins_generic
@@ -16,4 +17,5 @@ builtins = (
   + builtins_number
   + builtins_unit
   + builtins_http
+  + builtins_error_handling
 )

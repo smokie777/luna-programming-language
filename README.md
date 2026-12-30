@@ -464,7 +464,8 @@ isboolean(expr) -> boolean          check if is boolean
 isstring(expr) -> boolean           check if is string
 isnumber(expr) -> boolean           check if is number
 islist(expr) -> boolean             check if is list
-error(str)                          throw an error
+throw(str)                          throw an error
+trycatch(expr1, expr2)              try to eval expr1, then expr2 if expr1 throws
 test(expr1, expr2, str) -> bool     test if expr1 = expr2
 testthrows(expr1, str) -> bool      test if expr1 throws error
 
