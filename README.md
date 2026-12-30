@@ -29,6 +29,7 @@ HIGHEST PRECEDENCE
 &                   and
 |                   or
 >>, !>              ternary
+!?                  error coalescing (try/catch)
 LOWEST PRECEDENCE
 ```
 

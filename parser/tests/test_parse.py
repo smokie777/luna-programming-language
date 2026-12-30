@@ -343,3 +343,10 @@ def test_parse_comma_sep_seq_newline_termination():
     Import("filename", ["a"]),
     AccessorGet(["b"])
   ])
+
+def test_parse_error_coalescing():
+  assert_parse_expr_tokens(
+    "1 / 0 !? 0",
+    Invoke(AccessorGet("trycatch"), [Quotient([1, 0]), 0])
+  )
+  

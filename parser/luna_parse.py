@@ -43,7 +43,15 @@ def luna_parse(
     return Program(nodes)
 
   def parse_expr():
-    return parse_ternary()
+    return parse_error_coalescing()
+
+  def parse_error_coalescing():
+    left = parse_ternary()
+    if p.check(TokenInterrobang):
+      p.consume_current_and_newlines()
+      right = parse_ternary()
+      return Invoke(AccessorGet("trycatch"), [left, right])
+    return left
 
   def parse_ternary():
     left = parse_or()
