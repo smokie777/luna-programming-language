@@ -1,10 +1,11 @@
 # luna_lex.py
 
 from .Token import TOKEN_COMBO_TO_TOKEN, Token, TokenNewline
+from common.Trace import Trace
 
 # lexes multi-token sequences into single tokens.
 # example: [-, >] becomes [ACCESSORSET] instead of [MINUS, GT]
-def luna_lex(tokens: list[Token]) -> list[Token]:
+def luna_lex(tokens: list[Token], filename: str) -> list[Token]:
   ret: list[Token] = []
   idx = 0
 
@@ -21,7 +22,7 @@ def luna_lex(tokens: list[Token]) -> list[Token]:
     for match_idx in range(len(match_classes)):
       if type(tokens[idx + match_idx]) != match_classes[match_idx]:
         return False
-    ret.append(target_class(None, tokens[idx].line_number))
+    ret.append(target_class(None, tokens[idx].trace))
     idx += len(match_classes)
     return True
 
@@ -35,7 +36,13 @@ def luna_lex(tokens: list[Token]) -> list[Token]:
       idx += 1
 
   # put newline at end of file for easier parsing
-  last_line_number = ret[-1].line_number if len(ret) else 0
-  ret.append(TokenNewline(None, last_line_number + 1))
+  ret.append(TokenNewline(
+    None,
+    Trace(
+      filename,
+      ret[-1].trace.line_number + 1 if len(ret) else 1,
+      1
+    )
+  ))
 
   return ret

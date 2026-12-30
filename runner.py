@@ -32,13 +32,13 @@ def run_luna_code(
 
     source = luna_readfile(abs_path)
 
-    tokens = luna_tokenize(source)
+    tokens = luna_tokenize(source, abs_path.stem)
     if should_show_tokens:
-      print(tokens)
+      print(*tokens, sep=", ")
 
     ast = luna_parse(tokens, should_suppress_warnings)
     if should_show_ast:
-      print(ast)
+      print(*ast, sep=", ")
 
     luna_eval(ast, Env(None, base_path))
 

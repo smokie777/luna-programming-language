@@ -1,11 +1,14 @@
 # Token.py
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from common.Trace import Trace
 
 @dataclass
 class Token:
   value: str | int | float | None
-  line_number: int
+  trace: Trace = field(compare=False)
+  def __str__(self) -> str:
+    return f'{type(self).__name__}(value={self.value})'
 
 @dataclass
 class TokenNumber(Token):

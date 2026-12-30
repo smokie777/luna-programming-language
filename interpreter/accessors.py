@@ -89,7 +89,7 @@ def luna_import(eval_fn: Callable, env: Env, import_expr: Import) -> LunaVoid:
     import_env = env.import_cache[import_abs_path]
   else:
     import_source = luna_readfile(import_abs_path)
-    ast = luna_parse(luna_tokenize(import_source))
+    ast = luna_parse(luna_tokenize(import_source, import_rel_path))
     import_env = Env(None, import_abs_path.parent)
     import_env.import_cache = env.import_cache
     eval_fn(ast, import_env)

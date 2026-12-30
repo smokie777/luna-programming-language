@@ -5,7 +5,7 @@ from .luna_lex import luna_lex
 from enum import Enum
 from common.error_handling import LunaTokenizerError
 
-# Luna's tokenizer is a small state machine with these valid states
+# state describes what syntax type is currently being processed
 class State(Enum):
   IN_NUMBER = "IN_NUMBER"
   IN_SINGLE_QUOTE_STRING = "IN_SINGLE_QUOTE_STRING"
@@ -15,14 +15,15 @@ class State(Enum):
   IN_KEYWORD = "IN_KEYWORD"
   DEFAULT = "DEFAULT"
 
-# Luna's tokenizer is a small finite state machine.
+# Luna's tokenizer is a finite state machine.
 # It takes a string representing the contents of a .luna file,
 # and tokenizes it into a list of Tokens for the parser.
 # tokenize() also does a second lexing pass at the end.
-def luna_tokenize(s: str) -> list[Token]:
+def luna_tokenize(s: str, filename: str = "???") -> list[Token]:
   s += " " # adding whitespace to EOF helps tokenize numbers at EOF
   tokens: list[Token] = []
   line_number = 1
+  col_number = 1
   seq = ""
   state = State.DEFAULT
 
@@ -42,13 +43,13 @@ def luna_tokenize(s: str) -> list[Token]:
 
     if state == State.IN_SINGLE_QUOTE_STRING:
       if c == "'":
-        tokens.append(TokenString(seq, line_number))
+        tokens.append(TokenString(seq, Trace(filename, line_number, col_number)))
         reset_state()
       else:
         seq += c
     elif state == State.IN_DOUBLE_QUOTE_STRING:
       if c == '"':
-        tokens.append(TokenString(seq, line_number))
+        tokens.append(TokenString(seq, Trace(filename, line_number, col_number)))
         reset_state()
       else:
         seq += c
@@ -67,7 +68,7 @@ def luna_tokenize(s: str) -> list[Token]:
           raise LunaTokenizerError(f'Number cannot end with ".": {seq}')
         tokens.append(TokenNumber(
           float(seq) if state == State.IN_NUMBER_AND_IS_FLOAT else int(seq),
-          line_number
+          Trace(filename, line_number, col_number)
         ))
         reset_state()
         continue
@@ -84,7 +85,7 @@ def luna_tokenize(s: str) -> list[Token]:
       # multi-character operators are matched in a second lexing pass.
       # multi-character keywords are tokenized as names, and handled in parsing
       if len(seq) == 1 and seq in CHAR_TO_TOKEN:
-        tokens.append(CHAR_TO_TOKEN[seq](None, line_number))
+        tokens.append(CHAR_TO_TOKEN[seq](None, Trace(filename, line_number, col_number)))
         reset_state()
         continue
       elif c in VALID_NAME_CHARS:
@@ -92,7 +93,7 @@ def luna_tokenize(s: str) -> list[Token]:
       else:
         if seq[0] == VALID_NUMBER_CHARS:
           raise LunaTokenizerError(f"Identifer name must begin with letter or underscore, and can only contain letters, underscores, and numbers. Got: {seq}")
-        tokens.append(TokenName(seq, line_number))
+        tokens.append(TokenName(seq, Trace(filename, line_number, col_number)))
         reset_state()
         continue
     elif state == State.DEFAULT:
@@ -114,15 +115,17 @@ def luna_tokenize(s: str) -> list[Token]:
       else:
         raise LunaTokenizerError(f'Invalid character outside of string: {c}')
 
-    # "\n" increments line number
     if c == "\n":
       if state != State.IN_SINGLE_QUOTE_STRING and state != State.IN_DOUBLE_QUOTE_STRING:
-        tokens.append(TokenNewline(None, line_number))
+        tokens.append(TokenNewline(None, Trace(filename, line_number, col_number)))
       line_number += 1
+      col_number = 1
+    else:
+      col_number += 1
 
     i += 1
 
   if state not in (State.DEFAULT, State.IN_COMMENT):
     raise LunaTokenizerError(f'Invalid sequence found at end of file: {seq}')
 
-  return luna_lex(tokens)
+  return luna_lex(tokens, filename)

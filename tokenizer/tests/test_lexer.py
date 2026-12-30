@@ -5,6 +5,9 @@ import pytest
 from ..luna_lex import luna_lex
 from ..Token import *
 
+t = Trace("", 1, 1)
+nl = TokenNewline(None, t)
+
 @pytest.mark.parametrize(("first", "second", "combined"), [
   (TokenMinus, TokenGt, TokenAccessorSet),
   (TokenEquals, TokenGt, TokenAccessorSetGlobal),
@@ -17,16 +20,12 @@ from ..Token import *
 ])
 
 def test_lex_combines_operator_pairs(first, second, combined):
-  tokens = [first(None, 1), second(None, 1)]
-  print(luna_lex(tokens))
-  assert luna_lex(tokens) == [
-    combined(None, 1),
-    TokenNewline(None, 2),
-  ]
+  tokens = [first(None, t), second(None, t)]
+  assert luna_lex(tokens, "test_lexer") == [combined(None, t), nl]
 
 def test_lex_preserves_unmerged_tokens():
-  tokens = [TokenName("x", 1), TokenMinus(None, 1)]
-  assert luna_lex(tokens) == [*tokens, TokenNewline(None, 2)]
+  tokens = [TokenName("x", t), TokenMinus(None, t)]
+  assert luna_lex(tokens, "test_lexer") == [*tokens, nl]
 
 def test_lex_empty_input():
-  assert luna_lex([]) == [TokenNewline(None, 1)]
+  assert luna_lex([], "test_lexer") == [nl]
