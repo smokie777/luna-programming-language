@@ -120,7 +120,13 @@ def luna_parse(
   def parse_invocation():
     term = parse_accessor_get()
     while p.check(TokenParenOpen):
-      term = Invoke(term, parse_arguments())
+      trace = Trace(
+        p.current().trace.filename,
+        p.current().trace.line_number,
+        p.current().trace.col_number,
+        term.path if isinstance(term, AccessorGet) else term
+      )
+      term = Invoke(term, parse_arguments(), trace)
     return term
 
   def parse_accessor_get():

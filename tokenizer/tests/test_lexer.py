@@ -4,8 +4,8 @@ import pytest
 
 from ..luna_lex import luna_lex
 from ..Token import *
+from common.Trace import placeholder_trace as t
 
-t = Trace("", 1, 1)
 nl = TokenNewline(None, t)
 
 @pytest.mark.parametrize(("first", "second", "combined"), [

@@ -1,7 +1,8 @@
 # eval_helpers.py
 
 from common.error_handling import LunaInterpreterError, LunaRuntimeError
-from .expressions import Function, EvalExpr, validate_chain, BreakSignal, ReturnSignal, ContinueSignal
+from .expressions import Function, EvalExpr, validate_chain
+from .signals import BreakSignal, ReturnSignal, ContinueSignal
 from .interpreter_types import LvNum, LunaMap, Lv
 from collections.abc import Callable
 from .Env import Env

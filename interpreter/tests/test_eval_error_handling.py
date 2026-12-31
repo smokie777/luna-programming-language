@@ -1,24 +1,26 @@
 # test_eval_builtins_error_handling.py
 
 from ..expressions import *
-from .test_utils import assert_builtin_fn_call
+from .test_utils import assert_builtin_fn_call, do_builtin_fn_call
 from ..LunaVoid import luna_void
 from ..luna_eval import luna_eval
+from runner import run_luna_code
+from pathlib import Path
 import pytest
 
 def test_builtin_test():
   assert_builtin_fn_call("test", [1, 1], True)
   with pytest.raises(Exception):
-    luna_eval(Invoke(AccessorGet("test"), [1, 2]))
+    do_builtin_fn_call("test", [1, 2])
 
 def test_builtin_testthrows():
   assert_builtin_fn_call("testthrows", [Quotient([1, 0])], True)
   with pytest.raises(Exception):
-    luna_eval(Invoke(AccessorGet("testthrows"), [1, 1]))
+    do_builtin_fn_call("testthrows", [1, 1])
 
 def test_throw():
   with pytest.raises(Exception):
-    luna_eval(Invoke(AccessorGet("throw"), ["f"]))
+    do_builtin_fn_call("throw", ["f"])
 
 def test_builtin_trycatch():
   e = "error occurred"
@@ -119,3 +121,10 @@ def test_error_coalescing():
     ErrorCoalescing(Quotient([1, 1]), 2)
   ])
   assert luna_eval(p) == 1
+
+def test_stack_trace(capsys):
+  run_luna_code(Path("interpreter/tests/stacktrace_test_file.luna").resolve())
+  out = capsys.readouterr().out
+  for i in ['test error', 'stacktrace_test_file.luna', 'outer', 'inner', 'throw', '21', '7', '16', '9', '12', '11']:
+    assert i in out
+  assert "good" not in out

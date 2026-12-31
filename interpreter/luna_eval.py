@@ -1,9 +1,10 @@
 # eval.py
 
 from .expressions import *
+from .signals import BreakSignal, ReturnSignal, ContinueSignal
 from .typeutils import luna_to_boolean
 from .utils import mutate_exact_num_args
-from common.error_handling import LunaInterpreterError
+from common.error_handling import LunaInterpreterError, LunaError
 from .Env import Env
 from .interpreter_types import EvalExpr
 from .equals import luna_equals
@@ -43,8 +44,8 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
       # - invokables are to be evaluated through Invoke().
       return expr
     case ListExpr(l):
-      ret: list = [luna_eval(i, env) for i in l]
-      return ret
+      listexpr_ret: list = [luna_eval(i, env) for i in l]
+      return listexpr_ret
     case MapExpr(aa):
       return LunaMap([
         [luna_eval(k, env), luna_eval(v, env)] for k, v in aa
@@ -54,21 +55,25 @@ def luna_eval(expr: EvalExpr, env: Env | None = None) -> EvalExpr:
     case Program(l):
       return [luna_eval(i, env) for i in l][-1] if len(l) else False
     case Invoke(e, args):
-      invokable = luna_eval(e, env)
-      match invokable:
-        case Function(_, _, _):
-          return eval_invoke_function(invokable, args, luna_eval, env)
-        case BuiltinFunction(python_fn):
-          return python_fn(luna_eval, env, args)
-        case LunaBlueprint():
-          mutate_exact_num_args(args, 1, "unit")
-          args_map = LunaMap() if args[0] is None else (
-            eval_to_map_or_throw(args[0], luna_eval, env, "unit arg 1 (default props)")
-          )
-          return LunaUnit(args_map, invokable)
-        case _:
-          # invoking a non-invokable simply evaluates as usual
-          return luna_eval(invokable, env)
+      try:
+        invokable = luna_eval(e, env)
+        match invokable:
+          case Function(_, _, _):
+            return eval_invoke_function(invokable, args, luna_eval, env)
+          case BuiltinFunction(python_fn):
+            return python_fn(luna_eval, env, args)
+          case LunaBlueprint():
+            mutate_exact_num_args(args, 1, "unit")
+            args_map = LunaMap() if args[0] is None else (
+              eval_to_map_or_throw(args[0], luna_eval, env, "unit arg 1 (default props)")
+            )
+            return LunaUnit(args_map, invokable)
+          case _:
+            # invoking a non-invokable simply evaluates as usual
+            return luna_eval(invokable, env)
+      except LunaError as err:
+        err.stacktrace.append(expr.trace)
+        raise
     case IfThenElse(condition, if_branch, else_branch):
       if luna_to_boolean(luna_eval(condition, env)):
         return False if if_branch is None else luna_eval(if_branch, env)

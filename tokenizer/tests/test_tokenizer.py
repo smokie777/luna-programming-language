@@ -3,9 +3,8 @@
 import pytest
 from ..luna_tokenize import luna_tokenize
 from ..Token import *
-from common.Trace import Trace
+from common.Trace import placeholder_trace as t
 
-t = Trace("", 1, 1)
 nl = TokenNewline(None, t)
 
 def test_tokenize_empty_file():

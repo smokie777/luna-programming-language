@@ -5,6 +5,7 @@ from .interpreter_types import Expression, EvalExpr, LunaMap
 from .operators import EqualityOp, AdditionOp, MultiplicationOp
 from collections.abc import Callable
 from common.error_handling import LunaInterpreterError
+from common.Trace import Trace, placeholder_trace
 
 @dataclass
 class MapExpr(Expression):
@@ -33,6 +34,7 @@ class Frozen(Expression):
 class Invoke(Expression):
   e: EvalExpr
   args: list[EvalExpr] = field(default_factory=list)
+  trace: Trace = field(default_factory=lambda: placeholder_trace, compare=False)
 
 @dataclass
 class AccessorGet(Expression):
@@ -174,18 +176,6 @@ def Equals(l: list[EvalExpr]):
   return EqualityChain(l, [EqualityOp.EQUALS] * (len(l) - 1))
 def NotEquals(l: list[EvalExpr]):
   return EqualityChain(l, [EqualityOp.NOTEQUALS] * (len(l) - 1))
-
-@dataclass
-class ReturnSignal(Exception):
-  e: EvalExpr
-
-@dataclass
-class ContinueSignal(Exception):
-  pass
-
-@dataclass
-class BreakSignal(Exception):
-  pass
 
 @dataclass
 class ErrorCoalescing(Expression):

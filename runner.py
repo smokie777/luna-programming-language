@@ -7,7 +7,7 @@ from parser.luna_parse import luna_parse
 from interpreter.luna_eval import luna_eval
 from interpreter.Env import Env
 from common.error_handling import LunaError
-from common.luna_print import print_red
+from common.luna_print import red
 from pathlib import Path
 from common.find_import_loop import find_import_loop
 from common.luna_filesystem import luna_readfile
@@ -21,7 +21,7 @@ def run_luna_code(
   should_show_ast: bool = False,
 ):
   base_path = abs_path.parent
-  
+
   start_time = time.perf_counter() if should_show_time else 0
 
   try:
@@ -43,7 +43,10 @@ def run_luna_code(
     luna_eval(ast, Env(None, base_path))
 
   except LunaError as e:
-    print_red(f'{e.__name__}: {e}')
+    print(red(f'[{type(e).__name__}] {e}'))
+    print('Stack trace (most recent call last):')
+    for i in e.stacktrace[::-1]:
+      print(i)
 
   if should_show_time:
     end_time = time.perf_counter()

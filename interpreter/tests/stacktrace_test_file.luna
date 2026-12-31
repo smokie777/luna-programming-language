@@ -1,0 +1,22 @@
+# do not modify this file! tests depend on it!
+
+-> good f(){
+  1 + 2
+}
+good()
+
+-> outer f(){
+  good()
+  -> inner f(){
+    good()
+    throw("test error")
+    good()
+  }
+  good()
+  inner()
+  good()
+}
+
+good()
+outer()
+good()

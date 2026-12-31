@@ -1,5 +1,7 @@
 # error_handling.py
 
+from .Trace import Trace
+
 # this file contains all errors that can be thrown during luna code execution.
 # error objects are currently not exposed to the user,
 # but the type of error will be printed, should an error arise.
@@ -8,7 +10,9 @@
 
 # root luna error class
 class LunaError(Exception):
-  pass
+  def __init__(self, *args):
+    super().__init__(*args)
+    self.stacktrace: list[Trace] = []
 # root error thrown during runtime (code interpretation)
 class LunaRuntimeError(LunaError):
   pass

@@ -26,6 +26,7 @@
     - Circular dependencies spanning parent directories.
 - allow printing multiple colors using print()
 - add error objects in luna code
+- override __str__ on all expressions, as luna allows storing AST nodes in variables
 
 ## ai-generated builtin ideas
 | Category | Suggested built-ins |

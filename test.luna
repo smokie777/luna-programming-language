@@ -1,5 +1,23 @@
 
+-> good f(){
+  1 + 2
+}
+good()
 
+-> outer f(){
+  good()
+  -> inner f(){
+    good()
+    return(1)
+    good()
+  }
+  good()
+  inner()
+  
+  throw("test error")
+  good()
+}
 
-
--> n 0
+good()
+outer()
+good()
