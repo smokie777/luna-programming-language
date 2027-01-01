@@ -94,3 +94,7 @@ def test_builtin_type():
   assert_builtin_fn_call("type", [Function([], Program([]))], "function")
   assert_builtin_fn_call("type", [AccessorGet("type")], "builtinfunction")
   assert_builtin_fn_call("type", [Frozen(ListExpr([1,2]))], "ast")
+
+def test_json_builtins():
+  assert_builtin_fn_call("jsonparse", ['{"foo":[1,2]}'], LunaMap([['foo',[1,2]]]))
+  assert_builtin_fn_call("jsonstringify", [LunaMap([['foo',[1,2]]])], '{"foo": [1, 2]}')

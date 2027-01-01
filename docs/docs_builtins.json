@@ -214,6 +214,34 @@
           "result": "'abzz'"
         }
       ]
+    },
+    {
+      "name": "jsonparse",
+      "arguments": [
+        { "name": "json_string", "type": "string" }
+      ],
+      "return_type": "string|boolean|number|list|map|void",
+      "description": "Parses a json string into a luna value.",
+      "examples": [
+        {
+          "code": "jsonparse('{\"foo\":[1,2]}')",
+          "result": "map`'foo':[1, 2]`"
+        }
+      ]
+    },
+    {
+      "name": "jsonstringify",
+      "arguments": [
+        { "name": "luna_json", "type": "string|boolean|number|list|map|void" }
+      ],
+      "return_type": "string",
+      "description": "Converts a luna json object into a json string.",
+      "examples": [
+        {
+          "code": "jsonstringify(map`'foo':[1, 2]`)",
+          "result": "'{\"foo\":[1,2]}'"
+        }
+      ]
     }
   ],
   "list": [
@@ -880,6 +908,37 @@
       "examples": [
         {
           "code": "-> foo 0\nhttpserver(\n  5000,\n  map`\n    '/get': f(){\n      map`'foo':foo`\n    }\n  `,\n  map`\n    '/add': f(body){\n      =>+ foo body\\adding\n      map`'foo':foo`\n    }\n  `\n)",
+          "result": "void"
+        }
+      ]
+    }
+  ],
+  "filesystem": [
+    {
+      "name": "readfile",
+      "arguments": [
+        { "name": "rel_path", "type": "string" }
+      ],
+      "return_type": "string",
+      "description": "Returns the string contents of a file.",
+      "examples": [
+        {
+          "code": "readfile('foo.txt')",
+          "result": "'bar'"
+        }
+      ]
+    },
+    {
+      "name": "writefile",
+      "arguments": [
+        { "name": "rel_path", "type": "string" },
+        { "name": "text", "type": "string" }
+      ],
+      "return_type": "void",
+      "description": "Replaces the text contents of a file with the given text. Creates a new file if the given file does not exist.",
+      "examples": [
+        {
+          "code": "writefile('foo.txt', 'hello world!')",
           "result": "void"
         }
       ]

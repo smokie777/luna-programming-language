@@ -13,6 +13,7 @@
 - allow bulitin functions in list lmap/filter
 - allow chains to run with 0, 1 items instead of minimum 2
 - whip up a quick html page to display syntax, builtins, library functions, then remove those from the README
+- prevent file read/writes from outside the root luna project directory for security reasons
 
 ## low priority
 - combining programs

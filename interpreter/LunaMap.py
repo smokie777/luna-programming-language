@@ -25,7 +25,7 @@ class LunaMap():
 
   @recursive_repr()
   def __repr__(self):
-    return f'{type(self).__name__}({self.items()!r})'
+    return self.__str__()
 
   @recursive_repr()
   def __str__(self):

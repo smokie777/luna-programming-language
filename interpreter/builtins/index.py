@@ -8,6 +8,7 @@ from .builtins_number import builtins_number
 from .builtins_unit import builtins_unit
 from .builtins_http import builtins_http
 from .builtins_error_handling import builtins_error_handling
+from .bulitins_filesystem import builtins_filesystem
 
 builtins = (
   builtins_generic
@@ -18,4 +19,5 @@ builtins = (
   + builtins_unit
   + builtins_http
   + builtins_error_handling
+  + builtins_filesystem
 )

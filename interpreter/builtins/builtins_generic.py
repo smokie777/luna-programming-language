@@ -10,6 +10,8 @@ from ..LunaMap import LunaMap
 from ..expressions import Function, BuiltinFunction
 from ..LunaVoid import luna_void
 from ..LunaBlueprint import LunaBlueprint
+from ..adapters import luna_to_json_value, python_to_luna_value
+import json
 
 def builtin_print(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "print")
@@ -180,6 +182,21 @@ def builtin_replace(eval_fn, env, args):
       return collection.replace(v1, v2)
   raise LunaInterpreterError(f'builtin "replace" is only supported for list/str. Got: {collection}')
 
+def builtin_jsonparse(eval_fn, env, args):
+  mutate_exact_num_args(args, 1, "jsonparse")
+  s = eval_to_string_or_throw(args[0], eval_fn, env, "jsonparse arg 1 (json string)")
+  try:
+    python_json = json.loads(s)
+  except:
+    raise LunaInterpreterError('failed to parse json string')
+  return python_to_luna_value(python_json)
+
+def builtin_jsonstringify(eval_fn, env, args):
+  mutate_exact_num_args(args, 1, "jsonstringify")
+  luna_json = eval_fn(args[0], env)
+  python_json = luna_to_json_value(luna_json)
+  return json.dumps(python_json)
+
 builtins_generic = (
   ("print", BuiltinFunction(builtin_print)),
   ("type", BuiltinFunction(builtin_type)),
@@ -193,4 +210,6 @@ builtins_generic = (
   ("contains", BuiltinFunction(builtin_contains)),
   ("slice", BuiltinFunction(builtin_slice)),
   ("replace", BuiltinFunction(builtin_replace)),
+  ("jsonparse", BuiltinFunction(builtin_jsonparse)),
+  ("jsonstringify", BuiltinFunction(builtin_jsonstringify)),
 )

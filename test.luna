@@ -1,2 +1,5 @@
-from luna import freqmap
-print(freqmap(['e', 'b', 'b']))
+-> json_string readfile('docs/docs_stdlib.json')
+
+# print(jsonparse(json_string))
+
+print(jsonstringify(map`'foo':[1,2]`))
