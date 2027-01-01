@@ -31,7 +31,9 @@ def builtin_httpget(eval_fn, env, args):
 def builtin_httppost(eval_fn, env, args):
   mutate_exact_num_args(args, 3, "httppost")
   url = eval_to_string_or_throw(args[0], eval_fn, env, "httppost arg 1 (url)")
-  body = eval_to_map_or_throw(args[1], eval_fn, env, "httppost arg 2 (body)")
+  body = LunaMap() if args[1] is None else eval_to_map_or_throw(
+    args[1], eval_fn, env, "httppost arg 2 (body)"
+  )
   body = luna_to_json_value(body)
   timeout = 7
   if args[2] is not None:

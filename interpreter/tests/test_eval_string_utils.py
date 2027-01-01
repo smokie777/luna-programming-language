@@ -1,6 +1,7 @@
 # test_eval_string_utils.py
 
 from .test_utils import assert_builtin_fn_call
+from ..LunaVoid import luna_void
 import pytest
 
 def test_eval_trim():
@@ -20,7 +21,7 @@ def test_eval_lowercase():
 
 def test_eval_getindexof():
   assert_builtin_fn_call("getindexof", ["abc", "a"], 0)
-  assert_builtin_fn_call("getindexof", ["abc", "d"], False)
+  assert_builtin_fn_call("getindexof", ["abc", "d"], luna_void)
   with pytest.raises(Exception):  
     assert_builtin_fn_call("getindexof", ["abc1", 1], False)
 

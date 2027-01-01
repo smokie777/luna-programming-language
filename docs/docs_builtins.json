@@ -1,0 +1,888 @@
+{
+  "generic": [
+    {
+      "name": "print",
+      "arguments": [
+        { "name": "item", "type": "any" }
+      ],
+      "return_type": "void",
+      "description": "Prints an item to the console.",
+      "examples": [
+        {
+          "code": "print('hello world!')",
+          "result": "'hello world!'"
+        }
+      ]
+    },
+    {
+      "name": "type",
+      "arguments": [
+        { "name": "item", "type": "any" }
+      ],
+      "return_type": "string",
+      "description": "Returns a string describing the type of an item.",
+      "examples": [
+        {
+          "code": "type('hello world!')",
+          "result": "'string'"
+        },
+        {
+          "code": "type(3)",
+          "result": "'number'"
+        }
+      ]
+    },
+    {
+      "name": "istype",
+      "arguments": [
+        { "name": "item", "type": "any" },
+        { "name": "type", "type": "string" }
+      ],
+      "return_type": "boolean",
+      "description": "Checks whether an item has the specified type.",
+      "examples": [
+        {
+          "code": "istype('foo', 'string')",
+          "result": "true"
+        },
+        {
+          "code": "istype(3, 'string')",
+          "result": "false"
+        }
+      ]
+    },
+    {
+      "name": "boolean",
+      "arguments": [
+        { "name": "item", "type": "any" }
+      ],
+      "return_type": "boolean",
+      "description": "Converts an item to boolean type.",
+      "examples": [
+        {
+          "code": "boolean(1)",
+          "result": "true"
+        },
+        {
+          "code": "boolean(0)",
+          "result": "false"
+        }
+      ]
+    },
+    {
+      "name": "string",
+      "arguments": [
+        { "name": "item", "type": "string|number|boolean|list" }
+      ],
+      "return_type": "string",
+      "description": "Converts a primitively-typed item to string type.",
+      "examples": [
+        {
+          "code": "string(123)",
+          "result": "'123'"
+        },
+        {
+          "code": "string(true)",
+          "result": "'true'"
+        }
+      ]
+    },
+    {
+      "name": "number",
+      "arguments": [
+        { "name": "item", "type": "string|number|boolean|list" }
+      ],
+      "return_type": "number",
+      "description": "Converts a primitively-typed item to number type.",
+      "examples": [
+        {
+          "code": "number('123')",
+          "result": "123"
+        },
+        {
+          "code": "number(false)",
+          "result": "0"
+        }
+      ]
+    },
+    {
+      "name": "list",
+      "arguments": [
+        { "name": "item", "type": "string|number|boolean|list" }
+      ],
+      "return_type": "list",
+      "description": "Converts a primitively-typed item to list type.",
+      "examples": [
+        {
+          "code": "list('123')",
+          "result": "['1', '2', '3']"
+        },
+        {
+          "code": "list(123)",
+          "result": "[123]"
+        }
+      ]
+    },
+    {
+      "name": "size",
+      "arguments": [
+        { "name": "item", "type": "string|number|boolean|list|map" }
+      ],
+      "return_type": "number",
+      "description": "Gets the size of a primitively-typed (or map) item.",
+      "examples": [
+        {
+          "code": "size([1, 2, 3])",
+          "result": "3"
+        },
+        {
+          "code": "size(123)",
+          "result": "123"
+        }
+      ]
+    },
+    {
+      "name": "getindexof",
+      "arguments": [
+        { "name": "collection", "type": "list|string" },
+        { "name": "item", "type": "any" }
+      ],
+      "return_type": "number|void",
+      "description": "Gets the first index at which item occurs in the collection.",
+      "examples": [
+        {
+          "code": "getindexof([1, 2, 3, 2], 2)",
+          "result": "1"
+        },
+        {
+          "code": "getindexof([1, 2, 3, 2], 4)",
+          "result": "void"
+        }
+      ]
+    },
+    {
+      "name": "contains",
+      "arguments": [
+        { "name": "collection", "type": "list|string" },
+        { "name": "item", "type": "any" }
+      ],
+      "return_type": "boolean",
+      "description": "Returns whether the collection contains the item.",
+      "examples": [
+        {
+          "code": "contains([1, 2, 3], 2)",
+          "result": "true"
+        },
+        {
+          "code": "contains([1, 2, 3], 4)",
+          "result": "false"
+        }
+      ]
+    },
+    {
+      "name": "slice",
+      "arguments": [
+        { "name": "collection", "type": "list|string" },
+        { "name": "start_idx", "type": "number" },
+        { "name": "end_idx", "type": "number", "optional": true }
+      ],
+      "return_type": "list|string",
+      "description": "Returns a shallow copy of collection sliced from start_idx to end_idx, inclusive on start_idx, exclusive on end_idx. Does not mutate original collection. Out of range indices are clamped to valid indices.",
+      "examples": [
+        {
+          "code": "slice([1, 2, 3], 0, 2)",
+          "result": "[1, 2]"
+        }
+      ]
+    },
+    {
+      "name": "replace",
+      "arguments": [
+        { "name": "collection", "type": "list|string" },
+        { "name": "old_item", "type": "any" },
+        { "name": "new_item", "type": "any" }
+      ],
+      "return_type": "list|string",
+      "description": "In collection, replaces all occurrences of old_item with new_item. Mutates collection if it is a list; returns a new collection without mutating original if it is a string.",
+      "examples": [
+        {
+          "code": "replace([1, 2, 3], 2, 4)",
+          "result": "[1, 4, 3]"
+        },
+        {
+          "code": "replace('abcc', 'c', 'z')",
+          "result": "'abzz'"
+        }
+      ]
+    }
+  ],
+  "list": [
+    {
+      "name": "lmap",
+      "arguments": [
+        { "name": "list", "type": "list" },
+        { "name": "callback", "type": "function" }
+      ],
+      "return_type": "list",
+      "description": "Returns a shallow copy of a list where each item is replaced with the result of invoking callback with that item as its only argument. Does not mutate original list.",
+      "examples": [
+        {
+          "code": "lmap([1, 2, 3], f(i){i*2})",
+          "result": "[2, 4, 6]"
+        }
+      ]
+    },
+    {
+      "name": "filter",
+      "arguments": [
+        { "name": "list", "type": "list" },
+        { "name": "callback", "type": "function" }
+      ],
+      "return_type": "list",
+      "description": "Returns a shallow copy of a list only containing items for which callback invoked with that item as its only argument evaluates to a truthy value. Does not mutate original list.",
+      "examples": [
+        {
+          "code": "filter([1, 2, 3], f(i){i = 2})",
+          "result": "[2]"
+        }
+      ]
+    },
+    {
+      "name": "insert",
+      "arguments": [
+        { "name": "list", "type": "list" },
+        { "name": "item", "type": "any" },
+        { "name": "idx", "type": "number", "optional": true }
+      ],
+      "return_type": "any",
+      "description": "Mutates list by inserting item into list at idx, pushing all subsequent items back one index, then returns the inserted value. If idx is not provided, inserts item at end of list. Out of range indices are clamped to valid indices.",
+      "examples": [
+        {
+          "code": "insert([1, 2, 3], 4, 1)",
+          "result": "[1, 4, 2, 3]"
+        },
+        {
+          "code": "insert([1, 2, 3], 4)",
+          "result": "[1, 2, 3, 4]"
+        }
+      ]
+    },
+    {
+      "name": "pop",
+      "arguments": [
+        { "name": "list", "type": "list" },
+        { "name": "idx", "type": "number", "optional": true }
+      ],
+      "return_type": "any|void",
+      "description": "Mutates list by removing and returning the item at idx. If idx is not provided, removes and returns the last item in the list. Out of range indices are clamped to valid indices.",
+      "examples": [
+        {
+          "code": "pop([1, 2, 3], 1)",
+          "result": "2"
+        },
+        {
+          "code": "pop([1, 2, 3])",
+          "result": "3"
+        },
+        {
+          "code": "pop([])",
+          "result": "void"
+        }
+      ]
+    },
+    {
+      "name": "find",
+      "arguments": [
+        { "name": "list", "type": "list" },
+        { "name": "callback", "type": "function" }
+      ],
+      "return_type": "any|void",
+      "description": "Gets an item from list where callback invoked with that item as the only argument evaluates to a truthy value.",
+      "examples": [
+        {
+          "code": "find([1, 2, 3], f(i){i = 2})",
+          "result": "2"
+        },
+        {
+          "code": "find([1, 2, 3], f(i){i = 4})",
+          "result": "void"
+        }
+      ]
+    },
+    {
+      "name": "findindexof",
+      "arguments": [
+        { "name": "list", "type": "list" },
+        { "name": "callback", "type": "function" }
+      ],
+      "return_type": "number|void",
+      "description": "Gets the first index of an item in list where callback invoked with that item as the only argument evaluates to a truthy value.",
+      "examples": [
+        {
+          "code": "findindexof([1, 2, 3], f(i){i = 2})",
+          "result": "1"
+        },
+        {
+          "code": "findindexof([1, 2, 3], f(i){i = 4})",
+          "result": "void"
+        }
+      ]
+    },
+    {
+      "name": "sum",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "any",
+      "description": "Calculates the sum of all items in a list.",
+      "examples": [
+        {
+          "code": "sum([1, 2, 3])",
+          "result": "6"
+        }
+      ]
+    },
+    {
+      "name": "difference",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "any",
+      "description": "Calculates the difference of all items in a list.",
+      "examples": [
+        {
+          "code": "difference([6, 3, 2])",
+          "result": "1"
+        }
+      ]
+    },
+    {
+      "name": "product",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "any",
+      "description": "Calculates the product of all items in a list.",
+      "examples": [
+        {
+          "code": "product([2, 3, 4])",
+          "result": "24"
+        }
+      ]
+    },
+    {
+      "name": "quotient",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "any",
+      "description": "Calculates the quotient of all items in a list.",
+      "examples": [
+        {
+          "code": "quotient([12, 3, 2])",
+          "result": "2"
+        }
+      ]
+    },
+    {
+      "name": "remainder",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "any",
+      "description": "Calculates the remainder of all items in a list.",
+      "examples": [
+        {
+          "code": "remainder([7, 5, 2])",
+          "result": "0"
+        }
+      ]
+    },
+    {
+      "name": "lt",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "boolean",
+      "description": "Returns whether each item in the list is less than the next.",
+      "examples": [
+        {
+          "code": "lt([1, 2, 3])",
+          "result": "true"
+        }
+      ]
+    },
+    {
+      "name": "lte",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "boolean",
+      "description": "Returns whether each item in the list is less than or equal to the next.",
+      "examples": [
+        {
+          "code": "lte([1, 2, 2])",
+          "result": "true"
+        }
+      ]
+    },
+    {
+      "name": "gt",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "boolean",
+      "description": "Returns whether each item in the list is greater than the next.",
+      "examples": [
+        {
+          "code": "gt([3, 2, 1])",
+          "result": "true"
+        }
+      ]
+    },
+    {
+      "name": "gte",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "boolean",
+      "description": "Returns whether each item in the list is greater than or equal to the next.",
+      "examples": [
+        {
+          "code": "gte([3, 2, 2])",
+          "result": "true"
+        }
+      ]
+    },
+    {
+      "name": "equals",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "boolean",
+      "description": "Returns whether each item in the list is equal to the next.",
+      "examples": [
+        {
+          "code": "equals([1, 1, 1])",
+          "result": "true"
+        }
+      ]
+    },
+    {
+      "name": "notequals",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "boolean",
+      "description": "Returns whether each item in the list is not equal to the next.",
+      "examples": [
+        {
+          "code": "notequals([1, 2, 1])",
+          "result": "true"
+        }
+      ]
+    },
+    {
+      "name": "all",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "boolean",
+      "description": "Returns whether all items in the list are truthy.",
+      "examples": [
+        {
+          "code": "all([1, 2, 3])",
+          "result": "true"
+        },
+        {
+          "code": "all([0, 1, 2])",
+          "result": "false"
+        }
+      ]
+    },
+    {
+      "name": "some",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "boolean",
+      "description": "Returns whether at least one item in the list is truthy.",
+      "examples": [
+        {
+          "code": "some([0, 1, 2])",
+          "result": "true"
+        }
+      ]
+    },
+    {
+      "name": "max",
+      "arguments": [
+        { "name": "list", "type": "list[number]" }
+      ],
+      "return_type": "number|void",
+      "description": "Returns the maximum of a list of numbers.",
+      "examples": [
+        {
+          "code": "max([1, 2, 3])",
+          "result": "3"
+        }
+      ]
+    },
+    {
+      "name": "min",
+      "arguments": [
+        { "name": "list", "type": "list[number]" }
+      ],
+      "return_type": "number|void",
+      "description": "Returns the minimum of a list of numbers.",
+      "examples": [
+        {
+          "code": "min([1, 2, 3])",
+          "result": "1"
+        }
+      ]
+    }
+  ],
+  "map": [
+    {
+      "name": "containskey",
+      "arguments": [
+        { "name": "map", "type": "map" },
+        { "name": "key", "type": "any" }
+      ],
+      "return_type": "boolean",
+      "description": "Returns whether the map contains the given key.",
+      "examples": [
+        {
+          "code": "containskey(map`1:2`, 1)",
+          "result": "true"
+        }
+      ]
+    },
+    {
+      "name": "containsvalue",
+      "arguments": [
+        { "name": "map", "type": "map" },
+        { "name": "value", "type": "any" }
+      ],
+      "return_type": "boolean",
+      "description": "Returns whether the map contains the given value.",
+      "examples": [
+        {
+          "code": "containsvalue(map`1:2`, 2)",
+          "result": "true"
+        }
+      ]
+    },
+    {
+      "name": "keys",
+      "arguments": [
+        { "name": "map", "type": "map" }
+      ],
+      "return_type": "list",
+      "description": "Returns a new list which contains all keys of the map.",
+      "examples": [
+        {
+          "code": "keys(map`1:2,3:4`)",
+          "result": "[1, 3]"
+        }
+      ]
+    },
+    {
+      "name": "values",
+      "arguments": [
+        { "name": "map", "type": "map" }
+      ],
+      "return_type": "list",
+      "description": "Returns a new list which contains all values of the map.",
+      "examples": [
+        {
+          "code": "values(map`1:2,3:4`)",
+          "result": "[2, 4]"
+        }
+      ]
+    },
+    {
+      "name": "pairs",
+      "arguments": [
+        { "name": "map", "type": "map" }
+      ],
+      "return_type": "list[list]",
+      "description": "Returns a new list which contains all key-value pairs of the map.",
+      "examples": [
+        {
+          "code": "pairs(map`1:2,3:4`)",
+          "result": "[[1, 2], [3, 4]]"
+        }
+      ]
+    },
+    {
+      "name": "delete",
+      "arguments": [
+        { "name": "map", "type": "map" },
+        { "name": "key", "type": "any" }
+      ],
+      "return_type": "boolean",
+      "description": "Delete a key-value pair from a map given the key, returning whether the key was present.",
+      "examples": [
+        {
+          "code": "delete(map`1:2,3:4`, 3)",
+          "result": "true"
+        },
+        {
+          "code": "delete(map`1:2,3:4`, 6)",
+          "result": "false"
+        }
+      ]
+    }
+  ],
+  "string": [
+    {
+      "name": "trim",
+      "arguments": [
+        { "name": "string", "type": "string" }
+      ],
+      "return_type": "string",
+      "description": "Returns a new string without leading or trailing whitespace.",
+      "examples": [
+        {
+          "code": "trim(' abc  ')",
+          "result": "'abc'"
+        }
+      ]
+    },
+    {
+      "name": "trimleft",
+      "arguments": [
+        { "name": "string", "type": "string" }
+      ],
+      "return_type": "string",
+      "description": "Returns a new string without leading whitespace.",
+      "examples": [
+        {
+          "code": "trimleft(' abc  ')",
+          "result": "'abc  '"
+        }
+      ]
+    },
+    {
+      "name": "trimright",
+      "arguments": [
+        { "name": "string", "type": "string" }
+      ],
+      "return_type": "string",
+      "description": "Returns a new string without trailing whitespace.",
+      "examples": [
+        {
+          "code": "trimright(' abc  ')",
+          "result": "' abc'"
+        }
+      ]
+    },
+    {
+      "name": "uppercase",
+      "arguments": [
+        { "name": "string", "type": "string" }
+      ],
+      "return_type": "string",
+      "description": "Returns a new string converted to uppercase.",
+      "examples": [
+        {
+          "code": "uppercase('aBcD')",
+          "result": "'ABCD'"
+        }
+      ]
+    },
+    {
+      "name": "lowercase",
+      "arguments": [
+        { "name": "string", "type": "string" }
+      ],
+      "return_type": "string",
+      "description": "Returns a new string converted to lowercase.",
+      "examples": [
+        {
+          "code": "lowercase('aBcD')",
+          "result": "'abcd'"
+        }
+      ]
+    }
+  ],
+  "number": [
+    {
+      "name": "round",
+      "arguments": [
+        { "name": "number", "type": "number" },
+        { "name": "round_digits", "type": "number", "optional": true }
+      ],
+      "return_type": "number",
+      "description": "Returns the number rounded to round_digits decimal places. If round_digits is 0, or not provided, truncates the number to the nearest integer, truncating in the direction towards zero.",
+      "examples": [
+        {
+          "code": "round(1.987, 2)",
+          "result": "1.99"
+        },
+        {
+          "code": "round(1.987)",
+          "result": "1"
+        },
+        {
+          "code": "round(-1.987)",
+          "result": "-1"
+        }
+      ]
+    }
+  ],
+  "unit": [
+    {
+      "name": "blueprint",
+      "arguments": [
+        { "name": "name", "type": "string" },
+        { "name": "parent", "type": "blueprint|void" },
+        { "name": "map", "type": "map" }
+      ],
+      "return_type": "blueprint",
+      "description": "Returns a blueprint which can be invoked to create a Unit. 'name' becomes the instance type of the blueprint. 'parent', if not void, specifies which parent blueprint to inherit from. 'map' describes the properties on the blueprint.",
+      "examples": [
+        {
+          "code": "blueprint('vehicle', void, map`'is_vehicle':true`)",
+          "result": "<Blueprint>vehicle"
+        }
+      ]
+    },
+    {
+      "name": "isinstance",
+      "arguments": [
+        { "name": "item", "type": "unit|blueprint" },
+        { "name": "instance_blueprint", "type": "blueprint" }
+      ],
+      "return_type": "boolean",
+      "description": "Returns whether a given Unit or Blueprint inherits from instance_blueprint.",
+      "examples": [
+        {
+          "code": "-> v blueprint('vehicle', void, map``)\nisinstance(v, v)",
+          "result": "true"
+        }
+      ]
+    }
+  ],
+  "error_handling": [
+    {
+      "name": "throw",
+      "arguments": [
+        { "name": "message", "type": "string" }
+      ],
+      "return_type": "",
+      "description": "Create and propagate an error with a given error message.",
+      "examples": [
+        {
+          "code": "throw('my custom error!')",
+          "result": "[LunaCustomError] my custom error!"
+        }
+      ]
+    },
+    {
+      "name": "trycatch",
+      "arguments": [
+        { "name": "item", "type": "any", "optional": true },
+        { "name": "fallback", "type": "any", "optional": true }
+      ],
+      "return_type": "any",
+      "description": "Try to evaluate item, and if doing so throws a runtime error, evaluate fallback instead.",
+      "examples": [
+        {
+          "code": "trycatch(1 / 0, 'division by zero')",
+          "result": "'division by zero'"
+        }
+      ]
+    },
+    {
+      "name": "test",
+      "arguments": [
+        { "name": "actual", "type": "any" },
+        { "name": "expected", "type": "any", "optional": true },
+        { "name": "description", "type": "string", "optional": true }
+      ],
+      "return_type": "void",
+      "description": "Tests whether actual evaluates to expected. If expected is not provided, tests whether actual evaluates to true. Prints description, if provided, on test failure.",
+      "examples": [
+        {
+          "code": "test(1 + 1, 2)",
+          "result": "void"
+        },
+        {
+          "code": "test(1 + 1, 3, 'one plus one should be two')",
+          "result": "[LunaTestError] one plus one should be two"
+        }
+      ]
+    },
+    {
+      "name": "testthrows",
+      "arguments": [
+        { "name": "item", "type": "any" },
+        { "name": "description", "type": "string", "optional": true }
+      ],
+      "return_type": "void",
+      "description": "Tests whether item throws when evaluated. Prints description, if provided, on test failure (when no error was thrown).",
+      "examples": [
+        {
+          "code": "testthrows(1 / 0)",
+          "result": "void"
+        },
+        {
+          "code": "testthrows(1 / 1, 'cannot divide by one')",
+          "result": "[LunaTestError] cannot divide by one"
+        }
+      ]
+    }
+  ],
+  "http": [
+    {
+      "name": "httpget",
+      "arguments": [
+        { "name": "url", "type": "string" },
+        { "name": "timeout", "type": "number", "optional": true }
+      ],
+      "return_type": "map",
+      "description": "Perform an HTTP GET request to a url. If timeout is provided, the request will abort after timeout seconds.",
+      "examples": [
+        {
+          "code": "httpget('url')",
+          "result": "map`'status_code': ..., 'headers': ..., 'payload': ...`"
+        }
+      ]
+    },
+    {
+      "name": "httppost",
+      "arguments": [
+        { "name": "url", "type": "string" },
+        { "name": "body", "type": "map", "optional": true },
+        { "name": "timeout", "type": "number", "optional": true }
+      ],
+      "return_type": "map",
+      "description": "Perform an HTTP POST request to a url using a JSON-compatible map as the request body. If timeout is provided, the request will abort after timeout seconds.",
+      "examples": [
+        {
+          "code": "httppost('url', map`'adding': 2`)",
+          "result": "map`'status_code': ..., 'headers': ..., 'payload': ...`"
+        }
+      ]
+    },
+    {
+      "name": "httpserver",
+      "arguments": [
+        { "name": "port", "type": "number" },
+        { "name": "get_routes", "type": "map[string:function]" },
+        { "name": "post_routes", "type": "map[string:function]" }
+      ],
+      "return_type": "void",
+      "description": "Create and start an HTTP server bound to 127.0.0.1 which listens at the given port. Server GET and POST endpoints can be specified using maps where the key is the route address, and the value is the callback that is invoked when the route is visited.",
+      "examples": [
+        {
+          "code": "-> foo 0\nhttpserver(\n  5000,\n  map`\n    '/get': f(){\n      map`'foo':foo`\n    }\n  `,\n  map`\n    '/add': f(body){\n      =>+ foo body\\adding\n      map`'foo':foo`\n    }\n  `\n)",
+          "result": "void"
+        }
+      ]
+    }
+  ]
+}

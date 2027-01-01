@@ -5,6 +5,7 @@ from ..eval_helpers import eval_to_string_or_throw, eval_try_catch
 from ..equals import luna_equals
 from common.error_handling import LunaTestError, LunaCustomError
 from ..expressions import BuiltinFunction
+from ..LunaVoid import luna_void
 
 def builtin_throw(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "throw")
@@ -23,9 +24,9 @@ def builtin_test(eval_fn, env, args):
     eval_to_string_or_throw(args[2], eval_fn, env, "test arg 3 (description)")
   )
   if not luna_equals(actual, expected):
-    description = f'\nDescription: {description}\n' if description else ""
-    raise LunaTestError(f'{description}Result: {actual} != {expected}')
-  return True
+    description = f'{description}\n' if description else ""
+    raise LunaTestError(f'{description}Expected: {expected}\nActual: {actual}')
+  return luna_void
 
 def builtin_testthrows(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "testthrows")
@@ -34,11 +35,10 @@ def builtin_testthrows(eval_fn, env, args):
   )
   try:
     eval_fn(args[0], env)
-    description = f'\nDescription: {description}\n' if description else ""
-    raise LunaTestError(f'{description}Result: did not error as expected')
+    description = f'{description}\n' if description else ""
   except Exception:
-    pass
-  return True
+    return luna_void
+  raise LunaTestError(f'{description}Result: did not error as expected')
 
 builtins_error_handling = (
   ("throw", BuiltinFunction(builtin_throw)),

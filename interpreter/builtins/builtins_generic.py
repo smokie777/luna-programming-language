@@ -52,6 +52,36 @@ def builtin_type(eval_fn, env, args) -> str:
   # this should be unreachable, but just in case
   raise LunaInterpreterError(f'Unknown type encountered for item: {item}')
 
+def builtin_istype(eval_fn, env, args) -> bool:
+  mutate_exact_num_args(args, 2, "type")
+  item = eval_fn(args[0], env)
+  t = eval_to_string_or_throw(args[1], eval_fn, env, "istype arg 2 (type)")
+  match item:
+    case str():
+      return True if t == "string" else False
+    case bool():
+      return True if t == "boolean" else False
+    case int() | float():
+      return True if t == "number" else False
+    case list():
+      return True if t == "list" else False
+    case LunaMap():
+      return True if t == "map" else False
+    case LunaBlueprint():
+      return True if t == "blueprint" else False
+    case LunaUnit():
+      return True if t == "unit" else False
+    case LunaVoid():
+      return True if t == "void" else False
+    case Function():
+      return True if t == "function" else False
+    case BuiltinFunction():
+      return True if t == "builtinfunction" else False
+    case Expression():
+      return True if t == "ast" else False
+  # this should be unreachable, but just in case
+  raise LunaInterpreterError(f'Unknown type encountered for item: {item}')
+
 def builtin_to_boolean(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "boolean")
   return luna_to_boolean(eval_fn(args[0], env))
@@ -68,26 +98,8 @@ def builtin_to_list(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "list")
   return luna_to_list(eval_fn(args[0], env))
 
-def builtin_is_boolean(eval_fn, env, args):
-  mutate_exact_num_args(args, 1, "is_boolean")
-  result = eval_fn(args[0], env)
-  return result is True or result is False
-
-def builtin_is_string(eval_fn, env, args):
-  mutate_exact_num_args(args, 1, "is_string")
-  return isinstance(eval_fn(args[0], env), str)
-
-def builtin_is_number(eval_fn, env, args):
-  mutate_exact_num_args(args, 1, "is_number")
-  result = eval_fn(args[0], env)
-  return isinstance(result, int | float) and not (result is True or result is False)
-
-def builtin_is_list(eval_fn, env, args):
-  mutate_exact_num_args(args, 1, "is_list")
-  return isinstance(eval_fn(args[0], env), list)
-
 def builtin_size(eval_fn, env, args):
-  mutate_exact_num_args(args, 2, "size")
+  mutate_exact_num_args(args, 1, "size")
   item = eval_fn(args[0], env)
   match item:
     case list():
@@ -111,13 +123,13 @@ def builtin_getindexof(eval_fn, env, args):
       for idx, item in enumerate(collection):
         if luna_equals(item, v):
           return idx
-      return False
+      return luna_void
     case str():
       v = eval_to_string_or_throw(args[1], eval_fn, env, "getindexof arg 2 (target)")
       try:
         return collection.index(v)
       except Exception:
-        return False
+        return luna_void
   raise LunaInterpreterError(f'builtin "getindexof" is only supported for list/str. Got: {collection}')
 
 def builtin_contains(eval_fn, env, args):
@@ -171,14 +183,11 @@ def builtin_replace(eval_fn, env, args):
 builtins_generic = (
   ("print", BuiltinFunction(builtin_print)),
   ("type", BuiltinFunction(builtin_type)),
+  ("istype", BuiltinFunction(builtin_istype)),
   ("boolean", BuiltinFunction(builtin_to_boolean)),
   ("string", BuiltinFunction(builtin_to_string)),
   ("number", BuiltinFunction(builtin_to_number)),
   ("list", BuiltinFunction(builtin_to_list)),
-  ("isboolean", BuiltinFunction(builtin_is_boolean)),
-  ("isstring", BuiltinFunction(builtin_is_string)),
-  ("isnumber", BuiltinFunction(builtin_is_number)),
-  ("islist", BuiltinFunction(builtin_is_list)),
   ("size", BuiltinFunction(builtin_size)),
   ("getindexof", BuiltinFunction(builtin_getindexof)),
   ("contains", BuiltinFunction(builtin_contains)),

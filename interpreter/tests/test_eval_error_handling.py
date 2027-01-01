@@ -9,12 +9,12 @@ from pathlib import Path
 import pytest
 
 def test_builtin_test():
-  assert_builtin_fn_call("test", [1, 1], True)
+  assert_builtin_fn_call("test", [1, 1], luna_void)
   with pytest.raises(Exception):
     do_builtin_fn_call("test", [1, 2])
 
 def test_builtin_testthrows():
-  assert_builtin_fn_call("testthrows", [Quotient([1, 0])], True)
+  assert_builtin_fn_call("testthrows", [Quotient([1, 0])], luna_void)
   with pytest.raises(Exception):
     do_builtin_fn_call("testthrows", [1, 1])
 

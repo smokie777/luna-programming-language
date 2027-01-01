@@ -1,23 +1,2 @@
-
--> good f(){
-  1 + 2
-}
-good()
-
--> outer f(){
-  good()
-  -> inner f(){
-    good()
-    return(1)
-    good()
-  }
-  good()
-  inner()
-  
-  throw("test error")
-  good()
-}
-
-good()
-outer()
-good()
+from luna import freqmap
+print(freqmap(['e', 'b', 'b']))

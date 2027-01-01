@@ -5,6 +5,7 @@ from ..typeutils import luna_to_boolean
 from ..utils import clamp, mutate_exact_num_args
 from ..expressions import BuiltinFunction
 from ..operators import EqualityOp, AdditionOp, MultiplicationOp
+from ..LunaVoid import luna_void
 
 def builtin_lmap(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "lmap")
@@ -32,6 +33,8 @@ def builtin_insert(eval_fn, env, args):
 def builtin_pop(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "pop")
   l = eval_to_list_or_throw(args[0], eval_fn, env, "pop arg 1 (candidate)")
+  if len(l) == 0:
+    return luna_void
   if args[1] is None:
     return l.pop()
   idx = eval_to_int_or_throw(args[1], eval_fn, env, "pop arg 2 (index)")
@@ -44,7 +47,7 @@ def builtin_find(eval_fn, env, args):
   for i in l:
     if luna_to_boolean(eval_invoke_function(fn, [i], eval_fn, env)):
       return i
-  return False
+  return luna_void
 
 def builtin_findindexof(eval_fn, env, args):
   mutate_exact_num_args(args, 2, "findindexof")
@@ -53,7 +56,7 @@ def builtin_findindexof(eval_fn, env, args):
   for index, i in enumerate(l):
     if luna_to_boolean(eval_invoke_function(fn, [i], eval_fn, env)):
       return index
-  return False
+  return luna_void
 
 def builtin_sum(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "sum")

@@ -1,0 +1,18 @@
+{
+  "luna": [
+    {
+      "name": "freqmap",
+      "arguments": [
+        { "name": "list", "type": "list" }
+      ],
+      "return_type": "map",
+      "description": "Creates a frequency map from a list. Map keys are list items. Map values are integer counts of key items.",
+      "examples": [
+        {
+          "code": "from luna import freqmap\nfreqmap(['e', 'b', 'b'])",
+          "result": "map`'e':1,'b':2`"
+        }
+      ]
+    }
+  ]
+}

@@ -2,13 +2,17 @@
 
 ## high priority
 - fix imported function scoping
-- better error reporting (some form of stack trace?)
+- improve parser/tokenizer error handling now that we have Token.trace
 
 ## medium priority
 - json parse/stringify
 - date/time
 - env vars
 - file read/writes
+- improve stack trace to pinpoint exact line that threw the error, not just the invocation
+- allow bulitin functions in list lmap/filter
+- allow chains to run with 0, 1 items instead of minimum 2
+- whip up a quick html page to display syntax, builtins, library functions, then remove those from the README
 
 ## low priority
 - combining programs
@@ -27,6 +31,7 @@
 - allow printing multiple colors using print()
 - add error objects in luna code
 - override __str__ on all expressions, as luna allows storing AST nodes in variables
+- allow multiline comment "docstring"
 
 ## ai-generated builtin ideas
 | Category | Suggested built-ins |

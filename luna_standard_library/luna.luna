@@ -1,5 +1,5 @@
 -> freqmap f(l){
-  if(-islist(l)){
+  if(-istype(l, 'list')){
     throw('freqmap must take a list')
   }
   -> fm map``

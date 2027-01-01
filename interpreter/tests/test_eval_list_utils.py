@@ -4,6 +4,7 @@ from ..expressions import *
 from ..luna_eval import luna_eval
 from .test_utils import assert_builtin_fn_call
 from ..equals import luna_equals
+from ..LunaVoid import luna_void
 
 def assert_builtin_not_mutate(builtin_name:str, builtin_args:list):
   assert luna_eval(Program([
@@ -61,13 +62,14 @@ def test_eval_pop():
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected
   assert_builtin_fn_call("pop", [[1, 2, 3], 1], 2)
+  assert_builtin_fn_call("pop", [[]], luna_void)
 
 def test_eval_getindexof():
   def create_program(getindexof_expr):
     return Program([AccessorSet("a", [1, 2, 3]), getindexof_expr])
   cases = [
     (Invoke(AccessorGet("getindexof"), [AccessorGet("a"), 3]), 2),
-    (Invoke(AccessorGet("getindexof"), [AccessorGet("a"), 4]), False),
+    (Invoke(AccessorGet("getindexof"), [AccessorGet("a"), 4]), luna_void),
   ]
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected
@@ -89,7 +91,7 @@ def test_eval_find():
     return Program([AccessorSet("a", [1, 2, 3]), find_expr])
   cases = [
     (Invoke(AccessorGet("find"), [AccessorGet("a"), Function(["i"], Program([Equals([AccessorGet("i"), 2])]))]), 2),
-    (Invoke(AccessorGet("find"), [AccessorGet("a"), Function(["i"], Program([Equals([AccessorGet("i"), 4])]))]), False),
+    (Invoke(AccessorGet("find"), [AccessorGet("a"), Function(["i"], Program([Equals([AccessorGet("i"), 4])]))]), luna_void),
   ]
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected
@@ -99,10 +101,7 @@ def test_eval_find():
       Invoke(AccessorGet("find"), [
         AccessorGet("a"), 
         Function(["i"], Program([
-          Invoke(AccessorGet("find"), [
-            AccessorGet("i"), 
-            Function(["j"], Program([Equals([AccessorGet("j"), 2])]))
-          ])
+          Invoke(AccessorGet("contains"), [AccessorGet("i"), 2])
         ]))
       ])
     ])
@@ -117,7 +116,7 @@ def test_eval_findindexof():
     return Program([AccessorSet("a", [1, 2, 3]), findindexof_expr])
   cases = [
     (Invoke(AccessorGet("findindexof"), [AccessorGet("a"), Function(["i"], Program([Equals([AccessorGet("i"), 2])]))]), 1),
-    (Invoke(AccessorGet("findindexof"), [AccessorGet("a"), Function(["i"], Program([Equals([AccessorGet("i"), 4])]))]), False),
+    (Invoke(AccessorGet("findindexof"), [AccessorGet("a"), Function(["i"], Program([Equals([AccessorGet("i"), 4])]))]), luna_void),
   ]
   for i, expected in cases:
     assert luna_eval(create_program(i)) == expected
