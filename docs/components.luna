@@ -1,0 +1,28 @@
+-> helpers map`
+  'class': f(name){
+    name = void >> '' !> join([' class="', name, '"'])
+  },
+  'id': f(name){
+    name = void >> '' !> join([' id="', name, '"'])
+  },
+`
+
+-> a f(href_id, children){
+  join(['<a href="#', href_id, '">', children, '</a>'])
+}
+
+-> h f(num, text, class, id){
+  join(['<h', num, helpers\class(class), helpers\id(id), '>', text, '</h', num, '>'])
+}
+
+-> div f(text, class, id){
+  join(['<div', helpers\class(class), helpers\id(id), '>', text, '</div>'])
+}
+
+-> code f(text, class, id){
+  join(['<code', helpers\class(class), helpers\id(id), '>', text, '</code>'])
+}
+
+-> li f(text){
+  join(['<li>', text, '</li>'])
+}

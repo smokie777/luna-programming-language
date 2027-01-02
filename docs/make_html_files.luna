@@ -1,0 +1,61 @@
+from 'components' import helpers, a, h, div, li, code
+
+-> fn_signature_text f(name, arguments, return_type){
+  -> args ''
+  loop(arguments, arg){
+    =>+ args join([arg\name, ': ', arg\type, ', '])
+  }
+  ->- args ', '
+  join([name, '(', args, ')', ' -> ', return_type])
+}
+
+-> make_fn_page f(json_path, title){
+  -> json jsonparse(readfile(json_path))
+  -> sidebar [a('content_title', h(2, title, 'sidebar_title', void))]
+  -> content [h(1, title, 'content_title', 'content_title')]
+
+  loop(pairs(json), item){
+    -> category_name item\(0)
+    -> category_fn_list item\(1)
+    -> category_id 'category_' + category_name
+    insert(sidebar, a(category_id, h(3, category_name, 'sidebar_category_name', void)))
+    insert(sidebar, '<ul>')
+    insert(content, h(2, category_name, 'content_category_name', category_id))
+    
+    loop(category_fn_list, b){
+      insert(sidebar, a(b\name, li(b\name)))
+      insert(content, h(3, b\name + '()', 'content_fn_name', b\name))
+      insert(content, h(4, fn_signature_text(b\name, b\arguments, b\return_type), 'content_fn_signature', void))
+      insert(content, div(b\description, 'content_fn_description', void))
+      insert(content, div('Examples: ', 'content_fn_examples_title', void))
+
+      loop(b\examples, e){
+        insert(content, code('Code: ' + e\code, void, void))
+        insert(content, code('Output: ' + e\output, void, void))
+      }
+
+      insert(content, '<hr />')
+    }
+
+    insert(sidebar, '</ul>')
+  }
+
+  join([
+    '<html>',
+    '<head>',
+    '<title>Luna Docs - ' + title + '</title>',
+    '<link rel="icon" type="image/x-icon" href="favicon.ico" />',
+    '<link rel="stylesheet" href="index.css" />',
+    '</head>',
+    '<body>',
+    '<div class="sidebar_and_content_container">',
+    div(join(sidebar), 'sidebar', void),
+    div(join(content), 'content', void),
+    '</div>',
+    '</body>',
+    '</html>'
+  ])
+}
+
+writefile('builtins.html', make_fn_page('builtins.json', 'Builtins'))
+writefile('stdlib.html', make_fn_page('stdlib.json', 'Standard Library'))

@@ -1,13 +1,196 @@
-#body_container {
-  display: flex;
+@import url("https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap");
+
+:root {
+  color-scheme: dark;
+  --lilac: #e5cdff;
+  --line: #ffffff21;
 }
 
-#sidebar {
-  width: 225px;
-  border-right: 1px solid black;
-  flex-shrink: 0;
+body {
+  margin: 0;
+  overflow: hidden;
+  color: white;
+  background: #15171b;
+  font: 1rem/1.35 system-ui, sans-serif;
 }
 
-#content {
-  padding-left: 25px;
+.sidebar_title,
+.content_title {
+  font-weight: 400;
+  line-height: 1.15;
+  font-family: "Bubblegum Sans", system-ui, sans-serif;
+}
+
+.sidebar_and_content_container {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+}
+
+.sidebar,
+.content {
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: #666671 transparent;
+}
+
+.sidebar {
+  line-height: 1.2;
+  padding: 1rem;
+  background: linear-gradient(135deg, #30333a, #24262c 55%);
+  border-right: 1px solid var(--line);
+}
+
+.sidebar a {
+  display: block;
+  padding: .1rem .6rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 5px;
+}
+
+.sidebar a:hover,
+.sidebar a:focus-visible {
+  color: var(--lilac);
+}
+
+.sidebar a:focus-visible {
+  outline: 2px solid var(--lilac);
+}
+
+.sidebar_title {
+  margin: 0 0 .75rem;
+  font-size: 1.125rem;
+}
+
+.sidebar_title::before {
+  content: "";
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: middle;
+  margin-right: .4em;
+  background: url("lunaerm.png") center / contain no-repeat;
+}
+
+.sidebar_category_name,
+.content_fn_examples_title {
+  margin: 0;
+  color: var(--lilac);
+  font-size: .875rem;
+  font-weight: 400;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+
+.sidebar ul {
+  list-style: none;
+  margin: .2rem 0 .75rem .6rem;
+  padding-left: .45rem;
+  border-left: 1px solid var(--line);
+  font-size: 1rem;
+}
+
+.content {
+  padding: 2rem 2rem 2rem 5rem;
+  scroll-padding-top: 1rem;
+  background: linear-gradient(125deg, #21242a, #17191e 42%, #121417);
+}
+
+:where(.content) > * {
+  max-width: 52rem;
+  margin: 0;
+}
+
+.content_title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin-bottom: .75rem;
+}
+
+.content_category_name,
+.content_fn_name {
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.content_category_name {
+  margin-bottom: .6rem;
+  font-size: 1.5rem;
+}
+
+.content_category_name::first-letter {
+  text-transform: uppercase;
+}
+
+.content_fn_name {
+  font-size: 1.35rem;
+  color: var(--lilac);
+}
+
+.content :target {
+  text-decoration: underline #bd91fa 2px;
+  text-underline-offset: .25em;
+}
+
+.content_fn_signature {
+  font-weight: 400;
+  margin-block: .25rem 0.35rem;
+  font-size: .95rem;
+  line-height: 1.2;
+  color: var(--lilac);
+}
+
+.content hr {
+  margin-block: 1rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.content_fn_examples_title {
+  margin: .55rem 0 .2rem;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.content code {
+  display: block;
+  font-family: inherit;
+  box-sizing: border-box;
+  padding: .05rem .75rem;
+  background: #101116;
+  border-left: 3px solid #b590df;
+  color: var(--lilac);
+  font-size: .925rem;
+  line-height: 1.2;
+  white-space: pre-wrap;
+}
+
+.content code:has(+ hr) {
+  padding-bottom: .45rem;
+  border-radius: 0 0 7px 7px;
+}
+
+.content_fn_examples_title + code {
+  padding-top: .45rem;
+  border-radius: 7px 7px 0 0;
+}
+
+@media (max-width: 600px) {
+  .sidebar_and_content_container {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    padding: 1rem .25rem;
+  }
+
+  .sidebar ul {
+    font-size: .95rem;
+    padding-left: 0;
+  }
 }
