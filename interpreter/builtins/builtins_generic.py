@@ -3,7 +3,7 @@
 from ..interpreter_types import LunaUnit, LunaVoid, Expression
 from ..typeutils import luna_to_boolean, luna_to_string, luna_to_number, luna_to_list
 from ..utils import mutate_exact_num_args, clamp
-from ..eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw
+from ..eval_helpers import eval_to_int_or_throw, eval_to_string_or_throw, eval_to_list_or_throw
 from ..equals import luna_equals
 from common.error_handling import LunaInterpreterError
 from ..LunaMap import LunaMap
@@ -182,6 +182,25 @@ def builtin_replace(eval_fn, env, args):
       return collection.replace(v1, v2)
   raise LunaInterpreterError(f'builtin "replace" is only supported for list/str. Got: {collection}')
 
+def builtin_split(eval_fn, env, args):
+  mutate_exact_num_args(args, 2, "split")
+  s = eval_to_string_or_throw(args[0], eval_fn, env, "split arg 1 (string)")
+  sep = "" if args[1] is None else (
+    eval_to_string_or_throw(args[1], eval_fn, env, "split arg 2 (separator)")
+  )
+  if sep == "":
+    return luna_to_list(s)
+  ret = [i for i in s.split(sep) if i != ""]
+  return ret
+
+def builtin_join(eval_fn, env, args):
+  mutate_exact_num_args(args, 2, "join")
+  l = eval_to_list_or_throw(args[0], eval_fn, env, "join arg 1 (list)")
+  sep = "" if args[1] is None else (
+    eval_to_string_or_throw(args[1], eval_fn, env, "join arg 2 (separator)")
+  )
+  return sep.join([luna_to_string(i) for i in l])
+
 def builtin_jsonparse(eval_fn, env, args):
   mutate_exact_num_args(args, 1, "jsonparse")
   s = eval_to_string_or_throw(args[0], eval_fn, env, "jsonparse arg 1 (json string)")
@@ -210,6 +229,8 @@ builtins_generic = (
   ("contains", BuiltinFunction(builtin_contains)),
   ("slice", BuiltinFunction(builtin_slice)),
   ("replace", BuiltinFunction(builtin_replace)),
+  ("split", BuiltinFunction(builtin_split)),
+  ("join", BuiltinFunction(builtin_join)),
   ("jsonparse", BuiltinFunction(builtin_jsonparse)),
   ("jsonstringify", BuiltinFunction(builtin_jsonstringify)),
 )

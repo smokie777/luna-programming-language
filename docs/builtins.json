@@ -10,7 +10,7 @@
       "examples": [
         {
           "code": "print('hello world!')",
-          "result": "'hello world!'"
+          "output": "'hello world!'"
         }
       ]
     },
@@ -24,11 +24,11 @@
       "examples": [
         {
           "code": "type('hello world!')",
-          "result": "'string'"
+          "output": "'string'"
         },
         {
           "code": "type(3)",
-          "result": "'number'"
+          "output": "'number'"
         }
       ]
     },
@@ -43,11 +43,11 @@
       "examples": [
         {
           "code": "istype('foo', 'string')",
-          "result": "true"
+          "output": "true"
         },
         {
           "code": "istype(3, 'string')",
-          "result": "false"
+          "output": "false"
         }
       ]
     },
@@ -61,11 +61,11 @@
       "examples": [
         {
           "code": "boolean(1)",
-          "result": "true"
+          "output": "true"
         },
         {
           "code": "boolean(0)",
-          "result": "false"
+          "output": "false"
         }
       ]
     },
@@ -79,11 +79,11 @@
       "examples": [
         {
           "code": "string(123)",
-          "result": "'123'"
+          "output": "'123'"
         },
         {
           "code": "string(true)",
-          "result": "'true'"
+          "output": "'true'"
         }
       ]
     },
@@ -97,11 +97,11 @@
       "examples": [
         {
           "code": "number('123')",
-          "result": "123"
+          "output": "123"
         },
         {
           "code": "number(false)",
-          "result": "0"
+          "output": "0"
         }
       ]
     },
@@ -115,11 +115,11 @@
       "examples": [
         {
           "code": "list('123')",
-          "result": "['1', '2', '3']"
+          "output": "['1', '2', '3']"
         },
         {
           "code": "list(123)",
-          "result": "[123]"
+          "output": "[123]"
         }
       ]
     },
@@ -133,11 +133,11 @@
       "examples": [
         {
           "code": "size([1, 2, 3])",
-          "result": "3"
+          "output": "3"
         },
         {
           "code": "size(123)",
-          "result": "123"
+          "output": "123"
         }
       ]
     },
@@ -152,11 +152,11 @@
       "examples": [
         {
           "code": "getindexof([1, 2, 3, 2], 2)",
-          "result": "1"
+          "output": "1"
         },
         {
           "code": "getindexof([1, 2, 3, 2], 4)",
-          "result": "void"
+          "output": "void"
         }
       ]
     },
@@ -171,11 +171,11 @@
       "examples": [
         {
           "code": "contains([1, 2, 3], 2)",
-          "result": "true"
+          "output": "true"
         },
         {
           "code": "contains([1, 2, 3], 4)",
-          "result": "false"
+          "output": "false"
         }
       ]
     },
@@ -191,7 +191,7 @@
       "examples": [
         {
           "code": "slice([1, 2, 3], 0, 2)",
-          "result": "[1, 2]"
+          "output": "[1, 2]"
         }
       ]
     },
@@ -207,11 +207,49 @@
       "examples": [
         {
           "code": "replace([1, 2, 3], 2, 4)",
-          "result": "[1, 4, 3]"
+          "output": "[1, 4, 3]"
         },
         {
           "code": "replace('abcc', 'c', 'z')",
-          "result": "'abzz'"
+          "output": "'abzz'"
+        }
+      ]
+    },
+    {
+      "name": "split",
+      "arguments": [
+        { "name": "string", "type": "string" },
+        { "name": "separator", "type": "string", "optional": true }
+      ],
+      "return_type": "list",
+      "description": "Split the string on the separator sequence to return a list of strings. If separator is empty or not provided, the string will be split on each character.",
+      "examples": [
+        {
+          "code": "split('abacus', 'a')",
+          "output": "['b', 'cus']"
+        },
+        {
+          "code": "split('abacus')",
+          "output": "['a', 'b', 'a', 'c', 'u', 's']"
+        }
+      ]
+    },
+    {
+      "name": "join",
+      "arguments": [
+        { "name": "list", "type": "list" },
+        { "name": "separator", "type": "string", "optional": true }
+      ],
+      "return_type": "string",
+      "description": "Join each element in the list into a combined string where each element is separated using the separator sequence. If separator is empty or not provided, each element will simply be concatenated with the next.",
+      "examples": [
+        {
+          "code": "join(['ab', 'cus'], 'a')",
+          "output": "'abacus'"
+        },
+        {
+          "code": "join(['aba', 'cus'])",
+          "output": "'abacus'"
         }
       ]
     },
@@ -225,7 +263,7 @@
       "examples": [
         {
           "code": "jsonparse('{\"foo\":[1,2]}')",
-          "result": "map`'foo':[1, 2]`"
+          "output": "map`'foo':[1, 2]`"
         }
       ]
     },
@@ -239,7 +277,7 @@
       "examples": [
         {
           "code": "jsonstringify(map`'foo':[1, 2]`)",
-          "result": "'{\"foo\":[1,2]}'"
+          "output": "'{\"foo\":[1,2]}'"
         }
       ]
     }
@@ -256,7 +294,7 @@
       "examples": [
         {
           "code": "lmap([1, 2, 3], f(i){i*2})",
-          "result": "[2, 4, 6]"
+          "output": "[2, 4, 6]"
         }
       ]
     },
@@ -271,7 +309,7 @@
       "examples": [
         {
           "code": "filter([1, 2, 3], f(i){i = 2})",
-          "result": "[2]"
+          "output": "[2]"
         }
       ]
     },
@@ -287,11 +325,11 @@
       "examples": [
         {
           "code": "insert([1, 2, 3], 4, 1)",
-          "result": "[1, 4, 2, 3]"
+          "output": "[1, 4, 2, 3]"
         },
         {
           "code": "insert([1, 2, 3], 4)",
-          "result": "[1, 2, 3, 4]"
+          "output": "[1, 2, 3, 4]"
         }
       ]
     },
@@ -306,15 +344,15 @@
       "examples": [
         {
           "code": "pop([1, 2, 3], 1)",
-          "result": "2"
+          "output": "2"
         },
         {
           "code": "pop([1, 2, 3])",
-          "result": "3"
+          "output": "3"
         },
         {
           "code": "pop([])",
-          "result": "void"
+          "output": "void"
         }
       ]
     },
@@ -329,11 +367,11 @@
       "examples": [
         {
           "code": "find([1, 2, 3], f(i){i = 2})",
-          "result": "2"
+          "output": "2"
         },
         {
           "code": "find([1, 2, 3], f(i){i = 4})",
-          "result": "void"
+          "output": "void"
         }
       ]
     },
@@ -348,11 +386,11 @@
       "examples": [
         {
           "code": "findindexof([1, 2, 3], f(i){i = 2})",
-          "result": "1"
+          "output": "1"
         },
         {
           "code": "findindexof([1, 2, 3], f(i){i = 4})",
-          "result": "void"
+          "output": "void"
         }
       ]
     },
@@ -366,7 +404,7 @@
       "examples": [
         {
           "code": "sum([1, 2, 3])",
-          "result": "6"
+          "output": "6"
         }
       ]
     },
@@ -380,7 +418,7 @@
       "examples": [
         {
           "code": "difference([6, 3, 2])",
-          "result": "1"
+          "output": "1"
         }
       ]
     },
@@ -394,7 +432,7 @@
       "examples": [
         {
           "code": "product([2, 3, 4])",
-          "result": "24"
+          "output": "24"
         }
       ]
     },
@@ -408,7 +446,7 @@
       "examples": [
         {
           "code": "quotient([12, 3, 2])",
-          "result": "2"
+          "output": "2"
         }
       ]
     },
@@ -422,7 +460,7 @@
       "examples": [
         {
           "code": "remainder([7, 5, 2])",
-          "result": "0"
+          "output": "0"
         }
       ]
     },
@@ -436,7 +474,7 @@
       "examples": [
         {
           "code": "lt([1, 2, 3])",
-          "result": "true"
+          "output": "true"
         }
       ]
     },
@@ -450,7 +488,7 @@
       "examples": [
         {
           "code": "lte([1, 2, 2])",
-          "result": "true"
+          "output": "true"
         }
       ]
     },
@@ -464,7 +502,7 @@
       "examples": [
         {
           "code": "gt([3, 2, 1])",
-          "result": "true"
+          "output": "true"
         }
       ]
     },
@@ -478,7 +516,7 @@
       "examples": [
         {
           "code": "gte([3, 2, 2])",
-          "result": "true"
+          "output": "true"
         }
       ]
     },
@@ -492,7 +530,7 @@
       "examples": [
         {
           "code": "equals([1, 1, 1])",
-          "result": "true"
+          "output": "true"
         }
       ]
     },
@@ -506,7 +544,7 @@
       "examples": [
         {
           "code": "notequals([1, 2, 1])",
-          "result": "true"
+          "output": "true"
         }
       ]
     },
@@ -520,11 +558,11 @@
       "examples": [
         {
           "code": "all([1, 2, 3])",
-          "result": "true"
+          "output": "true"
         },
         {
           "code": "all([0, 1, 2])",
-          "result": "false"
+          "output": "false"
         }
       ]
     },
@@ -538,7 +576,7 @@
       "examples": [
         {
           "code": "some([0, 1, 2])",
-          "result": "true"
+          "output": "true"
         }
       ]
     },
@@ -552,7 +590,7 @@
       "examples": [
         {
           "code": "max([1, 2, 3])",
-          "result": "3"
+          "output": "3"
         }
       ]
     },
@@ -566,7 +604,7 @@
       "examples": [
         {
           "code": "min([1, 2, 3])",
-          "result": "1"
+          "output": "1"
         }
       ]
     }
@@ -583,7 +621,7 @@
       "examples": [
         {
           "code": "containskey(map`1:2`, 1)",
-          "result": "true"
+          "output": "true"
         }
       ]
     },
@@ -598,7 +636,7 @@
       "examples": [
         {
           "code": "containsvalue(map`1:2`, 2)",
-          "result": "true"
+          "output": "true"
         }
       ]
     },
@@ -612,7 +650,7 @@
       "examples": [
         {
           "code": "keys(map`1:2,3:4`)",
-          "result": "[1, 3]"
+          "output": "[1, 3]"
         }
       ]
     },
@@ -626,7 +664,7 @@
       "examples": [
         {
           "code": "values(map`1:2,3:4`)",
-          "result": "[2, 4]"
+          "output": "[2, 4]"
         }
       ]
     },
@@ -640,7 +678,7 @@
       "examples": [
         {
           "code": "pairs(map`1:2,3:4`)",
-          "result": "[[1, 2], [3, 4]]"
+          "output": "[[1, 2], [3, 4]]"
         }
       ]
     },
@@ -655,11 +693,11 @@
       "examples": [
         {
           "code": "delete(map`1:2,3:4`, 3)",
-          "result": "true"
+          "output": "true"
         },
         {
           "code": "delete(map`1:2,3:4`, 6)",
-          "result": "false"
+          "output": "false"
         }
       ]
     }
@@ -675,7 +713,7 @@
       "examples": [
         {
           "code": "trim(' abc  ')",
-          "result": "'abc'"
+          "output": "'abc'"
         }
       ]
     },
@@ -689,7 +727,7 @@
       "examples": [
         {
           "code": "trimleft(' abc  ')",
-          "result": "'abc  '"
+          "output": "'abc  '"
         }
       ]
     },
@@ -703,7 +741,7 @@
       "examples": [
         {
           "code": "trimright(' abc  ')",
-          "result": "' abc'"
+          "output": "' abc'"
         }
       ]
     },
@@ -717,7 +755,7 @@
       "examples": [
         {
           "code": "uppercase('aBcD')",
-          "result": "'ABCD'"
+          "output": "'ABCD'"
         }
       ]
     },
@@ -731,7 +769,7 @@
       "examples": [
         {
           "code": "lowercase('aBcD')",
-          "result": "'abcd'"
+          "output": "'abcd'"
         }
       ]
     }
@@ -748,15 +786,15 @@
       "examples": [
         {
           "code": "round(1.987, 2)",
-          "result": "1.99"
+          "output": "1.99"
         },
         {
           "code": "round(1.987)",
-          "result": "1"
+          "output": "1"
         },
         {
           "code": "round(-1.987)",
-          "result": "-1"
+          "output": "-1"
         }
       ]
     }
@@ -774,7 +812,7 @@
       "examples": [
         {
           "code": "blueprint('vehicle', void, map`'is_vehicle':true`)",
-          "result": "<Blueprint>vehicle"
+          "output": "<Blueprint>vehicle"
         }
       ]
     },
@@ -788,8 +826,8 @@
       "description": "Returns whether a given Unit or Blueprint inherits from instance_blueprint.",
       "examples": [
         {
-          "code": "-> v blueprint('vehicle', void, map``)\nisinstance(v, v)",
-          "result": "true"
+          "code": "-> v blueprint('vehicle', void, map``)<br />isinstance(v, v)",
+          "output": "true"
         }
       ]
     }
@@ -805,7 +843,7 @@
       "examples": [
         {
           "code": "throw('my custom error!')",
-          "result": "[LunaCustomError] my custom error!"
+          "output": "[LunaCustomError] my custom error!"
         }
       ]
     },
@@ -820,7 +858,7 @@
       "examples": [
         {
           "code": "trycatch(1 / 0, 'division by zero')",
-          "result": "'division by zero'"
+          "output": "'division by zero'"
         }
       ]
     },
@@ -836,11 +874,11 @@
       "examples": [
         {
           "code": "test(1 + 1, 2)",
-          "result": "void"
+          "output": "void"
         },
         {
           "code": "test(1 + 1, 3, 'one plus one should be two')",
-          "result": "[LunaTestError] one plus one should be two"
+          "output": "[LunaTestError] one plus one should be two"
         }
       ]
     },
@@ -855,11 +893,11 @@
       "examples": [
         {
           "code": "testthrows(1 / 0)",
-          "result": "void"
+          "output": "void"
         },
         {
           "code": "testthrows(1 / 1, 'cannot divide by one')",
-          "result": "[LunaTestError] cannot divide by one"
+          "output": "[LunaTestError] cannot divide by one"
         }
       ]
     }
@@ -876,7 +914,7 @@
       "examples": [
         {
           "code": "httpget('url')",
-          "result": "map`'status_code': ..., 'headers': ..., 'payload': ...`"
+          "output": "map`'status_code': ..., 'headers': ..., 'payload': ...`"
         }
       ]
     },
@@ -892,7 +930,7 @@
       "examples": [
         {
           "code": "httppost('url', map`'adding': 2`)",
-          "result": "map`'status_code': ..., 'headers': ..., 'payload': ...`"
+          "output": "map`'status_code': ..., 'headers': ..., 'payload': ...`"
         }
       ]
     },
@@ -907,8 +945,8 @@
       "description": "Create and start an HTTP server bound to 127.0.0.1 which listens at the given port. Server GET and POST endpoints can be specified using maps where the key is the route address, and the value is the callback that is invoked when the route is visited.",
       "examples": [
         {
-          "code": "-> foo 0\nhttpserver(\n  5000,\n  map`\n    '/get': f(){\n      map`'foo':foo`\n    }\n  `,\n  map`\n    '/add': f(body){\n      =>+ foo body\\adding\n      map`'foo':foo`\n    }\n  `\n)",
-          "result": "void"
+          "code": "-> foo 0<br />httpserver(<br />  5000,<br />  map`<br />    '/get': f(){<br />      map`'foo':foo`<br />    }<br />  `,<br />  map`<br />    '/add': f(body){<br />      =>+ foo body\\adding<br />      map`'foo':foo`<br />    }<br />  `<br />)",
+          "output": "void"
         }
       ]
     }
@@ -924,7 +962,7 @@
       "examples": [
         {
           "code": "readfile('foo.txt')",
-          "result": "'bar'"
+          "output": "'bar'"
         }
       ]
     },
@@ -939,7 +977,7 @@
       "examples": [
         {
           "code": "writefile('foo.txt', 'hello world!')",
-          "result": "void"
+          "output": "void"
         }
       ]
     }

@@ -1,0 +1,13 @@
+#body_container {
+  display: flex;
+}
+
+#sidebar {
+  width: 225px;
+  border-right: 1px solid black;
+  flex-shrink: 0;
+}
+
+#content {
+  padding-left: 25px;
+}

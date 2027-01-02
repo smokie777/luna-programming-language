@@ -98,3 +98,20 @@ def test_builtin_type():
 def test_json_builtins():
   assert_builtin_fn_call("jsonparse", ['{"foo":[1,2]}'], LunaMap([['foo',[1,2]]]))
   assert_builtin_fn_call("jsonstringify", [LunaMap([['foo',[1,2]]])], '{"foo": [1, 2]}')
+
+def test_builtin_split():
+  assert_builtin_fn_call("split", ['abacus', 'a'], ['b', 'cus'])
+  assert_builtin_fn_call("split", ['aaaaaa', 'a'], [])
+  assert_builtin_fn_call("split", ['abacus', 'abacus'], [])
+  assert_builtin_fn_call("split", ['abacus'], ['a','b','a','c','u','s'])
+  assert_builtin_fn_call("split", ['', ''], [])
+  assert_builtin_fn_call("split", [''], [])
+  assert_builtin_fn_call("split", ['', 'a'], [])
+
+def test_builtin_join():
+  assert_builtin_fn_call("join", [['ab', 'cus'], 'a'], 'abacus')
+  assert_builtin_fn_call("join", [['aba', 'cus'], ''], 'abacus')
+  assert_builtin_fn_call("join", [['aba', 'cus']], 'abacus')
+  assert_builtin_fn_call("join", [[], ''], '')
+  assert_builtin_fn_call("join", [[]], '')
+  assert_builtin_fn_call("join", [[], 'a'], '')

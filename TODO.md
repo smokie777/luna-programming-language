@@ -8,7 +8,6 @@
 - json parse/stringify
 - date/time
 - env vars
-- file read/writes
 - improve stack trace to pinpoint exact line that threw the error, not just the invocation
 - allow bulitin functions in list lmap/filter
 - allow chains to run with 0, 1 items instead of minimum 2
@@ -37,14 +36,11 @@
 ## ai-generated builtin ideas
 | Category | Suggested built-ins |
 |---|---|
-| Strings | split, join, startswith, endswith |
+| Strings | startswith, endswith |
 | Lists | sort, reverse, unique, range |
-| Maps | get with default, merge |
-| JSON | jsonparse, jsonstringify |
-| Files | readfile, writefile, appendfile, fileexists |
+| Files | appendfile, fileexists |
 | Time | now, timestamp, sleep |
 | Randomness | random, randomint, uuid |
 | Configuration | getenv |
-| Type checking | ismap, isvoid, isfunction |
 | Numbers | floor, ceil, abs |
 | HTTP client | Custom headers, non-JSON responses |

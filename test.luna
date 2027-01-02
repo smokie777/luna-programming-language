@@ -1,5 +1,12 @@
--> json_string readfile('docs/docs_stdlib.json')
+-> s '
+f
+f
+f
+f
+asd
 
-# print(jsonparse(json_string))
 
-print(jsonstringify(map`'foo':[1,2]`))
+f
+'
+
+print(s)
